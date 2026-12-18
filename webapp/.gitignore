@@ -1,0 +1,4 @@
+local/
+daily.zip
+*.sqlite3*
+__pycache__/
