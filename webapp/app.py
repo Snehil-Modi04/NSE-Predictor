@@ -8,7 +8,7 @@ from contextlib import closing
 from urllib.error import HTTPError
 import numpy as np
 import market
-from engine import forecast,path,interval
+from engine import forecast,path,interval,BASKET,market_vol
 
 ROOT=Path(__file__).resolve().parent
 MODEL=json.loads((ROOT/'model.json').read_text())
@@ -86,8 +86,8 @@ def watcher():
         except Exception as exc:print('Update error',exc)
         time.sleep(1800)
 
-def snapshot(sym,bars,days,i):
-    steps=forecast(bars[:i+1],MODEL)
+def snapshot(sym,bars,days,i,mv=None):
+    steps=forecast(bars[:i+1],MODEL,None if mv is None else mv[:i+1])
     return {'sym':sym,'name':NAMES[sym],'origin':days[i],'base':float(bars[i,3]),
             'version':MODEL['version'],'steps':steps,'planned':market.upcoming(days[i])}
 def compare(rec,days,bars):
@@ -102,17 +102,19 @@ def compare(rec,days,bars):
             inside=error<=s['margin']
             s.update(actual=value,error=error,inside=inside,status='In range' if inside else 'Outside')
     return rec
-def stats(bars):
-    run=path(bars,MODEL)
+def stats(bars,mv):
+    run=path(bars,MODEL,mv)
     if run is None:return []
-    c,p,scale,ok=run
+    c,p,scale,probs,ok=run
     report=[]
     for h in [1,2,3]:
         idx=np.flatnonzero(ok[:-h]&(c[h:]>0))[-60:]
         if len(idx)<10:continue
         err=abs(c[idx+h]-p[idx,h-1].round(2))
         widths=np.array([round(interval(run,int(i),h,MODEL)[0],2) for i in idx])
-        report.append(dict(n=len(idx),h=h,mae=round(float(err.mean()),2),
+        up=c[idx+h]>c[idx]
+        report.append(dict(hit=round(float(((probs[idx,h-1]>.5)==up).mean())*100,1),
+            width=round(float((200*widths/c[idx]).mean()),2),n=len(idx),h=h,mae=round(float(err.mean()),2),
             flat=round(float(abs(c[idx+h]-c[idx]).mean()),2),cover=round(float((err<=widths).mean())*100,1)))
     return report
 def eligible_save(days):
@@ -135,25 +137,26 @@ def query(route,params):
             return saved
         sym=params.get('sym','').strip().upper()
         bars=history(db,sym,days)
+        mv=market_vol([history(db,k,days)[:,3] for k in BASKET])
         if route=='save':
             if params.get('origin')!=days[-1] or not eligible_save(days):
                 raise ValueError('Refresh before tracking. A forecast must be saved before the next session opens.')
-            rec=snapshot(sym,bars,days,len(days)-1)
+            rec=snapshot(sym,bars,days,len(days)-1,mv)
             db.execute('insert or ignore into saved values (?,?,?,?)',(sym,days[-1],market.now().isoformat(),json.dumps(rec)))
             return {'saved':True}
         if route=='outlook':
-            rec=snapshot(sym,bars,days,len(days)-1)
+            rec=snapshot(sym,bars,days,len(days)-1,mv)
             rec.update(prev=float(bars[-2,3]),series=[[d,float(c) if c else None] for d,c in zip(days[-61:],bars[-61:,3])],
                 tracked=bool(db.execute('select 1 from saved where sym=? and origin=?',(sym,days[-1])).fetchone()),
-                canSave=eligible_save(days),stats=stats(bars))
-            valid=path(bars,MODEL)[-1]
+                canSave=eligible_save(days),stats=stats(bars,mv))
+            valid=path(bars,MODEL,mv)[-1]
             rec['origins']=[days[j] for j in range(len(days)-4,19,-1) if valid[j-20]][:250]
-            rec['replay']=compare(snapshot(sym,bars,days,days.index(rec['origins'][0])),days,bars) if rec['origins'] else None
+            rec['replay']=compare(snapshot(sym,bars,days,days.index(rec['origins'][0]),mv),days,bars) if rec['origins'] else None
             return rec
         if route=='replay':
             day=params.get('origin')
             if day not in days[:-3]:raise ValueError('Select a completed historical forecast.')
-            return compare(snapshot(sym,bars,days,days.index(day)),days,bars)
+            return compare(snapshot(sym,bars,days,days.index(day),mv),days,bars)
         raise ValueError('Unknown action.')
 
 class Handler(BaseHTTPRequestHandler):

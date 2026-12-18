@@ -26,7 +26,7 @@
 </article>
 <article class="upcoming">
 <div class="row"><h2>Next 3 sessions</h2><span class="tag">INR</span></div>
-<div class="subtitle">Expected close ± estimated margin</div>
+<div class="subtitle">Move from last close · Implied price · 80% range</div>
 <div id="steps"></div>
 <button id="save" class="primary">Track this forecast</button>
 <div id="savehelp" class="small"></div>
@@ -51,9 +51,10 @@
 <footer><span id="source">End-of-day data · NSE India</span><button id="import">Import NSE CSV</button><input id="upload" hidden type="file" accept=".csv"><span>Research only · No order execution</span></footer>
 </main>
 <dialog id="method"><div class="row"><h2>How the forecast works</h2><button id="close" class="outline">Close</button></div>
-<h3>Five-session rankings</h3><p>The Rankings tab reads your existing ranker outputs or scores a prepared snapshot with its frozen model. A higher score means a higher relative ranking. It is neither a price nor an expected percentage return. Refresh updates the price tracker only.</p><h3>Three independent estimates</h3><p>Each model maps the same 21 daily price bars to a future close, one, two or three exchange sessions ahead. Three pooled Ridge models use price moves, gaps, candle position and volatility. This is separate from the five-session stock ranker.</p>
-<h3>Reading the ± amount</h3><p>The margin targets 80% coverage for each horizon separately. It scales up to 250 earlier, already-observed absolute errors by current volatility. With fewer than 60 observations, it uses a pooled historical calibration. Actual prices can fall outside the interval.</p>
-<h3>Check the baseline</h3><p>On ten large stocks over 2025–2026, the model had slightly larger average percentage errors than predicting an unchanged close. Check the selected stock under Model accuracy. A wider range can improve coverage without improving the price estimate.</p>
+<h3>Five-session rankings</h3><p>The Rankings tab reads your existing ranker outputs or scores a prepared snapshot with its frozen model. A higher score means a higher relative ranking. It is neither a price nor an expected percentage return. Refresh updates the price tracker only.</p><h3>Expected move and probability</h3><p>Each return starts at the same last close. Ridge and LightGBM estimate the average move over one, two or three sessions. A separate classifier estimates the chance of closing higher. A few large moves can pull the average in a different direction from the probability.</p>
+<h3>When a signal appears</h3><p>Bullish requires at least 60% up and a positive expected move. Bearish requires at most 40% up and a negative move. The model must also beat the stock’s historical up frequency on squared probability error over 100–250 completed forecasts. No clear signal means insufficient evidence, not a prediction of a flat price.</p>
+<h3>How wide is the range?</h3><p>Quantile regression uses stock volatility, a ten-stock market proxy and model disagreement. Rolling conformal calibration uses up to 250 completed errors for this stock, with pooled calibration below 60. Each horizon targets 80% coverage. Coverage can change in new market conditions.</p>
+<h3>Historical limits</h3><p>On ten large stocks in 2025–26, directional accuracy was near 50% and an unchanged close had slightly lower average absolute errors at all three horizons. Treat these estimates as experimental. See Model accuracy for recent results.</p>
 <h3>When quotes arrive</h3><p>Updates check the NSE full daily file at launch, every 30 minutes while running and on refresh. The first check for a new session is after 3:45 pm India time. The current bundle is a snapshot. Future session dates are provisional. Check the calendar file for new holidays and special openings.</p>
 <p>Historical replays are reconstructed, not previously issued forecasts. Unadjusted closes can jump after corporate actions. Tracking records are stored on this computer.</p>
 </dialog>

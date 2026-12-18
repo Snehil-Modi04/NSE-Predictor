@@ -3,6 +3,8 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const inr=v=>v==null?'—':'₹'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const day=(v,form='full')=>new Date(v+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',...(form=='full'?{year:'numeric'}:form=='week'?{weekday:'short'}:{})});
+const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%';
+const probability=s=>(100*s.up).toFixed(1)+'% up';
 const fmt=s=>inr(s.estimate)+' ± '+inr(s.margin);
 let names={},last='',sym=localStorage.getItem('cb_ticker')||'RELIANCE',data=null,range=20,tab='replay',hits=[],active=0,version=0;
 async function api(route,params={},body=null){
@@ -69,7 +71,18 @@ async function load(k){
   $('company').innerHTML='<h2>'+esc(data.name)+'</h2><span class="tag">'+esc(k)+'</span>';
   const move=data.base-data.prev;
   $('headline').innerHTML='<b>'+inr(data.base)+'</b><span class="'+(move>=0?'positive':'negative')+'">'+(move>=0?'+':'−')+inr(Math.abs(move))+' ('+(100*move/data.prev).toFixed(2)+'%)</span><span class="small">1D</span>';
-  $('steps').innerHTML=data.steps.map((s,i)=>'<div class="step"><div><b>'+day(data.planned[i],'week')+'</b><div class="small">Session '+(i+1)+'</div></div><div style="text-align:right"><strong>'+inr(s.estimate)+'</strong> <em>± '+inr(s.margin)+'</em><div class="small">'+inr(s.estimate-s.margin)+' – '+inr(s.estimate+s.margin)+'</div></div></div>').join('');
+  $('steps').innerHTML=data.steps.map((s,i)=>`
+    <div class="step">
+      <div><b>${day(data.planned[i],'week')}</b>
+        <div class="small">${esc(s.signal)}</div>
+        <div class="small">${probability(s)}</div>
+      </div>
+      <div style="text-align:right">
+        <strong class="${s.move>0?'positive':s.move<0?'negative':''}">${pct(s.move)}</strong>
+        <div>${inr(s.estimate)}</div>
+        <div class="small">${inr(s.estimate-s.margin)} – ${inr(s.estimate+s.margin)}</div>
+      </div>
+    </div>`).join('');
   $('save').disabled=data.tracked||!data.canSave;
   $('save').textContent=data.tracked?'✓ Forecast tracked':'Track this forecast';
   $('savehelp').textContent=data.tracked?'Saved locally. Check Tracked for actual closes.':data.canSave?'Saves all three estimates before the next open.':'Latest forecast is historical. Refresh before tracking.';
@@ -118,8 +131,8 @@ function table(headers,rows){
  return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function results(rec){
- let rows=rec.steps.map(s=>[day(s.day,'week'),'<b>'+fmt(s)+'</b>',inr(s.actual),inr(s.error),s.actual==null?'—':(100*s.error/s.actual).toFixed(2)+'%','<span class="'+(s.inside==null?'pending':s.inside?'positive':'negative')+'">'+s.status+'</span>']);
- return table(['Session','Forecast ± margin','Actual close','Absolute error','Error %','80% interval'],rows);
+ let rows=rec.steps.map(s=>[day(s.day,'week'),s.up==null?'—':pct(s.move)+' · '+probability(s)+'<br>'+esc(s.signal),s.actual==null?'—':pct(100*(s.actual/rec.base-1)),'<b>'+fmt(s)+'</b>',inr(s.actual),inr(s.error),s.actual==null?'—':(100*s.error/s.actual).toFixed(2)+'%','<span class="'+(s.inside==null?'pending':s.inside?'positive':'negative')+'">'+s.status+'</span>']);
+ return table(['Session','Expected move','Actual move','Forecast ± margin','Actual close','Absolute error','Error %','80% interval'],rows);
 }
 function analysis(){
  document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('current',e.dataset.tab===tab));
@@ -128,7 +141,7 @@ function analysis(){
   const r=data.replay;
   $('comparison').innerHTML=r?results(r)+'<p class="note">Reconstructed from the '+day(r.origin)+' close of '+inr(r.base)+'. The actual closes are used for comparison only.</p>':'<p class="note">Three completed sessions are needed for a replay.</p>';
  }else{
-  $('comparison').innerHTML=(data.stats.length?table(['Horizon','Completed','Model MAE','Unchanged close MAE','Inside interval'],data.stats.map(s=>[s.h+' session'+(s.h>1?'s':''),s.n,inr(s.mae),inr(s.flat),s.cover+'%'])):'<p>Insufficient completed forecasts.</p>')+'<p class="note">MAE is the average absolute error in rupees. Lower is better. Each row uses up to 60 recent historical predictions. '+(data.steps.some(s=>s.samples<60)?'At least one margin uses pooled calibration.':'Margins use up to 250 earlier errors for this stock.')+'</p>';
+  $('comparison').innerHTML=(data.stats.length?table(['Horizon','Completed','Model MAE','Unchanged close MAE','Up vs other accuracy','Avg. range width','Inside interval'],data.stats.map(s=>[s.h+' session'+(s.h>1?'s':''),s.n,inr(s.mae),inr(s.flat),s.hit+'%',s.width+'%',s.cover+'%'])):'<p>Insufficient completed forecasts.</p>')+'<p class="note">MAE is the average absolute error in rupees. Direction uses a 50% cutoff, counting flat closes with declines. Width is the full range as a percentage of the starting price. Each row uses up to 60 recent historical predictions. '+(data.steps.some(s=>s.samples<60)?'At least one margin uses pooled calibration.':'Margins use up to 250 earlier errors for this stock.')+'</p>';
  }
 }
 $('analysis').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;analysis()}};

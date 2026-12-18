@@ -1,34 +1,31 @@
-"""Retrospective evaluation. Compute each width before observing its future outcome."""
+"""Retrospective, rolling-origin audit on the original ten names. No model refit."""
 from pathlib import Path
-import sys,zipfile,json
+import sys,json
 import numpy as np
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT))
-from engine import path,interval
-model=json.loads((ROOT/'model.json').read_text())
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import app,engine
+bars={k:app.history(None,k,app.DATES) for k in engine.BASKET}
+mv=engine.market_vol([b[:,3] for b in bars.values()])
 output={}
-symbols=['RELIANCE','TCS','INFY','HDFCBANK','SBIN','ITC','MARUTI','HINDUNILVR','AXISBANK','BHARTIARTL']
-with zipfile.ZipFile(ROOT/'daily.zip') as z:
-    dates,names=json.loads(z.read('info'))
-    for ticker in symbols:
-        bars=np.frombuffer(z.read(str(list(names).index(ticker))),dtype='<i4').reshape(-1,4)/100
-        run=path(bars,model)
-        c,pred,scale,ok=run
-        rows=[]
-        for h in range(1,4):
-            test=[]
-            for t in range(len(c)-h):
-                if dates[t+20]<'2025-01-01' or not ok[t] or c[t+h]<=0:continue
-                w,n=interval(run,t,h,model)
-                a=c[t+h]
-                e=abs(a-round(pred[t,h-1],2))
-                base=abs(a-c[t])
-                test.append([e,base,e<=round(w,2),e/a*100,base/a*100])
-            m=np.mean(test,axis=0).round(5)
-            rows.append(dict(h=h,n=len(test),mae=m[0],flat_mae=m[1],coverage=m[2],mape=m[3],flat_mape=m[4]))
-        output[ticker]=rows
+for ticker,b in bars.items():
+    run=engine.path(b,app.MODEL,mv)
+    c,p,scale,prob,ok=run
+    rows=[]
+    for j in range(3):
+        h=j+1
+        i=np.flatnonzero(ok[:-h]&(c[h:]>0)&(np.array(app.DATES[20:-h])>='2025-01-01'))
+        w=np.array([round(engine.interval(run,t,h,app.MODEL)[0],2) for t in i])
+        a=c[i+h]; base=c[i]; up=a>base
+        q=prob[i,j]; e=abs(a-p[i,j].round(2))
+        signals=np.array([engine.checked_signal(run,t,h) for t in i])!='No clear signal'
+        hit=(q>.5)==up
+        rows.append(dict(h=h,n=len(i),mae=e.mean(),flat_mae=abs(a-base).mean(),
+            mape=(100*e/a).mean(),flat_mape=(100*abs(a-base)/a).mean(),
+            return_mae_pct=(100*e/base).mean(),zero_return_mae_pct=(100*abs(a-base)/base).mean(),
+            width_pct=(200*w/base).mean(),coverage=(e<=w+1e-8).mean(),
+            up_accuracy=hit.mean(),always_up=up.mean(),brier=((q-up)**2).mean(),
+            signals=int(signals.sum()),correct_signals=int(hit[signals].sum())))
+    output[ticker]=rows
 for j in range(3):
- print(j+1,np.mean([[v[j][key] for key in ['mape','flat_mape','coverage']] for v in output.values()],axis=0))
-print('RELIANCE',output['RELIANCE'])
-(ROOT/'evaluation.json').write_text(json.dumps(output,indent=2))
-
+    print({k:round(float(np.mean([r[j][k] for r in output.values()])),5) for k in output[ticker][j]})
+(app.ROOT/'evaluation.json').write_text(json.dumps(output,indent=2))
