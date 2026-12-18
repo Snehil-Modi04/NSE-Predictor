@@ -1,0 +1,30 @@
+{
+  "model": "stacking__full_mix",
+  "test_hash": "96c68488998e14f458f3dbd104eef2a8fd0ab81cc16f1487bab23b109a1513a7",
+  "n_scored": 904952,
+  "labels": 896369,
+  "missing_inside": 140,
+  "right_censored": 8443,
+  "ic_days": 693,
+  "first": "2024-01-01",
+  "last": "2026-10-15",
+  "mean_ic": 0.0790755886167686,
+  "mean_ic_interval": [
+    0.06540517248931246,
+    0.09274600474422473
+  ],
+  "positive_day_fraction": 0.810966810966811,
+  "year_ic": {
+    "2024": 0.08660483313024316,
+    "2025": 0.08426949975066375,
+    "2026": 0.062829097559358
+  },
+  "rebalances": 138,
+  "top20_gross_bp": 56.6677536231884,
+  "top20_net20_bp": 19.532765738125004,
+  "top20_net50_bp": -36.16971608947011,
+  "universe_gross_bp": 17.6221739909155,
+  "mean_traded": 1.8567493942531703,
+  "unobserved_selected": 0,
+  "max_drawdown_net20": -0.24492150781158994
+}

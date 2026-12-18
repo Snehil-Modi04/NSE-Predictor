@@ -1,0 +1,17 @@
+{
+  "train": {
+    "sha256": "d446d95d958f20d9f87244742a55d93ac1da6a3f98cc66cf8c86b4a5b094b264",
+    "rows": 4294795,
+    "outcomes": 4179260
+  },
+  "validation": {
+    "sha256": "6444f9a427d9c61b8c4bc090e13e9b595a9425fd2c64df91cea474dd8cba1a4e",
+    "rows": 2800475,
+    "outcomes": 2712715
+  },
+  "test": {
+    "sha256": "96c68488998e14f458f3dbd104eef2a8fd0ab81cc16f1487bab23b109a1513a7",
+    "rows": 1950438,
+    "outcomes": 1885112
+  }
+}

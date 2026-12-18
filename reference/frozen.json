@@ -1,0 +1,199 @@
+{
+  "winner": "stacking__full_mix",
+  "method": "stacking",
+  "models": {
+    "ridge": {
+      "weight": 0.012979777846206339,
+      "filename": "ridge.json",
+      "features": [
+        "mom5_bp",
+        "mom20_bp",
+        "mom60_bp",
+        "ma20_gap_bp",
+        "vol20_bp",
+        "rsi14_x100",
+        "rvol20_x100",
+        "med20_kinr"
+      ],
+      "sha256": "b89ba3d24b7856d4a02d44767fb2fb707d648ec8d0e809c086f2d9f15ab0aa3b"
+    },
+    "elastic": {
+      "weight": -0.011460862896851984,
+      "filename": "elastic.json",
+      "features": [
+        "mom5_bp",
+        "mom20_bp",
+        "mom60_bp",
+        "ma20_gap_bp",
+        "vol20_bp",
+        "rsi14_x100",
+        "rvol20_x100",
+        "med20_kinr",
+        "mom1_bp",
+        "mom252_bp",
+        "delivery_bp",
+        "intraday",
+        "range_pct",
+        "close_position",
+        "gap",
+        "mom_ex_week"
+      ],
+      "sha256": "3a832810df679dd8687f33c0ff5ce689bf28a584a311fb1c4d09c5050588e044"
+    },
+    "lgb_full": {
+      "weight": -0.006726904743780605,
+      "filename": "lgb_full.txt",
+      "features": [
+        "mom5_bp",
+        "mom20_bp",
+        "mom60_bp",
+        "ma20_gap_bp",
+        "vol20_bp",
+        "rsi14_x100",
+        "rvol20_x100",
+        "med20_kinr",
+        "mom1_bp",
+        "mom252_bp",
+        "delivery_bp",
+        "intraday",
+        "range_pct",
+        "close_position",
+        "gap",
+        "mom_ex_week"
+      ],
+      "sha256": "9008a742e4c65a30a73b8f9ac81578b9c6ef5ebbe893f2cd2cc4d69e45624099"
+    },
+    "lgb_context": {
+      "weight": 0.07365381561997647,
+      "filename": "lgb_context.txt",
+      "features": [
+        "mom5_bp",
+        "mom20_bp",
+        "mom60_bp",
+        "ma20_gap_bp",
+        "vol20_bp",
+        "rsi14_x100",
+        "rvol20_x100",
+        "med20_kinr",
+        "mom1_bp",
+        "mom252_bp",
+        "delivery_bp",
+        "intraday",
+        "range_pct",
+        "close_position",
+        "gap",
+        "mom_ex_week",
+        "adv_share_bp",
+        "eq_median_bp"
+      ],
+      "sha256": "e667178a0a8bb3e6aa4f56619730c7977feabe4cc4b50c9634fd7ad824852d97"
+    },
+    "lgb_broad": {
+      "weight": -0.00597420465681776,
+      "filename": "lgb_broad.txt",
+      "features": [
+        "mom5_bp",
+        "mom20_bp",
+        "mom60_bp",
+        "ma20_gap_bp",
+        "vol20_bp",
+        "rsi14_x100",
+        "rvol20_x100",
+        "med20_kinr",
+        "mom1_bp",
+        "mom252_bp",
+        "delivery_bp",
+        "intraday",
+        "range_pct",
+        "close_position",
+        "gap",
+        "mom_ex_week"
+      ],
+      "sha256": "6ca96c27ea04dd3de230f50fb2479d8c18778426702ceab5b71a2a004432564f"
+    },
+    "cat": {
+      "weight": -0.0019174803265168201,
+      "filename": "cat.cbm",
+      "features": [
+        "mom5_bp",
+        "mom20_bp",
+        "mom60_bp",
+        "ma20_gap_bp",
+        "vol20_bp",
+        "rsi14_x100",
+        "rvol20_x100",
+        "med20_kinr",
+        "mom1_bp",
+        "mom252_bp",
+        "delivery_bp",
+        "intraday",
+        "range_pct",
+        "close_position",
+        "gap",
+        "mom_ex_week"
+      ],
+      "sha256": "1c6b5adf8556fd90f6010de17196e7cb87648053af06418e64d5ebdf88d91e4f"
+    },
+    "lambda": {
+      "weight": 0.0018152000776471993,
+      "filename": "lambda.txt",
+      "features": [
+        "mom5_bp",
+        "mom20_bp",
+        "mom60_bp",
+        "ma20_gap_bp",
+        "vol20_bp",
+        "rsi14_x100",
+        "rvol20_x100",
+        "med20_kinr",
+        "mom1_bp",
+        "mom252_bp",
+        "delivery_bp",
+        "intraday",
+        "range_pct",
+        "close_position",
+        "gap",
+        "mom_ex_week"
+      ],
+      "sha256": "967e98b89bff37b24213ed26bb96408efe6155b9c883887857df144cc5f3a2de"
+    },
+    "mlp": {
+      "weight": 0.03929374938398416,
+      "filename": "mlp.npz",
+      "features": [
+        "mom5_bp",
+        "mom20_bp",
+        "mom60_bp",
+        "ma20_gap_bp",
+        "vol20_bp",
+        "rsi14_x100",
+        "rvol20_x100",
+        "med20_kinr",
+        "mom1_bp",
+        "mom252_bp",
+        "delivery_bp",
+        "intraday",
+        "range_pct",
+        "close_position",
+        "gap",
+        "mom_ex_week"
+      ],
+      "sha256": "1c22dab202a23e2d11cbe593e0761c470a9f019cba130f271c9091eb8f3b011e"
+    }
+  },
+  "data_hash": {
+    "train": "d446d95d958f20d9f87244742a55d93ac1da6a3f98cc66cf8c86b4a5b094b264",
+    "validation": "6444f9a427d9c61b8c4bc090e13e9b595a9425fd2c64df91cea474dd8cba1a4e"
+  },
+  "metric": "mean daily Spearman IC",
+  "selection_period": "2021-2023",
+  "tie": 0.001,
+  "code_hash": {
+    "panel.py": "d2653cf38f2186f2f069804105eba8f5a8dccaee5c45aec10b8044f4b5d871fd",
+    "models.py": "949d686e2bdfd915ed69c82da7c533a857a5ef219efdf1b82011fef6fe7603dc",
+    "develop.py": "7b46d22a6dcda62d4ee11c124177ab9b62fc3833f83d18d98a5e85f26b49ad89",
+    "select_models.py": "d4236ce47b0b55021f5f5d146ce27b2d34a26b022965a6e34146998a67bcc13b",
+    "metrics.py": "1d7b83595c2683b44047950cea962393060dcf430f2e06b990772507c98e0cda",
+    "evaluate.py": "dd1983b5ba3bdabfccaff1f9690152d9d8e55c08dd67277abc3ac4f88516e676"
+  }
+}
