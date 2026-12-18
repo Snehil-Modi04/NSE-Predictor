@@ -1,0 +1,41 @@
+[
+  {
+    "n": 309115,
+    "positive_pct": 38.662633647671576,
+    "actual_up_pct": 47.171441049447616,
+    "direction_accuracy": 53.71754848519159,
+    "brier": 0.24755442548432752,
+    "return_mae_pct": 1.6736946585487755,
+    "flat_mae_pct": 1.6850382089614868,
+    "calls": 114041,
+    "call_accuracy": 56.72082847396989,
+    "symbols": 859,
+    "always_flat_or_down": 52.828558950552384
+  },
+  {
+    "n": 306217,
+    "positive_pct": 52.66951214334933,
+    "actual_up_pct": 46.923586868136,
+    "direction_accuracy": 53.63124842840208,
+    "brier": 0.2474551172748992,
+    "return_mae_pct": 2.413812346350107,
+    "flat_mae_pct": 2.4272656440734863,
+    "calls": 44653,
+    "call_accuracy": 58.11255682708889,
+    "symbols": 857,
+    "always_flat_or_down": 53.07641313186401
+  },
+  {
+    "n": 303329,
+    "positive_pct": 54.550339730128016,
+    "actual_up_pct": 46.4498943391499,
+    "direction_accuracy": 53.284717254202526,
+    "brier": 0.2481988900109457,
+    "return_mae_pct": 2.977935588778955,
+    "flat_mae_pct": 2.99737811088562,
+    "calls": 26530,
+    "call_accuracy": 58.23972860912174,
+    "symbols": 856,
+    "always_flat_or_down": 53.5501056608501
+  }
+]

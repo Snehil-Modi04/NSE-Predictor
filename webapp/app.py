@@ -8,7 +8,8 @@ from contextlib import closing
 from urllib.error import HTTPError
 import numpy as np
 import market
-from engine import forecast,path,interval,BASKET,market_vol
+from engine import forecast,path,interval,Universe
+from functools import lru_cache
 
 ROOT=Path(__file__).resolve().parent
 MODEL=json.loads((ROOT/'model.json').read_text())
@@ -31,6 +32,7 @@ def init():
         db.executescript("""
         CREATE TABLE IF NOT EXISTS sessions(day TEXT PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS prices(sym TEXT,day TEXT,o INT,h INT,l INT,c INT,PRIMARY KEY(sym,day));
+        CREATE TABLE IF NOT EXISTS flows(sym TEXT,day TEXT,volume REAL,delivery REAL,PRIMARY KEY(sym,day));
         CREATE TABLE IF NOT EXISTS saved(sym TEXT,origin TEXT,logged TEXT,body TEXT,PRIMARY KEY(sym,origin));
         CREATE TRIGGER IF NOT EXISTS immutable BEFORE UPDATE ON saved BEGIN SELECT RAISE(FAIL,'Forecasts are immutable'); END;
         """)
@@ -62,7 +64,8 @@ def add(day,bars):
         required=next(due(last),None)
         if required and day>required:raise ValueError('Missing '+required+'. Import it first or check calendar.json.')
         db.execute('insert into sessions values (?)',(day,))
-        db.executemany('insert into prices values (?,?,?,?,?,?)',[(k,day,*v) for k,v in bars.items() if k in INDEX])
+        db.executemany('insert into prices values (?,?,?,?,?,?)',[(k,day,*v[:4]) for k,v in bars.items() if k in INDEX or k=='NIFTYBEES'])
+        db.executemany('insert into flows values (?,?,?,?)',[(k,day,*v[4:6]) for k,v in bars.items() if k in INDEX and len(v)>=6])
 def sync():
     if not ONLINE or not UPDATING.acquire(False):return
     STATE.update(working=True,message='Checking NSE daily files…')
@@ -86,10 +89,50 @@ def watcher():
         except Exception as exc:print('Update error',exc)
         time.sleep(1800)
 
-def snapshot(sym,bars,days,i,mv=None):
-    steps=forecast(bars[:i+1],MODEL,None if mv is None else mv[:i+1])
+@lru_cache(maxsize=1)
+def seed_universe():
+    return Universe()
+
+@lru_cache(maxsize=1)
+def universe(database,days):
+    ext=[]
+    with closing(sqlite3.connect(database)) as db:
+        for day in days[len(DATES):]:
+            rows=db.execute("select p.sym,o,h,l,c,volume,delivery from prices p left join flows using(sym,day) where p.day=?",(day,)).fetchall()
+            ext.append((day,rows))
+    if ext:seed_universe.cache_clear()
+    u=Universe(ext) if ext else seed_universe()
+    # Use only the bundled frozen ranker, and only on an exact live date.
+    live=ROOT.parent/'data/live.parquet'
+    if live.is_file() and days[-1]>'2026-10-26':
+        try:
+            import board
+            from predict_day import predict_day
+            from panel import ROOT as rank_root
+            with board.LOCK:
+                ranked=predict_day(live,date.fromisoformat(days[-1]),rank_root/'reference')
+            for sym,score in zip(ranked.symbol,ranked.score.rank(pct=True)-.5):
+                if sym in u.idx:u.a[-1,u.idx[sym],6]=score
+        except (ValueError,KeyError,ImportError,OSError) as exc:
+            print('No matching ranker snapshot:',exc)
+    return u
+
+@lru_cache(maxsize=32)
+def series(database,days,sym):
+    return path(universe(database,days),sym,list(days),MODEL)
+
+def snapshot(sym,bars,days,i,run=None):
+    if run is None:run=series(DB,tuple(days),sym)
+    steps=forecast(run,bars[:,3],i)
     return {'sym':sym,'name':NAMES[sym],'origin':days[i],'base':float(bars[i,3]),
-            'version':MODEL['version'],'steps':steps,'planned':market.upcoming(days[i])}
+            'version':MODEL['version'],'steps':steps,'planned':market.upcoming(days[i]),
+            'fold':run['versions'][i],'sector':run['sector'],
+            'rankAvailable':bool(np.isfinite(run['rank'][i])),
+            'indexAvailable':bool(run['official'][i]),'proxy':bool(np.isfinite(run['nifty'][i]) and not run['official'][i]),
+            'flowAvailable':bool(np.isfinite(run['volume'][i]+run['delivery'][i])),
+            'trend':'positive' if run['regime'][i]>0 else 'negative',
+            'risk':'higher' if run['risk'][i] else 'lower'}
+
 def compare(rec,days,bars):
     i=days.index(rec['origin'])
     for s in rec['steps']:
@@ -102,16 +145,17 @@ def compare(rec,days,bars):
             inside=error<=s['margin']
             s.update(actual=value,error=error,inside=inside,status='In range' if inside else 'Outside')
     return rec
-def stats(bars,mv):
-    run=path(bars,MODEL,mv)
-    if run is None:return []
-    c,p,scale,probs,ok=run
+def stats(bars,run):
+    c=bars[:,3]
+    ok=run['valid']
+    p=c[:,None]*(1+run['values'][:,:,:3].sum(2))
+    probs=run['values'][:,:,3]
     report=[]
     for h in [1,2,3]:
         idx=np.flatnonzero(ok[:-h]&(c[h:]>0))[-60:]
         if len(idx)<10:continue
         err=abs(c[idx+h]-p[idx,h-1].round(2))
-        widths=np.array([round(interval(run,int(i),h,MODEL)[0],2) for i in idx])
+        widths=np.array([round(interval(run,c,int(i),h)[0],2) for i in idx])
         up=c[idx+h]>c[idx]
         report.append(dict(hit=round(float(((probs[idx,h-1]>.5)==up).mean())*100,1),
             width=round(float((200*widths/c[idx]).mean()),2),n=len(idx),h=h,mae=round(float(err.mean()),2),
@@ -137,26 +181,26 @@ def query(route,params):
             return saved
         sym=params.get('sym','').strip().upper()
         bars=history(db,sym,days)
-        mv=market_vol([history(db,k,days)[:,3] for k in BASKET])
+        run=series(DB,tuple(days),sym)
         if route=='save':
             if params.get('origin')!=days[-1] or not eligible_save(days):
                 raise ValueError('Refresh before tracking. A forecast must be saved before the next session opens.')
-            rec=snapshot(sym,bars,days,len(days)-1,mv)
+            rec=snapshot(sym,bars,days,len(days)-1,run)
             db.execute('insert or ignore into saved values (?,?,?,?)',(sym,days[-1],market.now().isoformat(),json.dumps(rec)))
             return {'saved':True}
         if route=='outlook':
-            rec=snapshot(sym,bars,days,len(days)-1,mv)
+            rec=snapshot(sym,bars,days,len(days)-1,run)
             rec.update(prev=float(bars[-2,3]),series=[[d,float(c) if c else None] for d,c in zip(days[-61:],bars[-61:,3])],
                 tracked=bool(db.execute('select 1 from saved where sym=? and origin=?',(sym,days[-1])).fetchone()),
-                canSave=eligible_save(days),stats=stats(bars,mv))
-            valid=path(bars,MODEL,mv)[-1]
-            rec['origins']=[days[j] for j in range(len(days)-4,19,-1) if valid[j-20]][:250]
-            rec['replay']=compare(snapshot(sym,bars,days,days.index(rec['origins'][0]),mv),days,bars) if rec['origins'] else None
+                canSave=eligible_save(days),stats=stats(bars,run))
+            valid=run['valid']
+            rec['origins']=[days[j] for j in range(len(days)-4,19,-1) if valid[j]][:250]
+            rec['replay']=compare(snapshot(sym,bars,days,days.index(rec['origins'][0]),run),days,bars) if rec['origins'] else None
             return rec
         if route=='replay':
             day=params.get('origin')
             if day not in days[:-3]:raise ValueError('Select a completed historical forecast.')
-            return compare(snapshot(sym,bars,days,days.index(day),mv),days,bars)
+            return compare(snapshot(sym,bars,days,days.index(day),run),days,bars)
         raise ValueError('Unknown action.')
 
 class Handler(BaseHTTPRequestHandler):

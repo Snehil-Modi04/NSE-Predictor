@@ -2,3 +2,4 @@ local/
 daily.zip
 *.sqlite3*
 __pycache__/
+market_panel.npz

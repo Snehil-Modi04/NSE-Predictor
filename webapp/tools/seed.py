@@ -24,7 +24,7 @@ assert not df.duplicated(['symbol','date']).any()
 a[df.symbol.map(idx).to_numpy(),df.date.map({v:i for i,v in enumerate(days)}).to_numpy()]=df.iloc[:,3:].to_numpy()
 for j,d in enumerate(ds[len(days):],len(days)):
     for k,b in patch[d].items():
-        if k in idx:a[idx[k],j]=b
+        if k in idx:a[idx[k],j]=b[:4]
 print(len(keys),len(ds),ds[-1],a[idx['RELIANCE'],-1])
 with zipfile.ZipFile(ROOT/'daily.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
     z.writestr('info',json.dumps([ds,{k:names[k] for k in keys}]))

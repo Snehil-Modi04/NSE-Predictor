@@ -1,47 +1,38 @@
-# NSE_Ranker web app
+# NSE_Ranker • Closebook v3
 
-Save this guide in the project root, beside `requirements.txt`. If you already merged the full update, skip to **Start the app**.
+## Update the existing project on macOS
 
-## Install the full update on macOS
+1. Stop the server with **Ctrl+C**. Make a copy of your current `webapp/` folder, particularly `webapp/local/` and any calendar edits.
+2. Extract `NSE_Ranker_Webapp_v3.zip` outside your project. Move the new `webapp/` and this guide into the project root beside `requirements.txt`. If you moved the old folder out first, copy its `local/` folder back. The ZIP contains no personal tracking database. Merge any custom holiday entries.
+3. Check that `webapp/app.py`, `webapp/daily.zip`, `webapp/market_panel.npz` and `webapp/folds/` are together. Leave both data archives compressed. Keep your original five-session ranker, datasets, results and virtual environment.
 
-1. Stop the server with **Ctrl+C**. Back up `webapp/local/` if you have saved forecasts or imported prices.
-2. Extract `NSE_Ranker_webapp.zip` outside the project. Open the extracted folder and locate the `webapp` directory containing `app.py`.
-3. Copy its contents into the existing `NSE_Ranker/webapp/`. Merge subfolders and replace matching files. Keep your existing `local/` directory and any custom calendar entries. Leave `daily.zip` compressed.
-4. Check that the path is `NSE_Ranker/webapp/app.py`. Keep your existing virtual environment, datasets and ranking models. The forecast model is already trained.
-
-## Start the app
-
-Open the VS Code terminal in `NSE_Ranker/` and run
+Run in the VS Code terminal from `NSE_Ranker/`.
 
 ```bash
 source .venv/bin/activate
 python webapp/app.py
 ```
 
-Open [Closebook](http://127.0.0.1:8765/) and keep the terminal running. Press **Ctrl+C** to stop.
+Open [Closebook](http://127.0.0.1:8765/). The first forecast loads the market panel and may take several seconds. Stop with **Ctrl+C**.
 
-- If Python reports a missing dependency, run `python -m pip install -r requirements.txt` in the activated environment and start the app again.
-- If LightGBM reports a missing `libomp.dylib` on macOS, run `brew install libomp`.
-- For offline use, run `python webapp/app.py --offline`.
-- If port 8765 is busy, run `python webapp/app.py --port 8888` and open [port 8888](http://127.0.0.1:8888/).
-- To check the installation, run `python -m unittest discover -s webapp/tests -v`.
+- If a dependency is missing, use the existing Python 3.12 environment and run `python -m pip install -r requirements.txt`. If LightGBM reports a missing libomp on macOS, run `brew install libomp`.
+- Use `python webapp/app.py --offline` to skip network checks or `python webapp/app.py --port 8888` for [another port](http://127.0.0.1:8888/).
+- Run `python -m unittest discover -s webapp/tests -v` for local checks. Tests use temporary databases.
 
-## Data flow
+## Read a forecast
 
-- **Forecast** searches 2,438 symbols in the included price snapshot. Each horizon has a Ridge and LightGBM return ensemble, a calibrated up classifier and an 80th-percentile absolute error model with rolling conformal scaling. The ten-stock basket is a volatility proxy. Moves use the same last close. Up means strictly above that close. These point estimates were slightly less accurate on the ten-stock historical sample than an unchanged-close baseline. See the Method dialog and evaluation.json. Limited history, low prices, jumps and one-price bars may prevent a forecast.
-- **Rankings** shows the five-session cross-sectional ranking. It prefers an optional prepared data/live.parquet snapshot, then your existing results/predictions.parquet, then historical validation replay. Saved scores are read directly. For on-demand scoring the app imports the existing predict_day.py, checks the frozen model hashes and uses results/frozen.json if present, otherwise reference/frozen.json. A prepared snapshot needs the same date, symbol, asset, eligible and feature fields as predict_day.py. The app does not read data/test.parquet or run any training or evaluation command. Dates in the rankings are historical unless you provide fresh ranker inputs. A forecast button opens the corresponding symbol using the latest available price snapshot. Symbols may change over time.
-- **Tracked** stores immutable forecast snapshots and compares each one to the actual closing prices as they arrive. If you already tracked stocks in standalone Closebook, stop both servers and copy its local/tracker.sqlite3 into webapp/local/ before first launch. Never overwrite an existing log. Alternatively set the CLOSEBOOK_DB environment variable to the absolute path of your existing log and use only one server at a time.
-- **Refresh** checks the official full NSE price file on launch, every 30 minutes while running, and on demand. It updates the price tracker only. It cannot derive the full cross-sectional ranker features from one daily file. For unavailable files use Import NSE CSV in date order. Extend webapp/calendar.json for exchange closures and special sessions after 2026. Current-session files are checked after 15:45 IST. Predicted dates are provisional.
-- **Historical replay** reconstructs earlier forecasts. Real forward checks require saving before the next open. An unchanged score is a prediction benchmark. No live orders are sent.
+Each projected change starts at the last close. A green or red point shows its sign. The band targets 80% coverage per horizon. Price jumps from corporate actions can affect raw returns. The up probability measures a strictly higher close. Its complement includes flat closes.
 
-The bundled price archive ends on 18 December 2026. Keep webapp/daily.zip compressed. Code can be tracked with Git. The nested ignore file keeps the market archive and personal SQLite log out of Git by default. Check provider terms before publishing data or trained models.
+Expand **What drives these forecasts?** for the market, sector and stock contributions, input availability and signal checks. A label requires an aligned price change and probability cutoff learned from previous sessions. No clear signal can mean disagreement, insufficient probability or no qualifying cutoff. The model does not force a fixed number of bullish or bearish stocks.
 
-Optional webapp/tools scripts are for research only. Run them from webapp with the original ranker environment. Rebuilding the seed requires both the earlier ranker panel and 38 original NSE files. They are unnecessary for starting the server.
+**Tracked** preserves the original forecasts in SQLite. The same ticker and date can only be saved once, so an existing v2 record will retain the old estimate. **Historical replay** reconstructs v3 estimates from 2025 onward. **Rankings** continues to use the existing five-session model and its own dated inputs.
 
+## Data and maintenance
 
+The data snapshot ends on 18 December 2026. Refresh checks completed NSE daily files. For gaps, use **Import NSE CSV** in chronological order. Extend `webapp/calendar.json` for later exchange holidays and special sessions. Missing flow data from older local imports stays missing. Chart history and local records persist across restarts.
 
-## Reproducing the historical check
+Exact NIFTY returns and frozen historical ranker scores end on 26 October 2026. The app uses NIFTYBEES as a labelled proxy when available. It uses no stale five-day scores. A complete matching latest-date `data/live.parquet` can supply fresh scores through the bundled reference ranker. Restart after replacing this file. Sector baskets cover 182 of the 2,438 searchable symbols. Unmapped stocks use market and stock components only.
 
-From the project root run python webapp/tools/fit.py data to replace the forecast model and python webapp/tools/evaluate_prices.py to update evaluation.json. The 2005–2017 training partition fits the point and direction models. The 2018–2023 validation partition fits error quantiles first and then calibrates probabilities and pooled widths after a three-session gap. Local calibration uses only matured outcomes.
+The ZIP already contains fitted models. Refresh updates inputs. To refit after accumulating new closes, stop the server and run `python webapp/tools/fit.py --latest` in the full project environment. This offline operation adds a dated fold, leaves saved forecasts intact and uses the latest imported session as the deployment date. Back up model files before research runs. Running without the flag rebuilds the original research folds and evaluation from the panel. It resets the active manifest. See `webapp/RESEARCH.md`.
 
-The ten-stock 2025–2026 replay was previously examined and excludes delisted symbols missing from the snapshot. Treat it as exploratory. The probability skill filter was added after reviewing the weak 60/40 calls and yielded zero qualifying calls on this sample. It needs fresh forward validation. Use Tracked to preserve new forecasts. Existing saved forecasts retain their original estimates.
+Keep the two market archives and private tracking database out of public commits. Review data-provider redistribution terms before publishing.

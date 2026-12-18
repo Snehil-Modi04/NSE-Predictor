@@ -29,7 +29,10 @@ def parse(content):
         o,h,l,c=prices
         if min(prices)<=0:continue
         if sym in out or h<max(o,c) or l>min(o,c):raise ValueError('Duplicate or invalid quote.')
-        out[sym]=prices
+        def optional(key,scale=1):
+            try:return float(row[key])/scale
+            except (KeyError,ValueError,TypeError):return float('nan')
+        out[sym]=prices+(optional('TTL_TRD_QNTY'),optional('DELIV_PER',100))
     if len(days)!=1 or len(out)<800:raise ValueError('Incomplete market file.')
     d,m,y=days.pop().split('-')
     return date(int(y),1+'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split().index(m),int(d)).isoformat(),out

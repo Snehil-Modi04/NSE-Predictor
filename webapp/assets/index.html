@@ -15,6 +15,7 @@
 <div><div class="eyebrow">NSE INDIA &nbsp; / &nbsp; CASH EQUITIES</div><h1>Stock forecast</h1></div>
 <div id="picker"><div class="search"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="q" type="search" placeholder="Search company or NSE symbol" aria-label="Search company or NSE symbol" autocomplete="off" autocapitalize="off" aria-controls="hits"><kbd>/</kbd></div><div id="hits" hidden></div></div>
 </div>
+<div id="loading" role="status" class="note" hidden>Loading market history and calculating forecasts…</div>
 <div id="error" hidden></div>
 <div id="detail" hidden>
 <div class="grid">
@@ -22,15 +23,17 @@
 <div class="row"><div id="company"></div><div class="toggle" id="ranges"><button data-n="10">10D</button><button class="active" data-n="20">20D</button><button data-n="60">60D</button></div></div>
 <div id="headline"></div>
 <div id="chart"></div>
-<div class="legend"><span><i></i>Actual close</span><span><i class="dash"></i>Forecast</span><span><i class="band"></i>80% prediction interval</span></div>
-</article>
+<div class="legend"><span><i></i>Actual close</span><span><i class="dash"></i>Forecast</span><span><i class="band"></i>80% target range</span></div>
+<p class="note" id="context"></p></article>
 <article class="upcoming">
 <div class="row"><h2>Next 3 sessions</h2><span class="tag">INR</span></div>
-<div class="subtitle">Move from last close · Implied price · 80% range</div>
+<div class="subtitle">From last close · Implied price · 80% target range</div>
 <div id="steps"></div>
 <button id="save" class="primary">Track this forecast</button>
 <div id="savehelp" class="small"></div>
 </article></div>
+<article class="explain"><details><summary>What drives these forecasts?</summary><div id="drivers"></div></details>
+<div class="note">Experimental estimates. A coloured move shows the projected change from the last close. Signal thresholds come from earlier data. Direction accuracy was 48–50% on the ten-stock replay.</div></article>
 <article class="lower">
 <div class="row tabs" id="analysis"><div class="tabset"><button class="current" data-tab="replay">Historical replay</button><button data-tab="quality">Model accuracy</button></div><label id="from">As of <select id="selectDay" aria-label="Historical forecast origin"></select></label></div>
 <div id="comparison"></div>
@@ -51,10 +54,10 @@
 <footer><span id="source">End-of-day data · NSE India</span><button id="import">Import NSE CSV</button><input id="upload" hidden type="file" accept=".csv"><span>Research only · No order execution</span></footer>
 </main>
 <dialog id="method"><div class="row"><h2>How the forecast works</h2><button id="close" class="outline">Close</button></div>
-<h3>Five-session rankings</h3><p>The Rankings tab reads your existing ranker outputs or scores a prepared snapshot with its frozen model. A higher score means a higher relative ranking. It is neither a price nor an expected percentage return. Refresh updates the price tracker only.</p><h3>Expected move and probability</h3><p>Each return starts at the same last close. Ridge and LightGBM estimate the average move over one, two or three sessions. A separate classifier estimates the chance of closing higher. A few large moves can pull the average in a different direction from the probability.</p>
-<h3>When a signal appears</h3><p>Bullish requires at least 60% up and a positive expected move. Bearish requires at most 40% up and a negative move. The model must also beat the stock’s historical up frequency on squared probability error over 100–250 completed forecasts. No clear signal means insufficient evidence, not a prediction of a flat price.</p>
-<h3>How wide is the range?</h3><p>Quantile regression uses stock volatility, a ten-stock market proxy and model disagreement. Rolling conformal calibration uses up to 250 completed errors for this stock, with pooled calibration below 60. Each horizon targets 80% coverage. Coverage can change in new market conditions.</p>
-<h3>Historical limits</h3><p>On ten large stocks in 2025–26, directional accuracy was near 50% and an unchanged close had slightly lower average absolute errors at all three horizons. Treat these estimates as experimental. See Model accuracy for recent results.</p>
+<h3>Five-session rankings</h3><p>The Rankings tab reads your existing ranker outputs or scores a prepared snapshot with its frozen model. A higher score means a higher relative ranking. It is neither a price nor an expected percentage return. Refresh updates the price tracker only.</p><h3>What the forecast measures</h3><p>All three changes start at the last close. The model combines an equal-weight market estimate, a sector basket’s excess move when available, and a stock estimate adjusted for the gap between mean and median historical returns. Each horizon uses the best of Ridge, LightGBM and CatBoost by tuning error.</p>
+<h3>Reading signals</h3><p>The direction model combines two classifiers. It estimates the chance of a higher close. The complement includes unchanged closes. A bullish or bearish label requires agreement with the projected move and a cutoff that qualified in an earlier validation window. “No clear signal” means those checks failed. Expand the forecast details for the reason.</p>
+<h3>Data coverage</h3><p>Sector baskets cover selected companies. Unmapped stocks skip the sector contribution. Missing inputs are handled by the model. Ranking scores must match the date. NIFTYBEES is an ETF proxy when the index return is unavailable.</p>
+<h3>Uncertainty and limits</h3><p>The shaded band targets 80% coverage per horizon. Quantile regression estimates error size. The app rescales it with up to 250 completed errors or uses pooled calibration below 60. Coverage varies. Check recent accuracy against the unchanged close. The historical period informed development, so use tracked forecasts to assess new performance.</p>
 <h3>When quotes arrive</h3><p>Updates check the NSE full daily file at launch, every 30 minutes while running and on refresh. The first check for a new session is after 3:45 pm India time. The current bundle is a snapshot. Future session dates are provisional. Check the calendar file for new holidays and special openings.</p>
 <p>Historical replays are reconstructed, not previously issued forecasts. Unadjusted closes can jump after corporate actions. Tracking records are stored on this computer.</p>
 </dialog>

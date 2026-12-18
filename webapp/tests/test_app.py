@@ -56,16 +56,34 @@ class CloseTests(unittest.TestCase):
         changed=bars.copy()
         changed[i+1:]*=.5
         self.assertEqual(first,app.snapshot(self.sym,changed,app.DATES,i))
-        for h in (1,2,3):
-            self.assertEqual(engine.interval(engine.path(bars,app.MODEL),i-20,h,app.MODEL),
-                engine.interval(engine.path(changed,app.MODEL),i-20,h,app.MODEL))
+        u=app.universe(app.DB,tuple(app.DATES))
+        before=engine.path(u,self.sym,app.DATES[:i+1],app.MODEL)
+        self.assertEqual(first['steps'],engine.forecast(before,bars[:i+1,3],i))
     def test_replay(self):
         r=app.query('replay',dict(sym=self.sym,origin='2026-12-15'))
         self.assertEqual([s['actual'] for s in r['steps']],[1240.,1244.,1246.])
-        self.assertEqual([s['inside'] for s in r['steps']],[False,True,True])
+        self.assertEqual([s['inside'] for s in r['steps']],[s['error']<=s['margin'] for s in r['steps']])
         self.assertEqual(app.query('saved',{}),[])
     def test_missing_bars(self):
-        with self.assertRaises(ValueError):engine.forecast(np.zeros((50,4)),app.MODEL)
+        with self.assertRaises(ValueError):engine.forecast({'valid':[False]},np.zeros(1),0)
+    def test_extended_csv_and_storage(self):
+        header='SYMBOL,SERIES,DATE1,OPEN_PRICE,HIGH_PRICE,LOW_PRICE,CLOSE_PRICE,TTL_TRD_QNTY,DELIV_PER'
+        body=[f'{sym},EQ,21-Dec-2026,1250,1260,1200,1247,250000,46.5' for sym in list(app.NAMES)[:800]+['NIFTYBEES']]
+        day,rows=market.parse(('\n'.join([header]+body)).encode())
+        self.now.return_value=datetime(2026,12,21,18,tzinfo=market.IST)
+        app.add(day,rows)
+        with sqlite3.connect(app.DB) as db:
+            self.assertEqual(db.execute('select volume,delivery from flows limit 1').fetchone(),(250000,.465))
+            self.assertEqual(db.execute("select c from prices where sym='NIFTYBEES'").fetchone(),(124700,))
+
+    def test_old_saved_forecast(self):
+        import json
+        record=dict(sym=self.sym,base=1246,origin=self.origin,planned=market.upcoming(self.origin),
+                    steps=[dict(step=1,estimate=1246.26,margin=25.32)])
+        with sqlite3.connect(app.DB) as db:
+            db.execute('insert into saved values(?,?,?,?)',(self.sym,self.origin,self.origin,json.dumps(record)))
+        self.assertEqual(app.query('saved',{})[0]['steps'][0]['estimate'],1246.26)
+
     def test_bad_file(self):
         with self.assertRaises(ValueError):market.parse(b'<html>not a daily file</html>')
 

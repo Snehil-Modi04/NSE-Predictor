@@ -4,7 +4,8 @@ const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const inr=v=>v==null?'—':'₹'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const day=(v,form='full')=>new Date(v+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',...(form=='full'?{year:'numeric'}:form=='week'?{weekday:'short'}:{})});
 const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%';
-const probability=s=>(100*s.up).toFixed(1)+'% up';
+const probability=s=>s.up>=.5?(100*s.up).toFixed(1)+'% up':(100*(1-s.up)).toFixed(1)+'% flat or down';
+const tone=s=>s.move>.005?'#087665':s.move<-.005?'#b13c39':'#64748b';
 const fmt=s=>inr(s.estimate)+' ± '+inr(s.margin);
 let names={},last='',sym=localStorage.getItem('cb_ticker')||'RELIANCE',data=null,range=20,tab='replay',hits=[],active=0,version=0;
 async function api(route,params={},body=null){
@@ -61,7 +62,7 @@ $('q').onkeydown=e=>{
  if(hits.length&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();active=(active+(e.key=='ArrowDown'?1:-1)+hits.length)%hits.length;showHits()}
 };
 async function load(k){
- const v=++version;sym=k;
+ const v=++version;sym=k;$('loading').hidden=false;
  $('error').hidden=true;$('detail').hidden=true;
  try{
   const next=await api('outlook',{sym:k});
@@ -74,7 +75,7 @@ async function load(k){
   $('steps').innerHTML=data.steps.map((s,i)=>`
     <div class="step">
       <div><b>${day(data.planned[i],'week')}</b>
-        <div class="small">${esc(s.signal)}</div>
+        <div class="small" title="${esc(s.reason)}">${esc(s.signal)}</div>
         <div class="small">${probability(s)}</div>
       </div>
       <div style="text-align:right">
@@ -83,12 +84,16 @@ async function load(k){
         <div class="small">${inr(s.estimate-s.margin)} – ${inr(s.estimate+s.margin)}</div>
       </div>
     </div>`).join('');
+  $('context').textContent=(data.sector?data.sector+' basket':'Sector unavailable')+' · 20-session market trend '+data.trend+' · Volatility '+data.risk+' than 60-day level';
+  $('drivers').innerHTML=table(['Session','Market','Sector excess','Stock incl. adjustment','Net move','Signal check'],data.steps.map(s=>[
+    s.step,pct(s.market),data.sector?pct(s.sector):'—',pct(s.stock),pct(s.move),esc(s.reason)]))+
+    '<p class="note">Model effective '+day(data.fold)+' · '+(data.rankAvailable?'Five-day score available':'No matching five-day score')+' · '+(data.indexAvailable?'NIFTY 50':data.proxy?'NIFTYBEES proxy':'Index unavailable')+' · '+(data.flowAvailable?'Volume and delivery available':'Incomplete volume or delivery')+'</p>';
   $('save').disabled=data.tracked||!data.canSave;
   $('save').textContent=data.tracked?'✓ Forecast tracked':'Track this forecast';
   $('savehelp').textContent=data.tracked?'Saved locally. Check Tracked for actual closes.':data.canSave?'Saves all three estimates before the next open.':'Latest forecast is historical. Refresh before tracking.';
   $('selectDay').innerHTML=data.origins.map(d=>'<option value="'+d+'">'+day(d)+'</option>').join('');
   chart();analysis();
- }catch(e){if(v===version){data=null;$('error').hidden=false;$('error').textContent=k+' · '+e.message}}
+ }catch(e){if(v===version){data=null;$('error').hidden=false;$('error').textContent=k+' · '+e.message}}finally{if(v===version)$("loading").hidden=true}
 }
 function chart(){
  if(!data||$('detail').hidden||$('forecast').hidden)return;
@@ -110,19 +115,20 @@ function chart(){
  const anchor=point(c,y(data.base));
  const points=seq.map(([d,v],i)=>v===null?null:point(x(i),y(v)));
  if(points.every(Boolean))svg+='<polygon points="'+points.join(' ')+' '+point(c,b)+' '+point(l,b)+'" fill="url(#fill)"/>';
- svg+='<polygon points="'+[anchor,...poly(1),...poly(-1).reverse()].join(' ')+'" fill="#d0f1e9"/>';
- svg+='<path d="M'+c+' '+top+'V'+b+'" stroke="#8a9bab" stroke-dasharray="4 4"/>'+text((c+r)/2,12,'FORECAST','middle','#087660',10);
+ svg+='<polygon points="'+[anchor,...poly(1),...poly(-1).reverse()].join(' ')+'" fill="#e3e9f4"/>';
+ svg+='<path d="M'+c+' '+top+'V'+b+'" stroke="#8a9bab" stroke-dasharray="4 4"/>'+text((c+r)/2,12,'FORECAST','middle','#526281',10);
  svg+='<path d="'+points.map((p,i)=>p?((i&&points[i-1]?'L':'M')+p):'').join(' ')+'" stroke="#2856d9" fill="none" stroke-linejoin="round" stroke-width="2.5"/>';
- svg+='<polyline points="'+[anchor,...poly(0)].join(' ')+'" stroke="#087e70" fill="none" stroke-width="2.3" stroke-dasharray="5 4"/>';
+ const mid=[anchor,...poly(0)];
+ f.forEach((s,i)=>svg+='<polyline points="'+mid[i]+' '+mid[i+1]+'" stroke="'+tone(s)+'" fill="none" stroke-width="2.3" stroke-dasharray="5 4"/>');
  const dot=(a,t,v,col,radius)=>'<circle cx="'+a+'" cy="'+y(v)+'" r="'+radius+'" fill="'+col+'" stroke="white" stroke-width="1.8"><title>'+esc(t)+'</title></circle>';
  svg+=dot(c,day(data.origin)+' · '+inr(data.base),data.base,'#2856d9',5);
- f.forEach((s,i)=>svg+=dot(u(i+1),day(data.planned[i])+' · '+fmt(s),s.estimate,'#087e70',4.6));
+ f.forEach((s,i)=>svg+=dot(u(i+1),day(data.planned[i])+' · '+fmt(s),s.estimate,tone(s),4.6));
  seq.forEach(([d,v],i)=>{if(v)svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="6" fill="transparent"><title>'+day(d)+' · '+inr(v)+'</title></circle>'});
  const segments=w<480?2:4;
  for(let j=0;j<=segments;j++){
   const i=Math.round((seq.length-1)*j/segments);svg+=text(x(i),h-8,day(seq[i][0],'short'),j===0?'start':'middle')
  }
- svg+=text(r,h-8,day(data.planned[2],'short'),'end','#087660');
+ svg+=text(r,h-8,day(data.planned[2],'short'),'end','#526281');
  el.innerHTML=svg+'</svg>';
 }
 window.addEventListener('resize',chart);
@@ -132,7 +138,7 @@ function table(headers,rows){
 }
 function results(rec){
  let rows=rec.steps.map(s=>[day(s.day,'week'),s.up==null?'—':pct(s.move)+' · '+probability(s)+'<br>'+esc(s.signal),s.actual==null?'—':pct(100*(s.actual/rec.base-1)),'<b>'+fmt(s)+'</b>',inr(s.actual),inr(s.error),s.actual==null?'—':(100*s.error/s.actual).toFixed(2)+'%','<span class="'+(s.inside==null?'pending':s.inside?'positive':'negative')+'">'+s.status+'</span>']);
- return table(['Session','Expected move','Actual move','Forecast ± margin','Actual close','Absolute error','Error %','80% interval'],rows);
+ return table(['Session','Projected move','Actual move','Forecast ± margin','Actual close','Absolute error','Error %','80% interval'],rows);
 }
 function analysis(){
  document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('current',e.dataset.tab===tab));

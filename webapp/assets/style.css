@@ -93,3 +93,11 @@ table{font-size:13px}td,th{padding:10px 7px}footer{gap:10px}footer span:last-chi
 @media(max-width:1030px){.top{gap:16px}nav{gap:12px}.actions{gap:6px}}
 @media(max-width:850px){.filterbar,#rankings .heading{align-items:flex-start;flex-direction:column}.top{height:auto;flex-wrap:wrap;padding-top:12px}nav{order:3;height:40px;width:100%;justify-content:space-between}.filters{flex-wrap:wrap}}
 @media(max-width:500px){#rankings article{padding:12px}nav{font-size:13px;gap:7px}#rankTable td:nth-child(2) span{max-width:115px;white-space:normal}#rankTable td{font-size:12px;padding:9px 3px}#rankTable button{font-size:11px}}
+.legend .band{background:#e3e9f4}
+.legend .dash{border-color:#64748b}
+.explain{margin-top:16px;padding:17px 22px}
+.explain summary{cursor:pointer;font-weight:650;font-size:15px}
+.explain .note,#context{line-height:1.5;margin:8px 0 0}
+#drivers{margin-top:14px}
+.step strong.positive,.step strong.negative{background:transparent;padding:0}
+@media(max-width:420px){.step .small{font-size:11px}.step{gap:3px}.step b{font-size:13px}}
