@@ -3,6 +3,9 @@ import sys,json,tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from pipeline import *
+from context_features import EXTRA, FAMILIES
+from guard import choose,calibrate_move
+from selection import tune as tune_tree,diagnostics
 from sklearn.linear_model import Ridge,LogisticRegression
 from catboost import CatBoostRegressor
 from scipy.special import expit
@@ -34,18 +37,6 @@ def cb(x,y):
     assert np.allclose(cat(out,x[:500]),b.predict(x[:500]),atol=1e-6)
     return out
 
-def thresholds(p,y,ret,t):
-    limits=[]
-    for sign in [1,-1]:
-        best=2.
-        for k in [.52,.54,.56,.58,.60,.65,.70]:
-            use=((p if sign>0 else 1-p)>=k)&(ret*sign>0)
-            if use.sum()<120 or len(np.unique(t[use]))<20:continue
-            hit=(y[use]*sign>0).mean()
-            if hit>=max(.53,(y*sign>0).mean()+.025) and (y[use]*sign).mean()>0:
-                best=k;break
-        limits.append(best)
-    return limits[0],1-limits[1]
 
 def fit(start,h):
     cut=days.index(start)
@@ -55,10 +46,10 @@ def fit(start,h):
     def block(lo,hi,limit):
         ix=np.where(valid&(t>=lo)&(t+h<hi))[0]
         return rng.choice(ix,min(limit,len(ix)),replace=False)
-    train=block(cut-950,cut-185,100000)
-    tune=block(cut-185,cut-110,42000)
-    cal=block(cut-110,cut-50,36000)
-    gate=block(cut-50,cut,32000)
+    train=block(cut-950,cut-250,100000)
+    tune=block(cut-250,cut-160,42000)
+    cal=block(cut-160,cut-100,36000)
+    gate=block(cut-100,cut,60000)
     test=np.where((t>=cut)&(t<end)&(t+h<end)&valid)[0]
     m=dict(market_keys=context,sector_keys=['sector1','sector5','sector20','sector60','market1','market20'])
     def matrix(idx,keys):
@@ -76,16 +67,28 @@ def fit(start,h):
     x=a[train,11:]
     importance=gb(x,residual,count=22).feature_importance('gain')+gb(x,(y[train]>0).astype(int),'binary',22).feature_importance('gain')*4
     keep=set(np.argsort(importance)[-54:])|{names.index(k) for k in ['vol20','stock1','delivery','rel_volume20','macd','rsi14','market1','sector1','vs_nifty5','bb_position20','trend_regime','risk_regime','rank20']}
-    if importance[names.index('ranker5')]>0:keep.add(names.index('ranker5'))
+    keep.update(i for i,k in enumerate(names) if k in EXTRA)
+    keep={i for i in keep if np.isfinite(x[:,i]).sum()>=1000 and np.nanstd(x[:,i])>1e-8}
     m['keys']=keys=[names[k] for k in sorted(keep)]
     x=matrix(train,keys)
     m['ridge']=line(x,residual,4500)
     m['tree']=gb(x,residual).model_to_string()
     m['cat']=cb(standard(x,m['ridge']),residual)
     # Avoid duplicated daily market observations dominating the probability model.
-    m['direction_cols']=[i for i,k in enumerate(keys) if k not in context and not k.startswith(('sector','nifty','vs_nifty','relative','residual'))]
+    local_features=set(FAMILIES['Ownership']+FAMILIES['Ranking']+['earnings_yield'])
+    m['direction_cols']=[i for i,k in enumerate(keys) if k in local_features or (
+        k not in EXTRA and k not in context and not k.startswith(('sector','nifty','vs_nifty','relative','residual')))]
     dx=x[:,m['direction_cols']]
-    m['binary']=gb(dx,(y[train]>0).astype(int),'binary').model_to_string()
+    dy=(y[train]>0).astype(int)
+    model,search=tune_tree(dx,dy,matrix(tune,keys)[:,m['direction_cols']],y[tune]>0,52+cut+h)
+    m['binary']=model.model_to_string()
+    m['search']=search
+    if start==starts[-1]:
+        params=search['trials'][search['best']]['params']
+        m['diagnostics']=diagnostics(model,params,[keys[i] for i in m['direction_cols']],dx,dy,
+                                      matrix(gate,keys)[:,m['direction_cols']],y[gate]>0)
+        from selection import binary
+        m['full_feature_check']=diagnostics(binary(x,dy,params),params,keys,x,dy,matrix(gate,keys),y[gate]>0)
     m['logit']=line(dx,y[train]>0,2500,True)
     v=matrix(tune,keys);vf=inputs(tune)
     raw=candidates(v,m)
@@ -98,20 +101,27 @@ def fit(start,h):
     # Difference between the mean and median standardized move on past observations.
     norm=(y[train]/f['vol20'].clip(.006,.08)).clip(-4,4)
     m['median_adjustment']=float(np.median(norm)-norm.mean())
+    m['horizon']=h
+    m['prior']=float((y[train]>0).mean())
     m['quantile']=gb(np.column_stack([v,raw.std(1)]),abs((y[tune]-m['shrink']*z)/vol-m['median_adjustment']),'quantile').model_to_string()
-    pool=np.r_[tune,cal]
-    m['cal']=line(classifiers(matrix(pool,keys),m),y[pool]>0,7000,True)
-    parts,p,w=estimate(inputs(cal),m)
-    q=np.abs(y[cal]-parts.sum(1))/w
-    m['fallback']=float(np.sort(q)[int(np.ceil(.8*(len(q)+1)))-1])
+    # A separate calibration stage compares three intercepts on later dates.
+    m['cal']=line(classifiers(v,m),y[tune]>0,7000,True)
+    blend=.5*m['prior']+.5*float((y[tune]>0).mean())
+    intercepts=[float(np.log(blend/(1-blend))),m['cal']['b'],float(np.log(m['prior']/(1-m['prior'])))]
+    logits=linear(classifiers(matrix(cal,keys),m),m['cal'])-m['cal']['b']
+    loss=[float(np.mean((expit(logits+b)-(y[cal]>0))**2)) for b in intercepts]
+    m['calibration_brier']=loss
+    # Shrink the selected intercept toward the longer-run base rate.
+    m['cal']['b']=float(.5*intercepts[0]+.5*intercepts[np.argmin(loss)])
     parts,p,w=estimate(inputs(gate),m)
-    m['high'],m['low']=thresholds(p,y[gate],parts.sum(1),t[gate])
+    choose(m,start,h,inputs(gate),parts.sum(1),p,y[gate],t[gate])
+    calibrate_move(m,norm,inputs(cal),inputs(gate),y[cal],y[gate],t[cal],t[gate],parts,p)
     m['rows']=[len(train),len(tune),len(cal),len(gate)]
     m['through']=days[cut-1]
     print(start,h,best,m['shrink'],m['high'],m['low'],len(keys),'ranker5' in keys,flush=True)
     if len(test):
         parts,p,w=estimate(inputs(test),m)
-        np.savez(dest/f'{start}-{h}.npz',t=t[test],j=a[test,1].astype(int),y=y[test],p=p,w=w,r=parts.sum(1))
+        np.savez(dest/f'{start}-{h}.npz',t=t[test],j=a[test,1].astype(int),y=y[test],p=p,w=w,r=parts.sum(1),state=inputs(test)['state'])
     return m
 
 z=np.load(sys.argv[1])
@@ -131,6 +141,6 @@ for i,start in enumerate(starts):
     result=[fit(start,h) for h in (1,2,3)]
     fp.with_suffix('.tmp').write_text(json.dumps(result,allow_nan=False))
     fp.with_suffix('.tmp').replace(fp)
-(ROOT/'model.tmp').write_text(json.dumps(dict(version='returns-v3',folds=starts,features=names),indent=2))
+(ROOT/'model.tmp').write_text(json.dumps(dict(version='returns-v3.3',folds=starts,features=names),indent=2))
 
 (ROOT/'model.tmp').replace(ROOT/'model.json')

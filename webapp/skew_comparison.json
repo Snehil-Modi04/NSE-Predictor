@@ -1,0 +1,50 @@
+[
+  {
+    "h": 1,
+    "n": 280260,
+    "with_adjustment": {
+      "positive_pct": 34.08834653536002,
+      "mae_pct": 1.7531066745736192,
+      "bias_pp": -0.07038243105714881,
+      "sign_accuracy": 54.25925925925926
+    },
+    "without_adjustment": {
+      "positive_pct": 65.60729322771712,
+      "mae_pct": 1.759213154508182,
+      "bias_pp": 0.04460660501831099,
+      "sign_accuracy": 52.23292656818669
+    }
+  },
+  {
+    "h": 2,
+    "n": 277570,
+    "with_adjustment": {
+      "positive_pct": 34.053391937169,
+      "mae_pct": 2.5197242467401764,
+      "bias_pp": -0.11371951288270056,
+      "sign_accuracy": 54.478870194905795
+    },
+    "without_adjustment": {
+      "positive_pct": 51.06387577908276,
+      "mae_pct": 2.522881946295312,
+      "bias_pp": -0.02161381242226664,
+      "sign_accuracy": 53.56738840652808
+    }
+  },
+  {
+    "h": 3,
+    "n": 274889,
+    "with_adjustment": {
+      "positive_pct": 37.22738996467665,
+      "mae_pct": 3.109583031759353,
+      "bias_pp": -0.09390635242721729,
+      "sign_accuracy": 54.445976375919
+    },
+    "without_adjustment": {
+      "positive_pct": 58.75207811152865,
+      "mae_pct": 3.1194011610125547,
+      "bias_pp": 0.06054267495497432,
+      "sign_accuracy": 52.792581732990406
+    }
+  }
+]

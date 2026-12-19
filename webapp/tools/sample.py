@@ -2,7 +2,8 @@
 from pathlib import Path
 import sys,numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from factors import Universe,lag
+from factors import Universe
+from quality import target
 from engine import BASKET
 if '--latest' in sys.argv:
     import app,sqlite3
@@ -28,8 +29,7 @@ for j in ids:
     targets=[]
     for h in range(1,4):
         end=np.minimum(t+h,len(c)-1)
-        y=c[end]/c[t]-1
-        y[end!=t+h]=np.nan
+        y=target(c,h)[t]
         targets.extend([y,np.cumsum(u.market)[end]-np.cumsum(u.market)[t],np.cumsum(sec)[end]-np.cumsum(sec)[t]])
     rows.append(np.column_stack([t,np.full(len(t),j),*targets,*[x[t] for x in f.values()]]).astype('f'))
     if len(rows)%200==0:print(len(rows),flush=True)

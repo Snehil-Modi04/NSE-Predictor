@@ -23,7 +23,7 @@
 <div class="row"><div id="company"></div><div class="toggle" id="ranges"><button data-n="10">10D</button><button class="active" data-n="20">20D</button><button data-n="60">60D</button></div></div>
 <div id="headline"></div>
 <div id="chart"></div>
-<div class="legend"><span><i></i>Actual close</span><span><i class="dash"></i>Forecast</span><span><i class="band"></i>80% target range</span></div>
+<div class="legend"><span><i></i>Adjusted close</span><span><i class="dash"></i>Forecast</span><span><i class="band"></i>80% target range</span></div>
 <p class="note" id="context"></p></article>
 <article class="upcoming">
 <div class="row"><h2>Next 3 sessions</h2><span class="tag">INR</span></div>
@@ -32,8 +32,10 @@
 <button id="save" class="primary">Track this forecast</button>
 <div id="savehelp" class="small"></div>
 </article></div>
-<article class="explain"><details><summary>What drives these forecasts?</summary><div id="drivers"></div></details>
-<div class="note">Experimental estimates. A coloured move shows the projected change from the last close. Signal thresholds come from earlier data. Direction accuracy was 48–50% on the ten-stock replay.</div></article>
+<article class="explain"><details><summary>What drives these forecasts?</summary><div id="drivers"></div>
+<div class="insights"><section><div class="row"><h3>Market and company data</h3></div><div id="funds"></div></section>
+<section><div class="row"><h3>What affects the up probability?</h3><div id="horizon" class="toggle" aria-label="Probability horizon"><button data-h="1">1D</button><button data-h="2">2D</button><button data-h="3">3D</button></div></div><div id="causes" aria-live="polite"></div></section></div></details>
+<div class="note">Experimental estimates. A coloured move shows the projected change from the last close. Signal thresholds come from earlier data. See Model accuracy for recent errors and the balance of bullish and bearish calls.</div></article>
 <article class="lower">
 <div class="row tabs" id="analysis"><div class="tabset"><button class="current" data-tab="replay">Historical replay</button><button data-tab="quality">Model accuracy</button></div><label id="from">As of <select id="selectDay" aria-label="Historical forecast origin"></select></label></div>
 <div id="comparison"></div>
@@ -45,6 +47,7 @@
 <div class="filters"><label>Source <select id="rankSource"></select></label><label>As of <select id="rankDate"></select></label></div></div>
 <article><div class="row filterbar"><div><h2 id="rankTitle">Loading scores…</h2><div class="note" id="rankLabel"></div></div>
 <div class="search"><input type="search" id="findRank" placeholder="Find a stock in this ranking" aria-label="Filter ranking"></div></div>
+<section id="rankReview" aria-live="polite" hidden></section>
 <p id="rankNote" class="note"></p><div id="rankTable"></div>
 <div class="row" id="rankPages"><button class="outline" id="prevRanks">Previous</button><span class="small" id="pageInfo"></span><button class="outline" id="nextRanks">Next</button></div>
 </article></section>
@@ -54,11 +57,13 @@
 <footer><span id="source">End-of-day data · NSE India</span><button id="import">Import NSE CSV</button><input id="upload" hidden type="file" accept=".csv"><span>Research only · No order execution</span></footer>
 </main>
 <dialog id="method"><div class="row"><h2>How the forecast works</h2><button id="close" class="outline">Close</button></div>
-<h3>Five-session rankings</h3><p>The Rankings tab reads your existing ranker outputs or scores a prepared snapshot with its frozen model. A higher score means a higher relative ranking. It is neither a price nor an expected percentage return. Refresh updates the price tracker only.</p><h3>What the forecast measures</h3><p>All three changes start at the last close. The model combines an equal-weight market estimate, a sector basket’s excess move when available, and a stock estimate adjusted for the gap between mean and median historical returns. Each horizon uses the best of Ridge, LightGBM and CatBoost by tuning error.</p>
-<h3>Reading signals</h3><p>The direction model combines two classifiers. It estimates the chance of a higher close. The complement includes unchanged closes. A bullish or bearish label requires agreement with the projected move and a cutoff that qualified in an earlier validation window. “No clear signal” means those checks failed. Expand the forecast details for the reason.</p>
+<h3>Five-session rankings</h3><p>Each verified full NSE file updates the price history and the daily ranking. The frozen model compares eligible stocks using information through that close. Higher scores indicate a higher relative rank. Changes compare with the previous available ranking. The replay archive was computed after the fact. Pre-open snapshots were recorded before the next scheduled open.</p>
+<h3>Measuring performance</h3><p>Entry is the next session’s open. Exit is the sixth subsequent open, five trading intervals later. Rank IC is the Spearman correlation between scores and realised returns. The top 20 and eligible universe are equally weighted, before costs. Returns include any verified share changes supplied locally before settlement. Missing opens and flagged jumps are excluded. The top 20 result requires all 20 observations. Corporate actions can still distort results.</p><h3>What the forecast measures</h3><p>All three changes start at the last close. The model combines an equal-weight market estimate, a sector basket’s excess move when available, and a stock estimate adjusted for the gap between mean and median historical returns. Each horizon picks Ridge, LightGBM or CatBoost by tuning error and can blend the result with a volatility-scaled estimate from the up probability.</p>
+<h3>Reading signals</h3><p>The direction model combines logistic regression and LightGBM. If the new pair fails validation, the app may use the earlier pair for the same date if it passes both directions and has lower probability error. It estimates the chance of a higher close. The complement includes unchanged closes. A bullish or bearish label requires agreement with the projected move and a probability cutoff. Both directions must beat their respective historical base rates by at least 1.5 percentage points in validation. If either fails at every tested pair, both labels are withheld. “No clear signal” means those checks failed. Expand the forecast details for the reason.</p>
+<h3>Market conditions</h3><p>The regime uses volatility relative to recent history, breadth and the 20-session market move scaled by volatility. Elevated volatility together with falling prices or weak breadth indicates stress. Strong positive or negative trends with confirming breadth indicate rising or falling markets. Other dates are classified as range-bound.</p>
 <h3>Data coverage</h3><p>Sector baskets cover selected companies. Unmapped stocks skip the sector contribution. Missing inputs are handled by the model. Ranking scores must match the date. NIFTYBEES is an ETF proxy when the index return is unavailable.</p>
-<h3>Uncertainty and limits</h3><p>The shaded band targets 80% coverage per horizon. Quantile regression estimates error size. The app rescales it with up to 250 completed errors or uses pooled calibration below 60. Coverage varies. Check recent accuracy against the unchanged close. The historical period informed development, so use tracked forecasts to assess new performance.</p>
+<h3>Uncertainty and limits</h3><p>The shaded band targets 80% coverage per horizon. Quantile regression estimates error size. The app rescales it using up to 250 completed errors. At least 40 similar market observations in a sample of at least 60 allow a blend with the current market regime. Smaller samples use calibration from earlier dates. Coverage varies. Check recent accuracy against the unchanged close. The historical period informed development, so use tracked forecasts to assess new performance.</p>
 <h3>When quotes arrive</h3><p>Updates check the NSE full daily file at launch, every 30 minutes while running and on refresh. The first check for a new session is after 3:45 pm India time. The current bundle is a snapshot. Future session dates are provisional. Check the calendar file for new holidays and special openings.</p>
-<p>Historical replays are reconstructed, not previously issued forecasts. Unadjusted closes can jump after corporate actions. Tracking records are stored on this computer.</p>
+<p>The app reconstructs historical replays using the model for each date. The chart uses current share units. Forecast comparisons use the share units at the forecast date. Historical adjustment factors end on 26 October 2026. Later changes require verified local entries. Outcomes with unresolved gaps are excluded. Tracking records are stored on this computer.</p>
 </dialog>
 </body></html>

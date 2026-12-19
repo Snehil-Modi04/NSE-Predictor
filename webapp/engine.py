@@ -2,7 +2,8 @@
 from math import ceil
 import numpy as np
 from factors import Universe
-from pipeline import load,estimate,labels
+from pipeline import load,estimate,labels,attribution
+from context_features import STATE,SECTORS
 
 BASKET='RELIANCE TCS INFY HDFCBANK SBIN ITC MARUTI HINDUNILVR AXISBANK BHARTIARTL'.split()
 
@@ -16,6 +17,8 @@ def path(u,sym,days,model):
     valid[:np.searchsorted(days,model['folds'][0])]=False
     series=np.full((n,3,5),np.nan)
     limits=np.zeros((n,3,3))
+    skew=np.zeros((n,3))
+    blend=np.zeros((n,3))
     versions=['']*n
     for day in model['folds']:
         lo=int(np.searchsorted(days,day))
@@ -29,26 +32,74 @@ def path(u,sym,days,model):
             assert m['through']<day
             parts,p,w=estimate(inputs,m)
             series[ids,h]=np.column_stack([parts,p,w])
+            vol=inputs['vol20'].clip(.006,.08)
+            alpha=m.get('prob_weight',0.)
+            skew[ids,h]=(1-alpha)*vol*m['median_adjustment']
+            blend[ids,h]=alpha*vol*m.get('prob_slope',0.)*(p-.5)
             limits[ids,h]=[m['high'],m['low'],m['fallback']]
-    return dict(values=series,limits=limits,valid=valid,versions=versions,
+            for state,q in m.get('regime_width',{}).items():
+                limits[ids[inputs['state']==int(state)],h,2]=q
+    section=slice(start,start+n)
+    invalid=~np.isfinite(u.a[section,j,3])
+    release={}
+    for label,table in [('filing',u.ext.own),('valuation',u.ext.pe)]:
+        if sym not in table:continue
+        stamps=table[sym][0]
+        ix=np.searchsorted(stamps,u.ext.dates[section],side='right')-1
+        release[label]=np.where(ix>=0,stamps[ix].astype(str),'')
+    return dict(features={k:v[section] for k,v in f.items()},release=release,
+                mult=u.mult[section,j],bad_count=np.cumsum(invalid),flags=u.quality[section,j],values=series,skew=skew,blend=blend,limits=limits,valid=valid,versions=versions,
                 sector=u.groups.get(j),rank=f['ranker5'][start:start+n],official=u.official[start:start+n],nifty=u.nifty[start:start+n],
                 volume=u.a[start:start+n,j,4],delivery=u.a[start:start+n,j,5],
                 regime=f['trend_regime'][start:start+n],risk=f['risk_regime'][start:start+n])
 
+def explain(run,t):
+    row={k:v[t] for k,v in run['features'].items()}
+    features=['india_vix','repo_pct','inr_per_usd','n50_pe','earnings_yield','ranker5',
+              'rank_change5','sector_index','vol_percentile','breadth10','promoter','fii','dii',
+              'promoter_change','fii_change','dii_change']
+    context={k:float(row[k]) if np.isfinite(row[k]) else None for k in features}
+    context.update({k:str(v[t]) for k,v in run['release'].items()})
+    context['state']=STATE[int(row['state'])]
+    context['sectorName']=SECTORS.get(run['sector'])
+    models=load(run['versions'][t]+'.json')
+    context['explanations']=[dict(attribution(row,m),source=m.get('direction_source','tuned')) for m in models]
+    return context
+
+def observed(run,c,ids,h):
+    """Compare both closes in the share units in force at each origin."""
+    ids=np.asarray(ids,int)
+    same=run['bad_count'][ids+h]==run['bad_count'][ids]
+    adjusted=c[ids+h]*(run['mult'][ids+h]/run['mult'][ids])
+    return np.where(same & (c[ids+h]>0),adjusted,np.nan)
+
 def interval(run,c,t,h):
     k=h-1
     ids=np.arange(max(0,t-h-503),t-h+1)
-    ids=ids[run['valid'][ids]&(c[ids+h]>0)][-250:]
+    ids=ids[run['valid'][ids]&np.isfinite(observed(run,c,ids,h))][-250:]
     past=run['values'][ids,k]
-    errors=abs(c[ids+h]/c[ids]-1-past[:,:3].sum(1))/past[:,4]
+    errors=abs(observed(run,c,ids,h)/c[ids]-1-past[:,:3].sum(1))/past[:,4]
     q=run['limits'][t,k,2]
     if len(ids)>=60:
+        if 'features' in run:
+            states=run['features']['state']
+            same=errors[states[ids]==states[t]]
+            if len(same)>=40:
+                q_state=np.partition(same,ceil(.8*(len(same)+1))-1)[ceil(.8*(len(same)+1))-1]
+                weight=len(same)/(len(same)+80)
+            else:weight=0.
+        else:weight=0.
         index=ceil(.8*(len(ids)+1))-1
         q=np.partition(errors,index)[index]
+        if weight:q=q*(1-weight)+q_state*weight
     return float(c[t]*run['values'][t,k,4]*q),len(ids)
 
 def forecast(run,c,t):
     if not run['valid'][t]:
+        if 'flags' in run and run['flags'][t]&4:
+            raise ValueError('This instrument is flagged as a fund. Individual equity forecasts are unavailable.')
+        if 'flags' in run and np.any(run['flags'][max(0,t-20):t+1]&1):
+            raise ValueError('An unresolved price discontinuity affects this window. Verify corporate actions or wait for a clean window.')
         raise ValueError('Needs a close from 2025 onward, 21 consecutive EQ bars, a price of at least ₹10, a non-flat last bar and no 25% jump in the window.')
     steps=[]
     for k,(market,sector,stock,p,scale) in enumerate(run['values'][t]):
@@ -59,11 +110,11 @@ def forecast(run,c,t):
         if signal=='No clear signal':
             if move==0:reason='No improvement from a nonzero move in tuning.'
             elif (move>0)!=(p>.5):reason='Projected move and direction probability disagree.'
-            elif (high>1 if move>0 else low<0):reason='No qualifying threshold in validation.'
+            elif (high>1 if move>0 else low<0):reason='Paired validation failed. This horizon has no active signals.'
             else:reason='Below the validation cutoff for this direction.'
         width,n=interval(run,c,t,k+1)
         steps.append(dict(step=k+1,estimate=round(float(c[t]*(1+move)),2),margin=round(width,2),
               samples=n,move=float(move*100),up=float(p),signal=signal,reason=reason,
-              market=float(market*100),sector=float(sector*100),stock=float(stock*100),
+              market=float(market*100),sector=float(sector*100),stock=float(stock*100),skew=float(run['skew'][t,k]*100),probMove=float(run['blend'][t,k]*100),
               high=float(high) if high<=1 else None,low=float(low) if low>=0 else None))
     return steps

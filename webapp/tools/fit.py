@@ -14,4 +14,5 @@ with tempfile.TemporaryDirectory() as tmp:
     run('train.py',sample,tmp,*flags)
     if not args.latest:
         run('fold_report.py',tmp)
+        run('skew_check.py',sample,tmp)
         run('evaluate_prices.py')

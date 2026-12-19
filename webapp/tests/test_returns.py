@@ -44,9 +44,9 @@ class ReturnTests(unittest.TestCase):
         pred=pipeline.labels(np.array([1,-1,-1,1]),np.array([.65,.35,.65,.51]),dict(high=.6,low=.4))
         self.assertEqual(list(pred),['Bullish','Bearish','No clear signal','No clear signal'])
 
-    def test_no_stale_rank(self):
-        self.assertFalse(np.isfinite(self.replay['rank'][-1]))
-        self.assertFalse(self.replay['official'][-1])
+    def test_exact_rank_and_index(self):
+        self.assertTrue(np.isfinite(self.replay['rank'][-1]))
+        self.assertTrue(self.replay['official'][-1])
         self.assertTrue(np.isfinite(self.replay['nifty'][-1]))
         self.assertTrue(np.isfinite(self.replay['volume'][-1]))
 

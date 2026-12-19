@@ -51,6 +51,9 @@ class Universe:
                         ext[t,self.idx[sym],4:6]=row[4:6]
             a=np.concatenate((a,ext))
             nf=np.r_[nf,np.full(len(extra),np.nan)]
+        from quality import clean
+        self.raw_close=a[:,:,3].copy()
+        self.mult,self.quality=clean(a,self.days,self.idx,extra)
         self.a=a
         c=a[:,:,3]
         r=c/lag(c)-1
@@ -69,8 +72,14 @@ class Universe:
             subset=r[:,members]
             self.sector[name]=np.where(np.isfinite(subset).sum(1)>=3,mean_valid(subset)-m,0.)
             self.groups.update(dict.fromkeys(members,name))
+        from context_features import Context,regimes
+        self.ext=Context(self,nf)
         self.official=np.isfinite(nf)
-        proxy=r[:,self.idx['NIFTYBEES']]
+        # Keep the ETF outside the equity universe but available as an index proxy.
+        j=self.idx['NIFTYBEES']
+        etf=np.where(self.quality[:,j]&1,np.nan,self.raw_close[:,j]*self.mult[:,j])
+        proxy=etf/lag(etf)-1
+        proxy[abs(proxy)>=.25]=np.nan
         self.nifty=np.where(self.official,nf,proxy)
         self.context={'market1':m,'breadth':mean_valid(np.where(np.isfinite(r),r>0,np.nan)),
                       'dispersion':np.sqrt(mean_valid((r-m[:,None])**2))}
@@ -80,12 +89,15 @@ class Universe:
         self.context['trend_regime']=np.sign(self.context['market20'])
         self.context['risk_regime']=(self.context['mktvol5']>self.context['mktvol60']).astype(float)
 
+        self.ext.nifty=self.nifty
+        self.ext.common.update(regimes(self.context))
+
     def features(self,j):
         o,h,l,c,v,d,score=self.a[:,j].astype(float).T
         m=self.market
         sec=self.sector.get(self.groups.get(j),np.zeros_like(m))
         r=self.ret[:,j].astype(float)
-        ok=(rolling(r,20,'count',1)==20)&(c>=10)&(h>l)&(l>0)&(o>0)
+        ok=(rolling(r,20,'count',1)==20)&(self.raw_close[:,j]>=10)&(h>l)&(l>0)&(o>0)
         beta=(rolling(r*m,60,minimum=30)-rolling(r,60,minimum=30)*rolling(m,60))/(rolling(m,60,'var')+1e-6)
         beta=np.nan_to_num(beta,nan=1.).clip(0,2.5)
         sb=rolling(r*sec,60,minimum=30)/(rolling(sec**2,60)+1e-5)
@@ -113,4 +125,5 @@ class Universe:
             return pd.Series(x).ewm(span=n,adjust=False,min_periods=n).mean().to_numpy()
         macd=ema(c,12)-ema(c,26)
         f.update(macd=macd/c,macd_hist=(macd-ema(macd,9))/c)
+        f.update(self.ext.features(j,self.groups.get(j),score))
         return f,ok

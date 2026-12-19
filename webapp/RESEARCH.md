@@ -1,5 +1,7 @@
 # Forecast research notes
 
+**Current version** • Read [PHASE3.md](PHASE3.md) for v3.3 results, new signal thresholds, updated training windows and data quality checks. The forecast sections below document the earlier model. Current JSON files contain the new results. The Phase 1 ranking audit describes the existing five-session model.
+
 ## What changed
 
 The 155 candidate variables include price and volume windows up to 252 sessions, MACD, RSI, Bollinger positions, delivery, liquidity ranks, market breadth, volatility regimes and peer returns. LightGBM gain screens candidates in each training window with a fixed core retained. The latest horizons use 62, 60 and 64 features. The five-day ranker stays frozen. Only scores from 2024 onward are candidates because 2021–23 informed ranker selection. Scores were checked against the original reference model on 1 January 2024, 10 June 2025 and 26 October 2026.
@@ -29,3 +31,13 @@ Historical results informed design changes. The sample has retrospective ticker 
 ## Reproduction
 
 From the project root, `python webapp/tools/evaluate_prices.py` recalculates the ten-stock comparison and current bundled snapshot. The legacy implementation under tools is for comparison only. The included panel is sufficient to train. To rebuild that panel separately, `tools/build_panel.py` requires the original full source parquet, archived daily NSE CSV directory and frozen ranker predictions parquet, in that order. The smaller project split parquets lack raw volume. The seed builder targets the original December snapshot.
+
+## Phase 1 • Ranking audit
+
+The dynamic board uses the parent project's `panel.engineer`, the model integrity check and the frozen ensemble scorer. Each date has separate cross-sectional rank boundaries. Inputs include 1/5/20/60/252-session momentum, volatility, moving-average gap, Cutler RSI, volume relative to the previous 20 sessions, median turnover, delivery, OHLC, market breadth and the median EQ return. The ranker derives the extra intraday features from these inputs. The screen requires a non-flat bar, a close of at least ₹10, a median 20-session turnover of at least ₹1 crore, and 60 clean consecutive changes. Ticker-based filtering of likely funds is approximate for new listings.
+
+For 26 October 2026 the reconstruction reproduced the eligible set, all 17 input fields and the same ordered scores across 1,409 stocks against the reference pipeline. The archive contains 38 later daily files. The final seven were replayed incrementally and checked against the batch build. These are implementation checks, separate from the historical ranking evaluation and from any live forward test.
+
+Each SQLite board includes the underlying input frame, rank, score, computation time, model name and manifest digest. The outcomes table stores completed gross returns and Rank IC. A missing or flagged open is excluded, and the top-20 average is withheld if any constituent is unavailable. The app never replaces a saved ranking. No transaction costs, order execution, corporate-action guarantee or profitability estimate are implied.
+
+The included rank seed is sufficient to run the board. Recreating it from scratch requires the full original raw parquet and the 38 archived full CSVs. Run `python webapp/tools/rank_seed.py SOURCE_PARQUET CSV_DIRECTORY` from the project root in a research copy. The optional parity test reads original input columns from the reference partition and does not fit or select a new model.

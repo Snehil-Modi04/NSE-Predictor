@@ -26,9 +26,19 @@ def dates(path,stamp):
     tab=pq.read_table(path,columns=['date'])
     return sorted((d.isoformat()[:10] for d in tab['date'].unique().to_pylist()),reverse=True)
 
-def board(params):
+def board(params,db=None,error=None):
     import pyarrow.parquet as pq
     available=sources()
+    if db is not None:
+        import daily_rank
+        if db.execute('SELECT 1 FROM boards LIMIT 1').fetchone():
+            available={'daily':'Daily NSE rankings',**available}
+            if params.get('source','daily')=='daily':
+                result=daily_rank.read(db,params.get('day'))
+                result.update(options=available,warning=error)
+                return result
+        elif error and not params.get('source'):
+            raise ValueError('Daily rankings unavailable. '+error)
     if not available:
         raise ValueError('Copy webapp into your original NSE_Ranker folder alongside data/ and predict_day.py.')
     src=params.get('source') or next(iter(available))

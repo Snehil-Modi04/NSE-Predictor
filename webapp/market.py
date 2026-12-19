@@ -1,6 +1,6 @@
 """NSE final equity files. Update only completed sessions. Calendar dates are provisional."""
 from datetime import date,timedelta,datetime,timezone
-import csv,io
+import csv,io,math
 from urllib.request import Request,urlopen
 IST=timezone(timedelta(hours=5,minutes=30))
 def now():return datetime.now(IST)
@@ -32,7 +32,15 @@ def parse(content):
         def optional(key,scale=1):
             try:return float(row[key])/scale
             except (KeyError,ValueError,TypeError):return float('nan')
-        out[sym]=prices+(optional('TTL_TRD_QNTY'),optional('DELIV_PER',100))
+        volume=optional('TTL_TRD_QNTY')
+        delivery=optional('DELIV_PER',100)
+        turnover=optional('TURNOVER_LACS',.00001)
+        prev=optional('PREV_CLOSE',.01)
+        if not math.isfinite(volume) or volume<=0:volume=float('nan')
+        if not 0<=delivery<=1:delivery=float('nan')
+        if not math.isfinite(turnover) or turnover<=0:turnover=float('nan')
+        if not math.isfinite(prev) or prev<=0:prev=float('nan')
+        out[sym]=prices+(volume,delivery,turnover,prev)
     if len(days)!=1 or len(out)<800:raise ValueError('Incomplete market file.')
     d,m,y=days.pop().split('-')
     return date(int(y),1+'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split().index(m),int(d)).isoformat(),out

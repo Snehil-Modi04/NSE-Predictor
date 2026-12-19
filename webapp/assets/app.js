@@ -3,11 +3,11 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const inr=v=>v==null?'—':'₹'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const day=(v,form='full')=>new Date(v+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',...(form=='full'?{year:'numeric'}:form=='week'?{weekday:'short'}:{})});
-const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%';
+const pct=v=>Math.abs(v)<.005?'0.00%':(v>0?'+':'')+v.toFixed(2)+'%';
 const probability=s=>s.up>=.5?(100*s.up).toFixed(1)+'% up':(100*(1-s.up)).toFixed(1)+'% flat or down';
 const tone=s=>s.move>.005?'#087665':s.move<-.005?'#b13c39':'#64748b';
 const fmt=s=>inr(s.estimate)+' ± '+inr(s.margin);
-let names={},last='',sym=localStorage.getItem('cb_ticker')||'RELIANCE',data=null,range=20,tab='replay',hits=[],active=0,version=0;
+let latestRank='',names={},last='',sym=localStorage.getItem('cb_ticker')||'RELIANCE',data=null,range=20,tab='replay',hits=[],active=0,version=0;
 async function api(route,params={},body=null){
  const response=await fetch('/api/'+route+'?'+new URLSearchParams(params),body===null?{}:{method:'POST',headers:{'X-Local':'1'},body});
  const d=await response.json();
@@ -20,14 +20,21 @@ async function info(init=false){
  const r=await api('info',init?{names:1}:{});
  if(init)names=r.names;
  const changed=last&&last!==r.last;
+ const rankChanged=latestRank!==r.rankLast&&!!last;
+ latestRank=r.rankLast;
  last=r.last;
  $('asof').textContent=(r.due?'Cached · ':'NSE close · ')+day(last);
  $('source').textContent='NSE · '+Object.keys(names).length.toLocaleString('en-IN')+' symbols · '+day(last);
  $('count').textContent=r.count;
  $('sync').disabled=!r.online||r.state.working;
  $('sync').title=r.online?'Check for new NSE end-of-day files':'Offline mode';
+ if(!r.due&&$('notice').textContent.startsWith('Data through '))note('');
  if(r.due)note('Data through '+day(last)+'. '+(r.online?r.state.message:'Offline mode. Start without --offline or import a CSV.'));
- if(changed){await load(sym);if(location.hash=='#tracked')await tracked()}
+ if(r.state.context_error)note(r.state.context_error);
+ if(r.state.ranking_error)note('Ranking update failed. '+r.state.ranking_error);
+ if(location.hash==='#rankings'){
+  if((changed||rankChanged)&&(!boardState||boardState.source==='daily'))await showRanks('daily');
+ }else if(changed){if(location.hash=='#tracked')await tracked();else await load(sym)}
  return r;
 }
 function search(){
@@ -85,9 +92,12 @@ async function load(k){
       </div>
     </div>`).join('');
   $('context').textContent=(data.sector?data.sector+' basket':'Sector unavailable')+' · 20-session market trend '+data.trend+' · Volatility '+data.risk+' than 60-day level';
-  $('drivers').innerHTML=table(['Session','Market','Sector excess','Stock incl. adjustment','Net move','Signal check'],data.steps.map(s=>[
-    s.step,pct(s.market),data.sector?pct(s.sector):'—',pct(s.stock),pct(s.move),esc(s.reason)]))+
-    '<p class="note">Model effective '+day(data.fold)+' · '+(data.rankAvailable?'Five-day score available':'No matching five-day score')+' · '+(data.indexAvailable?'NIFTY 50':data.proxy?'NIFTYBEES proxy':'Index unavailable')+' · '+(data.flowAvailable?'Volume and delivery available':'Incomplete volume or delivery')+'</p>';
+  $('drivers').innerHTML=table(['Session','Market','Sector excess','Stock','Skew adjustment','Probability effect','Net move','Signal check'],data.steps.map(s=>[
+    s.step,pct(s.market),data.sector?pct(s.sector):'—',pct(s.stock-s.skew-s.probMove),pct(s.skew),pct(s.probMove),pct(s.move),esc(s.reason)+(s.high==null?'':'<br><small>Up probability · bullish ≥ '+(s.high*100).toFixed(2)+'% · bearish ≤ '+(s.low*100).toFixed(2)+'%</small>')]))+
+    '<p class="note">The skew adjustment accounts for the gap between typical and average returns in training. It can change the sign of a small move. The probability effect converts the chance of a rise into a price change using the stock’s volatility and historical return distribution. All contributions include their blend weights.</p>'+
+    '<p class="note">Model effective '+day(data.fold)+' · '+(data.rankAvailable?'Five-day score available':'No matching five-day score')+' · '+(data.indexAvailable?'NIFTY 50':data.proxy?'NIFTYBEES proxy':'Index unavailable')+' · '+(data.flowAvailable?'Volume and delivery available':'Incomplete volume or delivery')+'</p>'+
+    '<p class="note">Last 252 sessions · '+data.actions+' share adjustments · '+data.flags+' flagged observations. The chart uses current share units. After 26 Oct 2026 the app relies on local entries for verified actions.</p>';
+  showContext();
   $('save').disabled=data.tracked||!data.canSave;
   $('save').textContent=data.tracked?'✓ Forecast tracked':'Track this forecast';
   $('savehelp').textContent=data.tracked?'Saved locally. Check Tracked for actual closes.':data.canSave?'Saves all three estimates before the next open.':'Latest forecast is historical. Refresh before tracking.';
@@ -95,6 +105,48 @@ async function load(k){
   chart();analysis();
  }catch(e){if(v===version){data=null;$('error').hidden=false;$('error').textContent=k+' · '+e.message}}finally{if(v===version)$("loading").hidden=true}
 }
+function featureName(k){
+ const names={ranker5:'Five-session ranking',rank_change5:'Five-session rank change',rank_trend5:'Average rank percentile',
+ rank_stress:'Rank during market stress',rank1:'One-day return rank',stock1:'One-day return',delivery:'Delivery share',
+ turnover_rank:'Turnover percentile',delivery_rank:'Delivery percentile',earnings_yield:'Earnings yield',log_turnover:'Log turnover',
+ body:'Open to close',gap:'Overnight gap',location:'Close within daily range',range:'Daily range',beta:'Market sensitivity',
+ promoter_change:'Promoter holding change',fii_change:'FII holding change',dii_change:'DII holding change',
+ fii:'FII ownership',dii:'DII ownership',promoter:'Promoter ownership',macd:'MACD',macd_hist:'MACD histogram'};
+ if(names[k])return names[k];
+ const bases={rank:'Return rank',rsi:'RSI',vol:'Volatility',move:'Return',rel_volume:'Relative volume',ma:'Moving average gap',bb_position:'Bollinger position',bb_width:'Bollinger width',stochastic:'Stochastic',signed_volume:'Signed volume',drawdown:'Drawdown',delivery_gap:'Delivery gap'};
+ const match=k.match(/^([a-z_]+)(\d+)$/);
+ if(match&&bases[match[1]])return bases[match[1]]+' · '+match[2]+'D';
+ return k.replaceAll('_',' ');
+}
+function drivers(k){
+ const a=data.context.explanations[k];
+ const max=Math.max(.00001,...a.terms.map(t=>Math.abs(t.value)));
+ const signed=x=>(x>0?'+':'')+x.toFixed(3);
+ $('horizon').querySelectorAll('button').forEach((btn,i)=>{btn.classList.toggle('active',i===k);btn.setAttribute('aria-pressed',i===k)});
+ $('causes').innerHTML='<div class="causehead"><span>Lower chance of a rise</span><span>Higher chance</span></div>'+
+ a.terms.map(t=>{
+   const len=Math.round(99*Math.abs(t.value)/max),x=t.value<0?100-len:100;
+   return '<div class="cause"><span>'+esc(featureName(t.key))+(t.observed?'':' · missing')+'</span><svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><rect x="'+x+'" y="4" width="'+len+'" height="8" rx="2" fill="'+(t.value<0?'#bb5144':'#0a8673')+'"/><path d="M100 0v16" stroke="#8494ac"/></svg><b>'+signed(t.value)+'</b></div>';
+ }).join('')+
+ '<div class="causeEnd">Base '+signed(a.base)+' · Remaining effects '+signed(a.other+a.clipping)+' · <b>'+(a.probability*100).toFixed(1)+'% up</b></div>'+
+ '<p class="note">'+(a.source==='prior'?'The earlier direction model passed the validation checks. ':'The tuned direction model is active. ')+'These values explain the model’s log-odds of a rise. They combine TreeSHAP and the linear model. A missing input can influence the prediction. They describe model behaviour and cannot establish causality.</p>';
+}
+function showContext(){
+ const c=data.context;
+ const val=(x,units='',precision=2)=>x==null?'—':x.toFixed(precision)+units;
+ const delta=x=>x==null?'—':(x>0?'+':'')+x.toFixed(2)+' pp';
+ const serial=c.ranker5==null?'Unranked':val((c.ranker5+.5)*100,'%',1);
+ $('context').textContent=c.state+' market · India VIX '+val(c.india_vix)+' · '+(c.ranker5==null?'Five-session rank unavailable':'Five-session rank percentile '+serial);
+ const pe=c.earnings_yield>0?100/c.earnings_yield:null;
+ const fields=[['Company P/E',val(pe,'×')],['NIFTY 50 P/E',val(c.n50_pe,'×')],['RBI repo',val(c.repo_pct,'%')],['INR per USD',val(c.inr_per_usd)],['Volatility percentile',val(c.vol_percentile==null?null:100*c.vol_percentile,'%',1)],['10-session breadth',val(c.breadth10==null?null:100*c.breadth10,'%',1)],['Five-session percentile',serial],['Change over 5 sessions',delta(c.rank_change5==null?null:100*c.rank_change5)]];
+ if(c.sectorName)fields.push(['NIFTY '+c.sectorName,c.sector_index==null?'—':pct(c.sector_index*100)]);
+ $('funds').innerHTML='<div class="facts">'+fields.map(([n,v])=>'<div><span>'+esc(n)+'</span><b>'+v+'</b></div>').join('')+'</div>'+
+ table(['Holding','Share','Quarterly change'],[['Promoter','promoter'],['FII','fii'],['DII','dii']].map(([n,key])=>[n,val(c[key],'%'),delta(c[key+'_change'])]))+
+ '<p class="note">Ownership first available '+(c.filing?day(c.filing):'—')+' · P/E snapshot '+(c.valuation?day(c.valuation):'—')+'. Changes use percentage points. A dash means unavailable or expired. The five-session rank compares stocks and can differ from the absolute price outlook.</p>';
+ drivers(0);
+}
+$('horizon').onclick=e=>{if(e.target.dataset.h)drivers(+e.target.dataset.h-1)};
+
 function chart(){
  if(!data||$('detail').hidden||$('forecast').hidden)return;
  const el=$('chart'),w=el.clientWidth,h=el.clientHeight;if(!w)return;
@@ -137,7 +189,7 @@ function table(headers,rows){
  return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function results(rec){
- let rows=rec.steps.map(s=>[day(s.day,'week'),s.up==null?'—':pct(s.move)+' · '+probability(s)+'<br>'+esc(s.signal),s.actual==null?'—':pct(100*(s.actual/rec.base-1)),'<b>'+fmt(s)+'</b>',inr(s.actual),inr(s.error),s.actual==null?'—':(100*s.error/s.actual).toFixed(2)+'%','<span class="'+(s.inside==null?'pending':s.inside?'positive':'negative')+'">'+s.status+'</span>']);
+ let rows=rec.steps.map(s=>[day(s.day,'week'),s.up==null?'—':pct(s.move)+' · '+probability(s)+'<br>'+esc(s.signal),s.actual==null?'—':pct(100*(s.actual/rec.base-1)),'<b>'+fmt(s)+'</b>',inr(s.actual)+(s.adjusted?'<br><small>Adjusted · raw '+inr(s.raw)+'</small>':''),inr(s.error),!s.actual?'—':(100*s.error/s.actual).toFixed(2)+'%','<span class="'+(s.inside==null?'pending':s.inside?'positive':'negative')+'">'+s.status+'</span>']);
  return table(['Session','Projected move','Actual move','Forecast ± margin','Actual close','Absolute error','Error %','80% interval'],rows);
 }
 function analysis(){
@@ -147,7 +199,11 @@ function analysis(){
   const r=data.replay;
   $('comparison').innerHTML=r?results(r)+'<p class="note">Reconstructed from the '+day(r.origin)+' close of '+inr(r.base)+'. The actual closes are used for comparison only.</p>':'<p class="note">Three completed sessions are needed for a replay.</p>';
  }else{
-  $('comparison').innerHTML=(data.stats.length?table(['Horizon','Completed','Model MAE','Unchanged close MAE','Up vs other accuracy','Avg. range width','Inside interval'],data.stats.map(s=>[s.h+' session'+(s.h>1?'s':''),s.n,inr(s.mae),inr(s.flat),s.hit+'%',s.width+'%',s.cover+'%'])):'<p>Insufficient completed forecasts.</p>')+'<p class="note">MAE is the average absolute error in rupees. Direction uses a 50% cutoff, counting flat closes with declines. Width is the full range as a percentage of the starting price. Each row uses up to 60 recent historical predictions. '+(data.steps.some(s=>s.samples<60)?'At least one margin uses pooled calibration.':'Margins use up to 250 earlier errors for this stock.')+'</p>';
+  const balance=data.stats.length?'<h3>Direction and signal balance</h3>'+table(
+    ['Horizon','Positive projections','Mean up probability','Actual rises','Bullish','Bearish','No clear signal','Call hit rate'],
+    data.stats.map(s=>[s.h+' session'+(s.h>1?'s':''),s.upMoves+'%',s.upProb+'%',s.upActual+'%',s.bulls,s.bears,s.n-s.calls,s.callHit==null?'—':s.callHit+'%']))+
+    '<p class="note">Compare the average probability of a rise with how often this stock rose. A positive projection can fall short of a bullish signal. Call hit rate counts only labelled forecasts and requires a strict rise or fall. Small samples can be misleading.</p>':'';
+  $('comparison').innerHTML=(data.stats.length?table(['Horizon','Completed','Model MAE','Unchanged close MAE','Up vs other accuracy','Avg. range width','Inside interval'],data.stats.map(s=>[s.h+' session'+(s.h>1?'s':''),s.n,inr(s.mae),inr(s.flat),s.hit+'%',s.width+'%',s.cover+'%'])):'<p>Insufficient completed forecasts.</p>')+'<p class="note">MAE is the average absolute error in rupees. Direction uses a 50% cutoff, counting flat closes with declines. Width is the full range as a percentage of the starting price. Each row uses up to 60 recent historical predictions. '+(data.steps.some(s=>s.samples<60)?'At least one margin uses pooled calibration.':'Margins use up to 250 earlier errors for this stock.')+'</p>'+balance;
  }
 }
 $('analysis').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;analysis()}};
@@ -169,15 +225,38 @@ $('save').onclick=async()=>{
  try{await api('save',{sym,origin:data.origin},'');data.tracked=true;location.hash='tracked'}catch(e){warn(e);$('save').disabled=false}
 };
 let boardState=null,rankPage=0,rankRequest=0;
+function rankReview(d){
+ const el=$('rankReview');
+ if(d.source!=='daily'){el.hidden=true;return}
+ const stats=d.stats;
+ const fmtRet=v=>v==null?'—':pct(v);
+ const items=stats?[
+  ['Top 20 · gross',fmtRet(stats.top)],['Universe · gross',fmtRet(stats.universe)],
+  ['Rank IC',stats.ic==null?'—':stats.ic.toFixed(3)],
+  ['Observed',stats.observed+' / '+stats.total]
+ ]:[];
+ const head=stats?'Five-session results · '+day(stats.entry)+' to '+day(stats.exit):'Waiting for the sixth opening price';
+ const jump=stats?['Latest ranking',d.days[0]]:['Latest completed result',d.recent];
+ el.innerHTML='<div class="row"><b>'+head+'</b>'+(jump[1]?'<button class="outline" data-jump="'+esc(jump[1])+'">'+jump[0]+' →</button>':'')+'</div>'+
+ (stats?'<div class="rankMetrics">'+items.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>':'');
+ el.hidden=false;
+}
+$('rankReview').onclick=e=>{const d=e.target.dataset.jump;if(d)showRanks('daily',d)};
 function drawBoard(){
  if(!boardState)return;
  const needle=$('findRank').value.toLowerCase().trim();
  const rows=boardState.rows.filter(r=>(r.symbol+' '+r.asset+' '+(names[r.asset]||names[r.symbol]||'')).toLowerCase().includes(needle));
  const first=rankPage*20,shown=rows.slice(first,first+20);
- $('rankTable').innerHTML=shown.length?table(['Rank','Stock','Score','3-session view'],shown.map(r=>{
+ const daily=boardState.source==='daily';
+ const headers=daily?['Rank','Stock','Rank change','Score','5-session return','3-session view']:['Rank','Stock','Score','3-session view'];
+ $('rankTable').innerHTML=shown.length?table(headers,shown.map(r=>{
  const s=Object.hasOwn(names,r.asset)?r.asset:r.symbol;
- const link=Object.hasOwn(names,s)?'<button data-stock="'+esc(s)+'">Forecast →</button>':'—';
- return ['#'+r.rank,'<b>'+esc(r.symbol)+'</b><span>'+esc(names[s]||'')+'</span>',Number(r.score).toFixed(5),link];
+ const link=Object.hasOwn(names,s)?'<button data-stock="'+esc(s)+'">Forecast →</button>'+(daily?'<button class="compare" data-compare="'+esc(s)+'">At this close</button>':''):'—';
+ const cells=['#'+r.rank,'<b>'+esc(r.symbol)+'</b><span>'+esc(names[s]||'')+'</span>'];
+ if(daily)cells.push(r.change==null?'—':r.change===0?'0':'<span class="'+(r.change>0?'positive':'negative')+'">'+(r.change>0?'↑ ':'↓ ')+Math.abs(r.change)+'</span>');
+ cells.push(Number(r.score).toFixed(5));
+ if(daily)cells.push(!boardState.stats?'Pending':r.realized==null?'Excluded':pct(r.realized));
+ return [...cells,link];
  })):'<p>No matching stocks.</p>';
  $('prevRanks').disabled=first===0;$('nextRanks').disabled=first+20>=rows.length;
  $('pageInfo').textContent=rows.length?(first+1)+'–'+(first+shown.length)+' of '+rows.length:'0 matches';
@@ -186,6 +265,7 @@ async function showRanks(source,origin){
  const serial=++rankRequest;
  const opts={};if(source)opts.source=source;if(origin)opts.day=origin;
  $('rankTable').textContent='';$('rankPages').hidden=true;
+ $('rankReview').hidden=true;
  $('rankTitle').textContent='Loading five-session scores…';
  $('rankLabel').textContent='';$('rankNote').textContent='Reading your local ranker project.';
  boardState=null;
@@ -197,17 +277,34 @@ async function showRanks(source,origin){
   $('rankDate').innerHTML=d.days.map(v=>'<option value="'+esc(v)+'">'+day(v)+'</option>').join('');
   $('rankDate').value=d.day;
   $('rankTitle').textContent=day(d.day)+' · '+d.rows.length.toLocaleString('en-IN')+' stocks';
-  $('rankLabel').textContent=d.model;
-  $('rankNote').textContent=(d.source==='live'?'Prepared daily features. ':d.source==='validation'?'Historical validation replay. ':'Historical scores saved during evaluation. ')+'Higher scores rank first. Forecast opens a separate three-session estimate using the '+day(last)+' close. Refresh updates price data only.';
+  $('rankLabel').textContent=d.model+(d.kind?' · '+d.kind+' · Computed '+d.created.slice(0,16).replace('T',' ')+' IST':'');
+  rankReview(d);
+  const stale=d.source==='daily'&&d.days[0]!==last?'Latest board '+day(d.days[0])+', prices through '+day(last)+'. ':'';
+  const detail=d.source==='daily'?(d.stats?'Gross open-to-open returns, before costs. Flagged or missing prices are excluded. ':'Rank change compares the previous available board. Returns appear after five sessions from the next open. '):d.source==='live'?'Prepared daily features. ':d.source==='validation'?'Historical validation replay. ':'Historical scores saved during evaluation. ';
+  $('rankNote').textContent=(d.warning?d.warning+' ':'')+stale+detail+'Forecast uses the latest close ('+day(last)+').';
   $('rankPages').hidden=false;drawBoard()
- }catch(e){$('rankTitle').textContent='Rankings unavailable';$('rankNote').textContent=e.message}
+ }catch(e){if(serial!==rankRequest)return;$('rankTitle').textContent='Rankings unavailable';$('rankNote').textContent=e.message}
 }
 $('rankSource').onchange=()=>showRanks($('rankSource').value);
 $('rankDate').onchange=()=>showRanks($('rankSource').value,$('rankDate').value);
 $('prevRanks').onclick=()=>{rankPage--;drawBoard()};
 $('nextRanks').onclick=()=>{rankPage++;drawBoard()};
 $('findRank').oninput=()=>{rankPage=0;drawBoard()};
-$('rankTable').onclick=e=>{if(e.target.dataset.stock){sym=e.target.dataset.stock;location.hash='forecast'}};
+$('rankTable').onclick=async e=>{
+ const btn=e.target;
+ if(btn.dataset.stock){sym=btn.dataset.stock;location.hash='forecast';return}
+ if(!btn.dataset.compare)return;
+ const cell=btn.parentElement;
+ if(cell.querySelector('.compareResult')){cell.querySelector('.compareResult').remove();btn.textContent='At this close';return}
+ const origin=boardState.day;
+ btn.disabled=true;btn.textContent='Loading…';
+ const block=document.createElement('div');block.className='compareResult';
+ try{
+  const r=await api('ranklink',{sym:btn.dataset.compare,origin});
+  block.innerHTML='<b>'+day(origin)+'</b><br>'+r.steps.map(s=>s.step+'D · '+pct(s.move)+' · '+esc(s.signal)).join('<br>');
+ }catch(e){block.textContent=e.message}
+ cell.appendChild(block);btn.disabled=false;btn.textContent='Hide estimates';
+};
 async function navigate(){
  const t=location.hash=='#tracked',r=location.hash=='#rankings';
  $('tracked').hidden=!t;$('rankings').hidden=!r;$('forecast').hidden=t||r;

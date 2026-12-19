@@ -27,12 +27,14 @@ def audit(u):
             h=k+1
             ix=np.flatnonzero(run['valid'][:-h]&(c[h:]>0))
             ix=ix[prior[-1][ix-20]]
+            ix=ix[np.isfinite(engine.observed(run,c,ix,h))]
             for t in ix:
                 s=engine.forecast(run,c,t)[k]
-                ret=c[t+h]/c[t]-1
+                actual=float(engine.observed(run,c,t,h))
+                ret=actual/c[t]-1
                 rows[k].append([ret,s['estimate']/c[t]-1,s['up'],s['signal'],
                     prior[1][t-20,k].round(2)/c[t]-1,prior[3][t-20,k],
-                    abs(c[t+h]-s['estimate'])<=s['margin']+1e-8,200*s['margin']/c[t]])
+                    abs(actual-s['estimate'])<=s['margin']+1e-8,200*s['margin']/c[t]])
     results=[]
     for row in rows:
         y,r,p,s,v,q,inside,width=map(np.array,zip(*row))
@@ -51,12 +53,23 @@ def snapshot(u):
     for m in load(app.MODEL['folds'][-1]+'.json'):
         parts,p,w=estimate(x,m)
         r=parts.sum(1)
+        signal=labels(r,p,m)
+        reasons=np.select([signal!='No clear signal',r==0,(r>0)!=(p>.5),
+                           np.full(len(r),m['high']>1 or m['low']<0)],
+                          ['called','zero_move','disagree','disabled'],default='below_cutoff')
+        skew=(1-m.get('prob_weight',0.))*m['median_adjustment']*np.clip(x['vol20'],.006,.08)
+        contribution=m.get('prob_weight',0.)*np.clip(x['vol20'],.006,.08)*m.get('prob_slope',0.)*(p-.5)
+        contributions=np.column_stack([parts[:,:2],parts[:,2]-skew-contribution,skew,contribution])
         res.append(dict(n=len(r),positive=int((r>0).sum()),median_move=100*np.median(r),
-                        signals=Counter(labels(r,p,m)),probability_range=[p.min(),p.max()]))
+                        signals=Counter(signal),probability_range=[p.min(),p.max()],
+                        mean_move_pct=float(r.mean()*100),
+                        mean_components_pct=dict(zip(['market','sector','stock','skew','probability'],100*contributions.mean(0))),
+                        positive_before_skew=int((r>skew).sum()),checks=Counter(reasons),
+                        high=m['high'],low=m['low']))
     return res
 if __name__=='__main__':
     u=engine.Universe()
-    result=dict(as_of=app.DATES[-1],tickers=engine.BASKET,matched=audit(u))
+    result=dict(version=app.MODEL['version'],as_of=app.DATES[-1],tickers=engine.BASKET,matched=audit(u))
     print(json.dumps(result),flush=True)
     result['snapshot']=snapshot(u)
     print(result['snapshot'],flush=True)

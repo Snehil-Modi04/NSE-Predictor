@@ -1,0 +1,2 @@
+# Only needed when refitting the forecast models.
+optuna==5.1.0

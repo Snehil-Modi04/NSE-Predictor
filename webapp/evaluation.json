@@ -1,4 +1,5 @@
 {
+  "version": "returns-v3.3",
   "as_of": "2026-12-18",
   "tickers": [
     "RELIANCE",
@@ -15,119 +16,167 @@
   "matched": [
     {
       "v3": {
-        "n": 4850,
-        "positive_pct": 48.18556701030928,
-        "actual_up_pct": 48.47422680412371,
-        "direction_accuracy": 50.082474226804116,
-        "brier": 0.25062904644118456,
-        "return_mae_pct": 1.0719330008861236,
-        "flat_mae_pct": 1.0713329758656274,
-        "calls": 1006,
-        "call_accuracy": 49.10536779324055
+        "n": 4806,
+        "positive_pct": 55.59717020391177,
+        "actual_up_pct": 48.48106533499792,
+        "direction_accuracy": 49.70869746150645,
+        "brier": 0.25069323549819994,
+        "return_mae_pct": 1.061899426141398,
+        "flat_mae_pct": 1.0606896034064899,
+        "calls": 1183,
+        "call_accuracy": 50.803043110735416
       },
       "v2": {
-        "n": 4850,
-        "positive_pct": 69.71134020618557,
-        "actual_up_pct": 48.47422680412371,
-        "direction_accuracy": 49.072164948453604,
-        "brier": 0.25236510920479904,
-        "return_mae_pct": 1.0842846148180274,
-        "flat_mae_pct": 1.0713329758656274
+        "n": 4806,
+        "positive_pct": 69.74615064502704,
+        "actual_up_pct": 48.48106533499792,
+        "direction_accuracy": 48.918019142738245,
+        "brier": 0.25239568653437916,
+        "return_mae_pct": 1.0738813026283276,
+        "flat_mae_pct": 1.0606896034064899
       },
-      "coverage": 76.08247422680412,
-      "width_pct": 3.373069979949303
+      "coverage": 79.35913441531419,
+      "width_pct": 3.4185753025036365
     },
     {
       "v3": {
-        "n": 4840,
-        "positive_pct": 67.85123966942149,
-        "actual_up_pct": 47.62396694214876,
-        "direction_accuracy": 49.6900826446281,
-        "brier": 0.2511823716002769,
-        "return_mae_pct": 1.541556091058077,
-        "flat_mae_pct": 1.5410086401488106,
-        "calls": 120,
-        "call_accuracy": 55.833333333333336
+        "n": 4794,
+        "positive_pct": 63.600333750521486,
+        "actual_up_pct": 47.622027534418024,
+        "direction_accuracy": 48.95702962035878,
+        "brier": 0.2512954031453625,
+        "return_mae_pct": 1.5180420370315135,
+        "flat_mae_pct": 1.5187443541714174,
+        "calls": 767,
+        "call_accuracy": 50.19556714471969
       },
       "v2": {
-        "n": 4840,
-        "positive_pct": 76.19834710743801,
-        "actual_up_pct": 47.62396694214876,
-        "direction_accuracy": 50.413223140495866,
-        "brier": 0.25010705038539677,
-        "return_mae_pct": 1.5516833911269627,
-        "flat_mae_pct": 1.5410086401488106
+        "n": 4794,
+        "positive_pct": 76.24113475177306,
+        "actual_up_pct": 47.622027534418024,
+        "direction_accuracy": 50.39632874426366,
+        "brier": 0.2501064333565329,
+        "return_mae_pct": 1.5293599569501037,
+        "flat_mae_pct": 1.5187443541714174
       },
-      "coverage": 78.51239669421489,
-      "width_pct": 4.904920645918784
+      "coverage": 80.05840634125991,
+      "width_pct": 4.882919173115913
     },
     {
       "v3": {
-        "n": 4830,
-        "positive_pct": 68.67494824016563,
-        "actual_up_pct": 47.82608695652174,
-        "direction_accuracy": 48.42650103519669,
-        "brier": 0.25390332248398984,
-        "return_mae_pct": 1.9206455301746144,
-        "flat_mae_pct": 1.9184019030387511,
-        "calls": 76,
-        "call_accuracy": 46.05263157894737
+        "n": 4782,
+        "positive_pct": 66.98034295273943,
+        "actual_up_pct": 47.80426599749059,
+        "direction_accuracy": 49.184441656210794,
+        "brier": 0.25055728165942565,
+        "return_mae_pct": 1.8848316115817414,
+        "flat_mae_pct": 1.8849466054391064,
+        "calls": 511,
+        "call_accuracy": 53.22896281800391
       },
       "v2": {
-        "n": 4830,
-        "positive_pct": 81.61490683229815,
-        "actual_up_pct": 47.82608695652174,
-        "direction_accuracy": 49.21325051759835,
-        "brier": 0.25002521975032677,
-        "return_mae_pct": 1.9302116694549354,
-        "flat_mae_pct": 1.9184019030387511
+        "n": 4782,
+        "positive_pct": 81.68130489335006,
+        "actual_up_pct": 47.80426599749059,
+        "direction_accuracy": 49.309912170639905,
+        "brier": 0.2500232499717379,
+        "return_mae_pct": 1.8966062000254995,
+        "flat_mae_pct": 1.8849466054391064
       },
-      "coverage": 78.05383022774328,
-      "width_pct": 6.103720648756373
+      "coverage": 79.98745294855709,
+      "width_pct": 6.176214378344782
     }
   ],
   "snapshot": [
     {
       "n": 2185,
-      "positive": 466,
-      "median_move": -0.0857586626169442,
+      "positive": 180,
+      "median_move": -0.12431768229219606,
       "signals": {
-        "Bearish": 1007,
-        "No clear signal": 1070,
-        "Bullish": 108
+        "Bearish": 601,
+        "No clear signal": 1511,
+        "Bullish": 73
       },
       "probability_range": [
-        0.3835520303464318,
-        0.6264712763727821
-      ]
+        0.4016735492003773,
+        0.5743633959205894
+      ],
+      "mean_move_pct": -0.14730246199853428,
+      "mean_components_pct": {
+        "market": 0.0032880384843933233,
+        "sector": 0.0005082324117420459,
+        "stock": -0.015708831502872382,
+        "skew": -0.03196236606794118,
+        "probability": -0.10342753532385607
+      },
+      "positive_before_skew": 278,
+      "checks": {
+        "called": 674,
+        "below_cutoff": 1461,
+        "disagree": 50
+      },
+      "high": 0.52,
+      "low": 0.4534
     },
     {
       "n": 2185,
-      "positive": 299,
-      "median_move": -0.14023529911710594,
+      "positive": 134,
+      "median_move": -0.16012155989401974,
       "signals": {
-        "Bearish": 922,
-        "No clear signal": 1092,
-        "Bullish": 171
+        "No clear signal": 1623,
+        "Bearish": 525,
+        "Bullish": 37
       },
       "probability_range": [
-        0.3698559077887968,
-        0.6141344261775326
-      ]
+        0.41888633056273533,
+        0.5425866772095141
+      ],
+      "mean_move_pct": -0.1994712163594518,
+      "mean_components_pct": {
+        "market": 0.014530212887004299,
+        "sector": 0.0005271747758831184,
+        "stock": -0.042175157886918876,
+        "skew": -0.04403210882737192,
+        "probability": -0.1283213373080485
+      },
+      "positive_before_skew": 236,
+      "checks": {
+        "below_cutoff": 1526,
+        "called": 562,
+        "disagree": 97
+      },
+      "high": 0.52,
+      "low": 0.45894
     },
     {
       "n": 2185,
-      "positive": 472,
-      "median_move": -0.12420155336124993,
+      "positive": 95,
+      "median_move": -0.16813535416443348,
       "signals": {
-        "Bearish": 826,
-        "No clear signal": 1154,
-        "Bullish": 205
+        "No clear signal": 1650,
+        "Bearish": 527,
+        "Bullish": 8
       },
       "probability_range": [
-        0.4004010720156391,
-        0.6109002371634087
-      ]
+        0.43044149928600206,
+        0.5431006840222683
+      ],
+      "mean_move_pct": -0.20766372551782883,
+      "mean_components_pct": {
+        "market": 0.032175623584156224,
+        "sector": 0.00037067708112655245,
+        "stock": -0.026909298174087746,
+        "skew": -0.05471804838612695,
+        "probability": -0.1585826796228969
+      },
+      "positive_before_skew": 252,
+      "checks": {
+        "below_cutoff": 1594,
+        "called": 535,
+        "disagree": 56
+      },
+      "high": 0.52189,
+      "low": 0.46189
     }
   ]
 }

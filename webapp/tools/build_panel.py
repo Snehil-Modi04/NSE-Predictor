@@ -39,11 +39,11 @@ for f in raw.glob('*full*.csv'):
     for k,row in bars.items():
         if k in idx:
             a[t,idx[k],:4]=np.array(row[:4])/100
-            a[t,idx[k],4:6]=row[4:]
+            a[t,idx[k],4:6]=row[4:6]
 assert seen==set(days[len(nifty):])
 with zipfile.ZipFile(root/'daily.zip') as z:
     for j,k in enumerate(names):
         c=np.frombuffer(z.read(str(j)),dtype='<i4').reshape(-1,4)
         assert np.array_equal(c,np.nan_to_num(a[-len(dates):,j,:4]*100).round()),k
 print(a.shape,days[0],days[-1],flush=True)
-np.savez_compressed(root/'market_panel.npz',a=a,days=days,syms=syms,nifty=np.pad(nifty,(0,len(days)-len(nifty)),constant_values=np.nan))
+np.savez_compressed(root/'market_panel.npz',a=np.asfortranarray(a),days=days,syms=syms,nifty=np.pad(nifty,(0,len(days)-len(nifty)),constant_values=np.nan))

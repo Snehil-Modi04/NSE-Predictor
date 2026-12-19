@@ -51,7 +51,13 @@ def estimate(f,m):
     parts=np.column_stack([mk,sec,scale*preds[:,m['choice']]])
     parts*=m['shrink']
     parts[:,2]+=scale*m['median_adjustment']
-    prob=expit(linear(classifiers(x,m),m['cal']))
+    if 'active_direction' in m:
+        prob=direction_prob(f,m['active_direction'])
+    else:
+        prob=expit(linear(classifiers(x,m),m['cal']))
+    if m.get('prob_weight',0):
+        parts*=1-m['prob_weight']
+        parts[:,2]+=m['prob_weight']*scale*m['prob_slope']*(prob-.5)
     w=predict_tree(m['quantile'],np.column_stack([x,preds.std(1)])).clip(.1)*scale
     return parts,prob,w
 
@@ -61,3 +67,32 @@ def labels(y,p,m):
 @lru_cache(maxsize=10)
 def load(name):
     return json.loads((ROOT/'folds'/name).read_text())
+
+def direction_prob(f,rule):
+    x=np.column_stack([f[k] for k in rule['keys']]).astype('f')
+    logits=np.column_stack([linear(x,rule['logit']),tree(rule['binary']).predict(x,raw_score=True,num_threads=1)])
+    return expit(linear(logits,rule['cal']))
+
+def attribution(row,m):
+    """Decompose calibrated up log-odds. Native TreeSHAP and linear effects share a baseline."""
+    if 'active_direction' in m:
+        m=m['active_direction']
+        keys=m['keys']
+    else:
+        keys=[m['keys'][i] for i in m['direction_cols']]
+    x=np.array([[row[k] for k in keys]],dtype='f')
+    shap=tree(m['binary']).predict(x,pred_contrib=True,num_threads=1)[0]
+    linear_part=standard(x,m['logit'])[0]*m['logit']['w']
+    raw=np.array([m['logit']['b'],shap[-1]])
+    effects=np.stack([linear_part,shap[:-1]])
+    cal=m['cal']
+    scaled=(raw+effects.sum(1)-cal['mu'])/cal['sd']
+    weights=np.array(cal['w'])/cal['sd']
+    # Keep any saturation from standard() explicit, separate from feature effects.
+    clip=float((scaled.clip(-5,5)-scaled)@cal['w'])
+    base=float(cal['b']+((raw-cal['mu'])*weights).sum())
+    contributions=weights@effects
+    top=np.argsort(-np.abs(contributions))[:5]
+    return dict(base=base,clipping=clip,other=float(contributions.sum()-contributions[top].sum()),
+        terms=[dict(key=keys[i],value=float(contributions[i]),observed=bool(np.isfinite(x[0,i]))) for i in top],
+        probability=float(expit(base+contributions.sum()+clip)))

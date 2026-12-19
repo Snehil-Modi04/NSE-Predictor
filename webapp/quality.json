@@ -1,0 +1,59 @@
+{
+  "start": "2019-12-06",
+  "through": "2026-10-26",
+  "rows": 3178782,
+  "factor_transitions": 628,
+  "symbols_adjusted": 532,
+  "paired_check": 545,
+  "within_one_bp": 545,
+  "review_rows": 215,
+  "bad_delivery": 6182,
+  "fund_rows": 301590,
+  "later_discontinuities": 0,
+  "later_price_jumps": [
+    {
+      "date": "2026-11-04",
+      "symbol": "CONCORDBIO"
+    },
+    {
+      "date": "2026-11-05",
+      "symbol": "GNRL"
+    },
+    {
+      "date": "2026-11-06",
+      "symbol": "KMEW"
+    },
+    {
+      "date": "2026-11-13",
+      "symbol": "PASHUPATI"
+    },
+    {
+      "date": "2026-11-16",
+      "symbol": "BNAGROCHEM"
+    },
+    {
+      "date": "2026-11-27",
+      "symbol": "VGL"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "INTERARCH"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "TECHM"
+    },
+    {
+      "date": "2026-12-10",
+      "symbol": "SPAL"
+    },
+    {
+      "date": "2026-12-10",
+      "symbol": "KAPSTON"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "CHOICEIN"
+    }
+  ]
+}
