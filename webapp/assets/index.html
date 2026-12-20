@@ -20,14 +20,15 @@
 <div id="detail" hidden>
 <div class="grid">
 <article class="maincard">
-<div class="row"><div id="company"></div><div class="toggle" id="ranges"><button data-n="10">10D</button><button class="active" data-n="20">20D</button><button data-n="60">60D</button></div></div>
+<div class="row"><div id="company"></div><div class="toggle" id="ranges"><button class="active" data-n="0">Forecast</button><button data-n="10">10D</button><button data-n="20">20D</button><button data-n="60">60D</button></div></div>
 <div id="headline"></div>
+<div id="pathSummary"><b id="pathTitle"></b> <strong id="pathNet"></strong></div>
 <div id="chart"></div>
-<div class="legend"><span><i></i>Adjusted close</span><span><i class="dash"></i>Forecast</span><span><i class="band"></i>95% target range</span></div>
+<div class="legend" id="historyKey" hidden><span><i></i>Adjusted close</span><span><i class="dash"></i>Forecast</span></div>
 <p class="note" id="context"></p><div id="events"></div></article>
 <article class="upcoming">
 <div class="row"><h2>Next 3 sessions</h2><span class="tag">INR</span></div>
-<div class="subtitle">From last close · Implied price · 95% target range</div>
+<div class="subtitle">Predicted close and change from the preceding session</div>
 <div id="steps"></div>
 <button id="save" class="primary">Track this forecast</button>
 <div id="savehelp" class="small"></div>
@@ -35,7 +36,7 @@
 <article class="explain"><details><summary>What drives these forecasts?</summary><div id="consensus"></div><div id="drivers"></div>
 <div class="insights"><section><div class="row"><h3>Market and company data</h3></div><div id="funds"></div></section>
 <section><div class="row"><h3>What affects the up probability?</h3><div id="horizon" class="toggle" aria-label="Probability horizon"><button data-h="1">1D</button><button data-h="2">2D</button><button data-h="3">3D</button></div></div><div id="causes" aria-live="polite"></div></section></div></details>
-<div class="note">Experimental estimates. A coloured move shows the projected change from the last close. Signal thresholds come from earlier data. See Model accuracy for recent errors and the balance of bullish and bearish calls.</div></article>
+<div class="note">Experimental estimates. Arrows compare each price with the previous point. The dotted horizontal line marks the last close in Forecast view. Signal thresholds come from earlier data. See Model accuracy for recent errors and the balance of bullish and bearish calls.</div></article>
 <article class="lower">
 <div class="row tabs" id="analysis"><div class="tabset"><button class="current" data-tab="replay">Historical replay</button><button data-tab="quality">Model accuracy</button></div><label id="from">As of <select id="selectDay" aria-label="Historical forecast origin"></select></label></div>
 <div id="comparison"></div>
@@ -62,7 +63,7 @@
 <h3>National events</h3><p>The calendar uses information available at the forecast close. In the five calendar days before Diwali, a historical adjustment of up to two percentage points can affect the chance of a rise. A Budget, election count, RBI meeting or national decision can add a wider stress scenario. The main 95% range and direction stay unchanged for those policy events. Scheduled windows start up to five days before an event and end three days after. Unscheduled decisions appear only after publication. This is a curated calendar with no live news feed.</p><h3>Reading signals</h3><p>The direction model combines a logistic and tree ensemble with two models trained on how each stock did relative to its peers on each day. The base model has 50% weight. The rise and NIFTY 500 outperformance estimates each have 25%. A separate model then adjusts the chance of a higher close using one observation per trading day. It estimates changes in market breadth, the fraction of stocks that rise. It uses the distribution of gains and losses, the difference between overnight and intraday moves, recent market trends and the calendar. The market adjustment is shared across stocks. Its effect on each projected price depends on the stock’s volatility. The complement includes unchanged closes. A bullish or bearish label requires agreement with the projected move and a probability cutoff. Both directions must beat their respective historical base rates by at least 1.5 percentage points in validation. If either fails at every tested pair, both labels are withheld. “No clear signal” means those checks failed. Expand the forecast details for the reason.</p>
 <h3>Market conditions</h3><p>The regime uses volatility relative to recent history, breadth and the 20-session market move scaled by volatility. Elevated volatility together with falling prices or weak breadth indicates stress. Strong positive or negative trends with confirming breadth indicate rising or falling markets. Other dates are classified as range-bound.</p>
 <h3>Data coverage</h3><p>Sector baskets cover selected companies. Unmapped stocks skip the sector contribution. Missing inputs are handled by the model. Ranking scores must match the date. NIFTYBEES is an ETF proxy when the index return is unavailable.</p>
-<h3>Uncertainty and limits</h3><p>The band targets 95% coverage for each horizon separately. The details also show an 80% range. A quantile model estimates error size from current inputs. After 60 settled forecasts, the app combines up to 250 recent scaled errors for the stock with a pooled estimate from calibration. These ranges are estimates, with no guarantee of future coverage. Coverage varies. Check recent accuracy against the unchanged close. The historical period informed development, so use tracked forecasts to assess new performance.</p>
+<h3>Uncertainty and limits</h3><p>Each price is a single estimate. The model tracks 95% interval coverage separately for evaluation. A quantile model estimates error size from current inputs. After 60 settled forecasts, the app combines up to 250 recent scaled errors for the stock with a pooled estimate from calibration. These ranges are estimates, with no guarantee of future coverage. Coverage varies. Check recent accuracy against the unchanged close. The historical period informed development, so use tracked forecasts to assess new performance.</p>
 <h3>When quotes arrive</h3><p>Updates check the NSE full daily file at launch, every 30 minutes while running and on refresh. The first check for a new session is after 3:45 pm India time. The current bundle is a snapshot. Future session dates are provisional. Check the calendar file for new holidays and special openings.</p>
 <p>The app reconstructs historical replays using the model for each date. The chart uses current share units. Forecast comparisons use the share units at the forecast date. Historical adjustment factors end on 26 October 2026. Later changes require verified local entries. Outcomes with unresolved gaps are excluded. Tracking records are stored on this computer.</p>
 </dialog>

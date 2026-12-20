@@ -130,3 +130,9 @@ table{font-size:13px}td,th{padding:10px 7px}footer{gap:10px}footer span:last-chi
 
 .eventLine{margin-top:12px;padding:11px 14px;border-left:3px solid #2853db;background:#f1f5fe;color:#354966;font-size:13px;line-height:1.65;border-radius:4px;overflow-wrap:anywhere}
 .eventLine b{color:#1b385d}
+
+.maincard > .row { flex-wrap:wrap; gap:12px }
+#pathSummary { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin:16px 0 6px; font-size:14px }
+#historyKey[hidden], #pathSummary[hidden] { display:none }
+#steps .step b { display:block; margin-bottom:6px }
+@media(max-width:420px){ #ranges button {padding-inline:8px} }

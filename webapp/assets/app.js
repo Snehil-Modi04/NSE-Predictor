@@ -4,10 +4,46 @@ const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const inr=v=>v==null?'—':'₹'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const day=(v,form='full')=>new Date(v+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',...(form=='full'?{year:'numeric'}:form=='week'?{weekday:'short'}:{})});
 const pct=v=>Math.abs(v)<.005?'0.00%':(v>0?'+':'')+v.toFixed(2)+'%';
-const probability=s=>s.up>=.5?(100*s.up).toFixed(1)+'% up':(100*(1-s.up)).toFixed(1)+'% flat or down';
-const tone=s=>s.move>.005?'#087665':s.move<-.005?'#b13c39':'#64748b';
-const fmt=s=>inr(s.estimate)+' ± '+inr(s.margin);
-let latestRank='',names={},last='',sym=localStorage.getItem('cb_ticker')||'RELIANCE',data=null,range=20,tab='replay',hits=[],active=0,version=0;
+const fmt=s=>inr(s.estimate);
+const movement=(s,i)=>diff(s.estimate,i?data.steps[i-1].estimate:data.base);
+const diff=(a,b)=>Math.round(a*100)-Math.round(b*100);
+const direction=n=>n>0?'↑ Up':n<0?'↓ Down':'→ Flat';
+const ink=n=>n>0?'#087456':n<0?'#b33d34':'#546681';
+const cash=n=>n===0?'Unchanged':direction(n)+' '+inr(Math.abs(n)/100);
+
+function drawPath(el,w,h){
+ const prices=[data.base,...data.steps.map(s=>s.estimate)];
+ const dates=[data.origin,...data.planned];
+ const changes=prices.map((v,i)=>i?diff(v,prices[i-1]):0);
+ const net=diff(prices[3],prices[0]);
+ $('pathTitle').textContent='Projected close · '+day(dates[3],'short');
+ $('pathNet').textContent=cash(net)+' from last close';
+ $('pathNet').style.color=ink(net);
+ const cell=w/4, size=Math.min(15,(cell-4)/(Math.max(...prices.map(v=>inr(v).length))*.62));
+ const x=i=>(i+.5)*cell;
+ const lo=Math.min(...prices,data.base*.9975),hi=Math.max(...prices,data.base*1.0025);
+ const y=v=>38+(hi-v)/(hi-lo)*(h-105);
+ const labels=prices.map((p,i)=>day(dates[i])+', '+inr(p)+', '+(i?cash(changes[i]):'last close'));
+ let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(labels.join('. '))+'">';
+ const line=(a,b,c,d,color,width,dash='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" stroke-linecap="round"/>';
+ const label=(i,yy,str,color,sz,weight)=>'<text text-anchor="middle" x="'+x(i)+'" y="'+yy+'" fill="'+color+'" font-size="'+sz+'" font-weight="'+weight+'">'+esc(str)+'</text>';
+ prices.forEach((p,i)=>svg+=line(x(i),20,x(i),h-48,'#e5ebf4',1));
+ svg+=line(5,y(data.base),w-5,y(data.base),'#8a9cb7',1.3,'4 5');
+ prices.forEach((p,i)=>{if(i)svg+=line(x(i-1),y(prices[i-1]),x(i),y(p),ink(changes[i]),3.3)});
+ prices.forEach((p,i)=>{
+   const color=i?ink(changes[i]):'#2853db';
+   const yy=y(p);
+   svg+='<circle cx="'+x(i)+'" cy="'+yy+'" r="6" fill="'+color+'" stroke="white" stroke-width="2"/>';
+   const tagY=yy-19;
+   svg+='<rect x="'+(x(i)-cell*.48)+'" y="'+(tagY-13)+'" width="'+(cell*.96)+'" height="19" rx="5" fill="white" opacity=".96"/>';
+   svg+=label(i,tagY+1,inr(p),color,size,700);
+   svg+=label(i,h-28,day(dates[i],'short'),'#52627a',Math.min(12,cell/5),500);
+   svg+=label(i,h-8,i?direction(changes[i]):'Last close',color,Math.min(13,cell/5.7),700);
+ });
+ el.innerHTML=svg+'</svg>';
+}
+
+let latestRank='',names={},last='',sym=localStorage.getItem('cb_ticker')||'RELIANCE',data=null,range=0,tab='replay',hits=[],active=0,version=0;
 async function api(route,params={},body=null){
  const response=await fetch('/api/'+route+'?'+new URLSearchParams(params),body===null?{}:{method:'POST',headers:{'X-Local':'1'},body});
  const d=await response.json();
@@ -95,27 +131,24 @@ async function load(k){
   $('company').innerHTML='<h2>'+esc(data.name)+'</h2><span class="tag">'+esc(k)+'</span>';
   const move=data.base-data.prev;
   $('headline').innerHTML='<b>'+inr(data.base)+'</b><span class="'+(move>=0?'positive':'negative')+'">'+(move>=0?'+':'−')+inr(Math.abs(move))+' ('+(100*move/data.prev).toFixed(2)+'%)</span><span class="small">1D</span>';
-  $('steps').innerHTML=data.steps.map((s,i)=>`
-    <div class="step">
+  $('steps').innerHTML=data.steps.map((s,i)=>{
+    const change=movement(s,i);
+    return `<div class="step">
       <div><b>${day(data.planned[i],'week')}</b>
-        <div class="small" title="${esc(s.reason)}">${esc(s.signal)}</div>
-        <div class="small">${probability(s)}</div>
-        ${s.recentHit!=null&&s.recentHit<s.recentDown?'<div class="small" title="Direction accuracy was below always predicting flat or down on the most recent settled forecasts.">Below recent baseline</div>':''}
+        <div style="color:${ink(change)}">${cash(change)}</div>
       </div>
-      <div style="text-align:right">
-        <strong class="${s.move>0?'positive':s.move<0?'negative':''}">${pct(s.move)}</strong>
-        <div>${inr(s.estimate)}</div>
-        <div class="small">${inr(s.estimate-s.margin)} – ${inr(s.estimate+s.margin)}</div>
-      </div>
-    </div>`).join('');
+      <strong>${fmt(s)}</strong>
+    </div>`;
+  }).join('');
+
   $('context').textContent=(data.sector?data.sector+' basket':'Sector unavailable')+' · 20-session market trend '+data.trend+' · Volatility '+data.risk+' than 60-day level';
   if(data.indexDay!=null)$('context').textContent+=' · '+(data.indexAvailable?'NIFTY 50':'NIFTYBEES proxy')+' 1D '+pct(data.indexDay)+(data.indexWeek==null?'':' · 5D '+pct(data.indexWeek));
   $('events').innerHTML=eventSummary(data,true);
   const chance=x=>x==null?'—':(100*x).toFixed(1)+'%';
-  $('consensus').innerHTML=table(['Sessions','Base up','Peer score','Market adjustment','Final up','Beat NIFTY 500','Recent direction hits','Always flat/down','80% range'],
+  $('consensus').innerHTML=table(['Sessions','Base up','Peer score','Market adjustment','Final up','Beat NIFTY 500','Recent direction hits','Always flat/down'],
     data.steps.map(s=>[s.step,chance(s.baseUp),chance(s.peerUp),(s.sessionShift>0?'+':'')+(s.sessionShift*100).toFixed(1)+' pp',chance(s.up),chance(s.beat500),
-      chance(s.recentHit)+' <small>('+s.samples+')</small>',chance(s.recentDown),
-      s.margin80==null?'—':inr(s.estimate-s.margin80)+' – '+inr(s.estimate+s.margin80)]))+
+      chance(s.recentHit)+' <small>('+s.samples+')</small>',chance(s.recentDown)]))+
+
       '<p class="note">The peer score averages the estimated chances of a rise and of beating the index. The model averages this score with the base probability, then adjusts for expected market breadth. The adjustment is in percentage points (pp). Beat NIFTY 500 estimates the chance of a higher return than the index over the same period. Both can fall. Recent hits compare the combined direction forecast with always predicting flat or down on up to 250 settled forecasts. At least 30 are required.</p>';
   $('drivers').innerHTML=table(['Session','Market','Sector excess','Stock','Skew adjustment','Probability effect','Net move','Signal check'],data.steps.map(s=>[
     s.step,pct(s.market),data.sector?pct(s.sector):'—',pct(s.stock-s.skew-s.probMove),pct(s.skew),pct(s.probMove),pct(s.move),esc(s.reason)+(s.high==null?'':'<br><small>Up probability · bullish ≥ '+(s.high*100).toFixed(2)+'% · bearish ≤ '+(s.low*100).toFixed(2)+'%</small>')]))+
@@ -175,14 +208,17 @@ $('horizon').onclick=e=>{if(e.target.dataset.h)drivers(+e.target.dataset.h-1)};
 function chart(){
  if(!data||$('detail').hidden||$('forecast').hidden)return;
  const el=$('chart'),w=el.clientWidth,h=el.clientHeight;if(!w)return;
+ $('pathSummary').hidden=range!==0;
+ $('historyKey').hidden=range===0;
+ if(!range)return drawPath(el,w,h);
  const seq=data.series.slice(-range);
- const a=seq.map(x=>x[1]).filter(v=>v!=null).concat(data.steps.flatMap(s=>[s.estimate+s.margin,s.estimate-s.margin]));
+ const a=seq.map(x=>x[1]).filter(v=>v!=null).concat(data.steps.map(s=>s.estimate));
  const lo=Math.min(...a),hi=Math.max(...a),pad=Math.max(.05,(hi-lo)*.12);
  const l=w<440?58:72,r=w-16,c=l+(r-l)*.70,top=19,b=h-32;
  const y=n=>top+(hi+pad-n)/(hi-lo+2*pad)*(b-top),x=i=>l+i*(c-l)/(seq.length-1),u=i=>c+i*(r-c)/3;
  const f=data.steps;
  const point=(xx,yy)=>xx.toFixed(2)+','+yy.toFixed(2);
- const poly=sign=>f.map((s,i)=>point(u(i+1),y(s.estimate+sign*s.margin)));
+
  let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Daily closes and three forecast prices"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3663e4" stop-opacity=".15"/><stop offset="1" stop-color="#3663e4" stop-opacity="0"/></linearGradient></defs>';
  const text=(a,b,t,align='middle',color='#667890',size=11)=>'<text x="'+a+'" y="'+b+'" fill="'+color+'" font-size="'+size+'" text-anchor="'+align+'">'+esc(t)+'</text>';
  for(let j=0;j<=4;j++){
@@ -192,14 +228,14 @@ function chart(){
  const anchor=point(c,y(data.base));
  const points=seq.map(([d,v],i)=>v===null?null:point(x(i),y(v)));
  if(points.every(Boolean))svg+='<polygon points="'+points.join(' ')+' '+point(c,b)+' '+point(l,b)+'" fill="url(#fill)"/>';
- svg+='<polygon points="'+[anchor,...poly(1),...poly(-1).reverse()].join(' ')+'" fill="#e3e9f4"/>';
+
  svg+='<path d="M'+c+' '+top+'V'+b+'" stroke="#8a9bab" stroke-dasharray="4 4"/>'+text((c+r)/2,12,'FORECAST','middle','#526281',10);
  svg+='<path d="'+points.map((p,i)=>p?((i&&points[i-1]?'L':'M')+p):'').join(' ')+'" stroke="#2856d9" fill="none" stroke-linejoin="round" stroke-width="2.5"/>';
- const mid=[anchor,...poly(0)];
- f.forEach((s,i)=>svg+='<polyline points="'+mid[i]+' '+mid[i+1]+'" stroke="'+tone(s)+'" fill="none" stroke-width="2.3" stroke-dasharray="5 4"/>');
+ const mid=[anchor,...f.map((s,i)=>point(u(i+1),y(s.estimate)))];
+ f.forEach((s,i)=>svg+='<polyline points="'+mid[i]+' '+mid[i+1]+'" stroke="'+ink(movement(s,i))+'" fill="none" stroke-width="2.3" stroke-dasharray="5 4"/>');
  const dot=(a,t,v,col,radius)=>'<circle cx="'+a+'" cy="'+y(v)+'" r="'+radius+'" fill="'+col+'" stroke="white" stroke-width="1.8"><title>'+esc(t)+'</title></circle>';
  svg+=dot(c,day(data.origin)+' · '+inr(data.base),data.base,'#2856d9',5);
- f.forEach((s,i)=>svg+=dot(u(i+1),day(data.planned[i])+' · '+fmt(s),s.estimate,tone(s),4.6));
+ f.forEach((s,i)=>svg+=dot(u(i+1),day(data.planned[i])+' · '+fmt(s),s.estimate,ink(movement(s,i)),4.6));
  seq.forEach(([d,v],i)=>{if(v)svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="6" fill="transparent"><title>'+day(d)+' · '+inr(v)+'</title></circle>'});
  const segments=w<480?2:4;
  for(let j=0;j<=segments;j++){
@@ -214,8 +250,11 @@ function table(headers,rows){
  return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function results(rec){
- let rows=rec.steps.map(s=>[day(s.day,'week'),s.up==null?'—':pct(s.move)+' · '+probability(s)+'<br>'+esc(s.signal),s.actual==null?'—':pct(100*(s.actual/rec.base-1)),'<b>'+fmt(s)+'</b>',inr(s.actual)+(s.adjusted?'<br><small>Adjusted · raw '+inr(s.raw)+'</small>':''),inr(s.error),!s.actual?'—':(100*s.error/s.actual).toFixed(2)+'%','<span class="'+(s.inside==null?'pending':s.inside?'positive':'negative')+'">'+s.status+'</span>']);
- return eventSummary(rec)+table(['Session','Projected move','Actual move','Forecast ± margin','Actual close','Absolute error','Error %',(rec.steps[0].coverage||80)+'% interval'],rows);
+ const rows=rec.steps.map(s=>[day(s.day,'week'),fmt(s),cash(diff(s.estimate,rec.base)),
+    s.actual==null?'Pending':inr(s.actual)+(s.adjusted?'<br><small>Adjusted · raw '+inr(s.raw)+'</small>':''),
+    s.actual==null?'—':cash(diff(s.actual,rec.base))]);
+ return eventSummary(rec)+table(['Session','Forecast','Forecast vs last close','Actual close','Actual vs last close'],rows);
+
 }
 function analysis(){
  document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('current',e.dataset.tab===tab));
