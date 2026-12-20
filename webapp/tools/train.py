@@ -141,6 +141,6 @@ for i,start in enumerate(starts):
     result=[fit(start,h) for h in (1,2,3)]
     fp.with_suffix('.tmp').write_text(json.dumps(result,allow_nan=False))
     fp.with_suffix('.tmp').replace(fp)
-(ROOT/'model.tmp').write_text(json.dumps(dict(version='returns-v6',folds=starts,features=names),indent=2))
+(ROOT/'model.tmp').write_text(json.dumps(dict(version='returns-v8',folds=starts,features=names),indent=2))
 
 (ROOT/'model.tmp').replace(ROOT/'model.json')

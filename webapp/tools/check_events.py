@@ -8,9 +8,9 @@ from pipeline import load,estimate
 from factors import Universe
 from peers import radius
 
-def baseline(z,dates):
+def baseline(z,dates,u=None):
     from session_model import live
-    session=live(Universe())
+    session=live(u if u is not None else Universe())
     a=z['a'];t=a[:,0].astype(int);days=z['days'].tolist()
     out=np.full((len(t),3,5),np.nan)
     for day,end in zip(dates,dates[1:]):

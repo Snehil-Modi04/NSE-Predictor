@@ -1,0 +1,10 @@
+symbol,period,available,sales,ebit,profit,tax_rate,cfo,capex,equity,debt,cash,source
+INFY,2022-03-31,2023-09-01T08:00:00+05:30,121641,28015,22146,0.2645,24964,2161,75736,5474,17472,https://www.infosys.com/investors/reports-filings/quarterly-results/2022-2023/q4/documents/consolifrsinr-fy23-q4-and-12m-finstatement.pdf
+INFY,2023-03-31,2023-09-01T08:00:00+05:30,146767,30905,24108,0.2765,23022,2579,75795,8299,12173,https://www.infosys.com/investors/reports-filings/quarterly-results/2022-2023/q4/documents/consolifrsinr-fy23-q4-and-12m-finstatement.pdf
+INFY,2024-03-31,2024-09-01T08:00:00+05:30,153670,31747,26248,0.2706,26066,2201,88461,8359,14786,https://www.infosys.com/investors/reports-filings/quarterly-results/2023-2024/q4/documents/consolifrsinr-fy24-q4-and-12m-finstatement.pdf
+TCS,2022-03-31,2023-09-01T08:00:00+05:30,191754,48453,38449,0.2561,39949,2995,89846,7818,12488,https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2022-23/ar/annual-report-2022-2023.pdf
+TCS,2023-03-31,2023-09-01T08:00:00+05:30,225458,54237,42303,0.2566,41965,3100,91206,7688,7123,https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2022-23/ar/annual-report-2022-2023.pdf
+TCS,2024-03-31,2024-09-01T08:00:00+05:30,240893,58353,46099,0.2564,44338,2674,91319,8021,9016,https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2023-24/ar/annual-report-2023-2024.pdf
+RELIANCE,2022-03-31,2023-09-01T08:00:00+05:30,717635,78664,67845,0.1944,110654,100145,888984,281974,36178,https://www.ril.com/ar2022-23/pdf/RIL-IR2023-Consolidated.pdf
+RELIANCE,2023-03-31,2023-09-01T08:00:00+05:30,891311,101859,74088,0.2167,115032,140988,828881,334392,68664,https://www.ril.com/ar2022-23/pdf/RIL-IR2023-Consolidated.pdf
+RELIANCE,2024-03-31,2024-09-01T08:00:00+05:30,914472,111401,79020,0.2455,158788,152883,925788,346142,97225,https://www.ril.com/ar2023-24/pdf/consolidated.pdf

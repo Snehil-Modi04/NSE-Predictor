@@ -130,9 +130,23 @@ table{font-size:13px}td,th{padding:10px 7px}footer{gap:10px}footer span:last-chi
 
 .eventLine{margin-top:12px;padding:11px 14px;border-left:3px solid #2853db;background:#f1f5fe;color:#354966;font-size:13px;line-height:1.65;border-radius:4px;overflow-wrap:anywhere}
 .eventLine b{color:#1b385d}
-
-.maincard > .row { flex-wrap:wrap; gap:12px }
-#pathSummary { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin:16px 0 6px; font-size:14px }
-#historyKey[hidden], #pathSummary[hidden] { display:none }
-#steps .step b { display:block; margin-bottom:6px }
-@media(max-width:420px){ #ranges button {padding-inline:8px} }
+.pathHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:15px 0 8px;margin-top:14px}
+#pathTitle,#pathNote{font-size:12px;color:#5c6c84;line-height:1.5}
+#pathNet{font-size:16px;display:block;margin-top:3px}
+.stepMove{font-size:14px;font-weight:600;margin-top:5px}
+#chart,.step{font-variant-numeric:tabular-nums}
+#pathNote{text-align:center}
+@media(max-width:560px){.pathHead .toggle{width:100%}.pathHead button{flex:1}.pathHead button:first-child{flex:1.6}}
+#research{margin-top:18px;padding-top:0}
+#researchTabs{height:54px;gap:25px;box-shadow:inset 0 -1px var(--line)}
+#researchTabs button{white-space:nowrap}
+#clockChoice{margin:15px 0 6px;width:fit-content}
+#clockLabel{line-height:1.45}
+.intelPanel{padding:3px 0;min-width:0}
+.intelPanel .facts{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:0 28px}
+.intelPanel h3{margin:18px 0 10px}
+.intelPanel .note{line-height:1.6}
+.sourceLink{color:var(--blue);font-size:13px;font-weight:600;margin-right:12px}
+.release{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#riskNote{background:#fff4e0;border-color:#d59021;color:#77500c}
+@media(max-width:610px){#research{padding:0 14px 14px}#researchTabs{display:grid;grid-template-columns:auto auto;height:auto;gap:0 12px}#researchTabs button{height:40px;font-size:13px}.intelPanel .facts{grid-template-columns:1fr}}

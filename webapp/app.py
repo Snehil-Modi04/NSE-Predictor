@@ -8,6 +8,7 @@ from contextlib import closing
 from urllib.error import HTTPError
 import numpy as np
 import market,daily_rank
+from forecast_core import monitor,business,disclosures
 from pipeline import labels
 from engine import explain,forecast,path,interval,Universe,observed
 from functools import lru_cache
@@ -20,6 +21,7 @@ INDEX={s:str(i) for i,s in enumerate(NAMES)}
 DB=Path(os.environ.get('CLOSEBOOK_DB',ROOT/'local'/'tracker.sqlite3')).absolute()
 LOCK=threading.RLock()
 UPDATING=threading.Lock()
+FEED_LOCK=threading.Lock()
 STATE={'message':'Using bundled NSE closes.','checked':None,'working':False}
 ONLINE=True
 if (ROOT/'calendar.json').exists():
@@ -151,9 +153,31 @@ def sync():
         STATE.update(working=False,checked=market.now().strftime('%H:%M IST'))
         UPDATING.release()
 
+def refresh_intelligence():
+    from tools.update_intelligence import update
+    if not FEED_LOCK.acquire(False):return
+    try:results=update()
+    finally:FEED_LOCK.release()
+    fails=[k for k,value in results.items() if isinstance(value,str)]
+    with LOCK:
+        STATE['feeds']='Unavailable feeds · '+', '.join(fails) if fails else ''
+        STATE['revision']=STATE.get('revision',0)+1
+        for fn in (seed_universe,universe,series,business.records):fn.cache_clear()
+
+def capture():
+    from forecast_core import holdout
+    try:
+        STATE['holdout']=holdout.process(sys.modules[__name__])
+    except Exception as exc:
+        STATE['holdout']=str(exc)
+        print('Holdout capture failed',exc)
+
 def watcher():
     while True:
-        try:sync()
+        try:
+            sync()
+            refresh_intelligence()
+            capture()
         except Exception as exc:print('Update error',exc)
         time.sleep(1800)
 
@@ -208,7 +232,16 @@ def snapshot(sym,bars,days,i,run=None):
     index=run['nifty'][max(i-4,0):i+1]
     official=run['official'][max(i-4,0):i+1]
     week=len(index)==5 and np.isfinite(index).all() and np.all(official==official[-1])
-    return {'sym':sym,'name':NAMES[sym],'origin':days[i],'base':float(bars[i,3]),
+    u=seed_universe() if list(days)==DATES else universe(DB,tuple(days))
+    detail=monitor.snapshot(u,run,sym,bars[:,3],i,days[i])
+    a=np.searchsorted(run['core']['index'],i)
+    detail.update(regime=str(run['core']['modes'][a]),adaptive=float(run['core']['adaptive'][a]),large=run['core']['large'])
+    t=u.days.index(days[i])
+    clock=business.stamp(days[i]+'T15:30:00+05:30')
+    detail['business']=business.snapshot(u,sym,t,float(bars[i,3]),detail['market'].get('INDIA10Y'))
+    detail['releases']=disclosures.snapshot(sym,clock)
+    detail['overnightNews']=[x for x in disclosures.snapshot(sym,u.world['clock'][t]) if business.stamp(x['at'])>clock]
+    return {'intelligence':detail,'sym':sym,'name':NAMES[sym],'origin':days[i],'base':float(bars[i,3]),
             'state':int(run['features']['state'][i]),'version':MODEL['version'],'steps':steps,'planned':market.upcoming(days[i]),
             'fold':run['versions'][i],'events':run['calendar'][i],
             'indexDay':float(index[-1]*100) if np.isfinite(index[-1]) else None,
@@ -259,13 +292,24 @@ def stats(bars,run):
         prob=probs[idx,h-1]
         move=run['values'][idx,h-1,:3].sum(1)
         signal=labels(move,prob,dict(high=high,low=low))
+        if 'previous' in run:
+            old=run['previous'][idx,h-1]
+            confirmed=labels(old[:,0],old[:,1],dict(high=high,low=low))
+            signal=np.where(signal==confirmed,signal,'No clear signal')
         bull=signal=='Bullish'
         bear=signal=='Bearish'
         calls=int((bull|bear).sum())
         wins=int(((bull&up)|(bear&(actual<c[idx]))).sum())
-        prior=prob-run['shifts'][idx,h-1] if 'shifts' in run else prob
+        prior=run['core']['previous'][idx,h-1] if 'core' in run else prob
+        previous=p[idx,h-2] if h>1 else c[idx]
+        actual_prev=observed(run,c,idx,h-1) if h>1 else c[idx]
+        arrow=np.sign(np.rint(p[idx,h-1]*100)-np.rint(previous*100))
+        truth=np.sign(np.rint(actual*100)-np.rint(actual_prev*100))
+        def rate(x):return round(100*float(x.mean()),1) if len(x) else None
         strong=(prob>=.60)|(prob<=.40)
-        report.append(dict(priorHit=round(100*float(((prior>.5)==up).mean()),1),
+        report.append(dict(arrowHit=rate((arrow>0)==(truth>0)),arrowExact=rate(arrow==truth),
+            arrowBaseline=rate(truth<=0),rises=int(up.sum()),riseRecall=rate(prob[up]>.5),
+            otherRecall=rate(prob[~up]<=.5),priorHit=round(100*float(((prior>.5)==up).mean()),1),
             flatDown=round(100*float((~up).mean()),1),strongN=int(strong.sum()),
             strongHit=round(100*float(((prob[strong]>.5)==up[strong]).mean()),1) if strong.sum()>=10 else None,
             bulls=int(bull.sum()),bears=int(bear.sum()),calls=calls,
@@ -357,7 +401,10 @@ class Handler(BaseHTTPRequestHandler):
                 except (ModuleNotFoundError,ImportError,OSError) as exc:
                     raise ValueError('Open the app from the ranker environment. Check its requirements and project folder. '+str(exc)) from exc
                 return self.reply(result)
-            if action=='sync':sync();return self.reply(STATE.copy())
+            if action=='sync':
+                sync()
+                if ONLINE:refresh_intelligence()
+                return self.reply(STATE.copy())
             if action=='upload':
                 n=int(self.headers.get('Content-Length','0'))
                 if not 0<n<=2500000: raise ValueError('Select one full CSV smaller than 2.5 MB.')
@@ -376,6 +423,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global ONLINE
     p=argparse.ArgumentParser()
+    p.add_argument('--holdout-report',action='store_true')
     p.add_argument('--offline',action='store_true')
     p.add_argument('--port',type=int,default=8765)
     p.add_argument('--update-only',action='store_true',help='Import pending daily files, score, then exit')
@@ -383,9 +431,16 @@ def main():
     args=p.parse_args()
     ONLINE=not args.offline
     init()
+    if args.holdout_report:
+        from forecast_core import holdout
+        print(holdout.process(sys.modules[__name__],True))
+        return
     refresh_ranks()
     if args.update_only:
-        if ONLINE:sync()
+        if ONLINE:
+            sync()
+            refresh_intelligence()
+            capture()
         print(STATE,flush=True)
         if STATE.get('error') or STATE.get('ranking_error'):raise SystemExit(1)
         return

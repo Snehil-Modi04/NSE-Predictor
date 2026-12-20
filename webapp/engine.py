@@ -1,6 +1,7 @@
 """Point-in-time forecast series. Only use the fold deployed as of the selected close."""
 from math import ceil
-import events
+import events,trajectory
+from forecast_core import monitor
 import numpy as np
 from peers import predict,radius
 from scipy.special import logit
@@ -28,7 +29,12 @@ def path(u,sym,days,model):
     offsets=np.array([row['shift'] for row in calendar])
     event_move=np.zeros((n,3))
     base_move=np.full((n,3),np.nan)
+    raw_prob=np.full((n,3),np.nan)
+    previous=np.full((n,3,2),np.nan)
+    path_shift=np.zeros((n,3))
+    path_move=np.zeros((n,3))
     versions=['']*n
+    slope_map=np.zeros((n,3))
     for day in model['folds']:
         lo=int(np.searchsorted(days,day))
         if lo==n:break
@@ -37,10 +43,12 @@ def path(u,sym,days,model):
         ids=np.where(valid[lo:hi])[0]+lo
         if not len(ids):continue
         inputs={k:v[start+ids] for k,v in f.items()}
-        for h,m in enumerate(load(day+'.json')):
+        models=load(day+'.json')
+        for h,m in enumerate(models):
             assert m['through']<day
             parts,p,w,before=estimate(inputs,m,details=True)
             base_move[ids,h]=parts.sum(1)
+            raw_prob[ids,h]=p
             p,change=events.adjust(p,offsets[ids],inputs['vol20'].clip(.006,.08),m['prob_slope'])
             event_move[ids,h]=change
             parts[:,0]+=change
@@ -58,6 +66,24 @@ def path(u,sym,days,model):
             limits[ids,h]=[m['high'],m['low'],m['fallback']]
             for state,q in m.get('regime_width',{}).items():
                 limits[ids[inputs['state']==int(state)],h,2]=q
+        # The previous model remains the historical comparator and confidence gate.
+        block=series[ids]
+        previous[ids,:,0]=block[:,:,:3].sum(2)
+        previous[ids,:,1]=block[:,:,3]
+        scores=trajectory.direct(day,inputs,trajectory.market_inputs(u)[start+ids])
+        slopes=np.array([m['prob_slope'] for m in models])
+        slope_map[ids]=slopes
+        # Use pre-event probabilities directly, including when the old forecast saturated.
+        prob=raw_prob[ids]
+        final,center,festival=trajectory.project(day,prob,base_move[ids],vol,slopes,scores,offsets[ids])
+        path_shift[ids]=final-previous[ids,:,1]
+        path_move[ids]=center+festival-previous[ids,:,0]
+        series[ids,:,2]+=path_move[ids]
+        series[ids,:,3]=final
+        shifts[ids]+=path_shift[ids]
+        base_move[ids]=center
+        event_move[ids]=festival
+    core=monitor.run_models(u,j,f,start,valid,versions,series,base_move,path_move,path_shift,shifts,slope_map,sym,sym in BASKET,previous)
     section=slice(start,start+n)
     invalid=~np.isfinite(u.a[section,j,3])
     release={}
@@ -66,7 +92,7 @@ def path(u,sym,days,model):
         stamps=table[sym][0]
         ix=np.searchsorted(stamps,u.ext.dates[section],side='right')-1
         release[label]=np.where(ix>=0,stamps[ix].astype(str),'')
-    return dict(calendar=calendar,base_move=base_move,event_move=event_move,shifts=shifts,extra=extra,features={k:v[section] for k,v in f.items()},release=release,
+    return dict(core=core,path_move=path_move,path_shift=path_shift,previous=previous,calendar=calendar,base_move=base_move,event_move=event_move,shifts=shifts,extra=extra,features={k:v[section] for k,v in f.items()},release=release,
                 mult=u.mult[section,j],bad_count=np.cumsum(invalid),flags=u.quality[section,j],values=series,skew=skew,blend=blend,limits=limits,valid=valid,versions=versions,
                 sector=u.groups.get(j),rank=f['ranker5'][start:start+n],official=u.official[start:start+n],nifty=u.nifty[start:start+n],
                 volume=u.a[start:start+n,j,4],delivery=u.a[start:start+n,j,5],
@@ -88,7 +114,8 @@ def explain(run,t):
         p=float(run['values'][t,k,3])
         change=float(logit(p)-logit(item['probability']))
         market_effect=float(logit(p)-logit(p-run["shifts"][t,k]))
-        item.update(probability=p,sessionEffect=market_effect,peerEffect=change-market_effect,other=item['other']+change,source='ensemble')
+        delta=float(logit(p)-logit(p-run['path_shift'][t,k]))
+        item.update(probability=p,pathEffect=delta,sessionEffect=market_effect-delta,peerEffect=change-market_effect,other=item['other']+change,source='ensemble')
     return context
 
 def observed(run,c,ids,h):
@@ -103,7 +130,7 @@ def interval(run,c,t,h,level=.95):
     ids=np.arange(max(0,t-h-503),t-h+1)
     ids=ids[run['valid'][ids]&np.isfinite(observed(run,c,ids,h))][-250:]
     past=run['values'][ids,k]
-    # Keep the v5 width calibration independent of the event overlay.
+    # Use settled, pre-event path residuals for rolling width calibration.
     center=run['base_move'][ids,k] if 'base_move' in run else past[:,:3].sum(1)
     errors=abs(observed(run,c,ids,h)/c[ids]-1-center)/past[:,4]
     q=run['limits'][t,k,2]
@@ -136,14 +163,23 @@ def forecast(run,c,t):
         move=market+sector+stock
         high,low,_=run['limits'][t,k]
         signal=str(labels(move,p,dict(high=high,low=low)))
-        reason='Passed the historical probability and return checks.'
-        if signal=='No clear signal':
+        reason='Both the earlier model and the combined path pass the earlier validation thresholds.'
+        reference=run['previous'][t,k]
+        prior_signal=str(labels(reference[0],reference[1],dict(high=high,low=low)))
+        if signal!='No clear signal' and signal!=prior_signal:
+            signal='No clear signal'
+            reason='The earlier model did not confirm this move.'
+        elif signal=='No clear signal':
+            reason='Below the validation cutoff for this direction.'
             if move==0:reason='No improvement from a nonzero move in tuning.'
             elif (move>0)!=(p>.5):reason='Projected move and direction probability disagree.'
             elif (high>1 if move>0 else low<0):reason='Paired validation failed. This horizon has no active signals.'
             else:reason='Below the validation cutoff for this direction.'
         width,n=interval(run,c,t,k+1)
-        steps.append(dict(step=k+1,estimate=round(float(c[t]*(1+move)),2),margin=round(width,2),
+        ix=np.searchsorted(run['core']['index'],t)
+        steps.append(dict(adaptiveMove=float(100*run['core']['increment'][ix,k]),
+              stackMove=float(100*(run['core']['changes'][ix,k]-run['core']['increment'][ix,k])),
+              stackShift=float(p-run['core']['previous'][t,k]),pathMove=float(100*run['path_move'][t,k]),pathShift=float(run['path_shift'][t,k]),step=k+1,estimate=round(float(c[t]*(1+move)),2),margin=round(width,2),
               samples=n,move=float(move*100),up=float(p),signal=signal,reason=reason,
               market=float(market*100),sector=float(sector*100),stock=float(stock*100),skew=float(run['skew'][t,k]*100),probMove=float(run['blend'][t,k]*100),
               high=float(high) if high<=1 else None,low=float(low) if low>=0 else None))

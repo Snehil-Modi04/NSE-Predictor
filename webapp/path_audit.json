@@ -1,0 +1,406 @@
+{
+  "previous": {
+    "2025": [
+      {
+        "n": 135893,
+        "dates": 247,
+        "hit": 56.3745,
+        "upRecall": 40.42262,
+        "downRecall": 70.35109,
+        "priceDisagreement": 7.88414,
+        "mae": 1.67515,
+        "brier": 0.2434794,
+        "stepHit": 56.51137,
+        "stepBaseline": 53.30002,
+        "stepUpRecall": 42.26466,
+        "stepDownRecall": 68.99394,
+        "exact": 55.82848
+      },
+      {
+        "n": 134637,
+        "dates": 245,
+        "hit": 54.81703,
+        "upRecall": 38.11266,
+        "downRecall": 69.32225,
+        "priceDisagreement": 11.17523,
+        "mae": 2.46066,
+        "brier": 0.2457705,
+        "stepHit": 51.36181,
+        "stepBaseline": 53.34195,
+        "stepUpRecall": 60.85261,
+        "stepDownRecall": 43.06024,
+        "exact": 50.41111
+      },
+      {
+        "n": 133386,
+        "dates": 243,
+        "hit": 54.13762,
+        "upRecall": 40.88805,
+        "downRecall": 65.42103,
+        "priceDisagreement": 12.15195,
+        "mae": 3.06512,
+        "brier": 0.2469394,
+        "stepHit": 50.58927,
+        "stepBaseline": 53.36167,
+        "stepUpRecall": 59.41263,
+        "stepDownRecall": 42.87761,
+        "exact": 49.19557
+      }
+    ],
+    "2026": [
+      {
+        "n": 144367,
+        "dates": 236,
+        "hit": 54.72303,
+        "upRecall": 35.25741,
+        "downRecall": 71.72407,
+        "priceDisagreement": 10.68111,
+        "mae": 1.80987,
+        "brier": 0.24701920000000002,
+        "stepHit": 54.37669,
+        "stepBaseline": 53.37923,
+        "stepUpRecall": 39.89451,
+        "stepDownRecall": 67.02525,
+        "exact": 53.56002
+      },
+      {
+        "n": 142933,
+        "dates": 234,
+        "hit": 55.09365,
+        "upRecall": 30.72123,
+        "downRecall": 76.01779,
+        "priceDisagreement": 8.2794,
+        "mae": 2.55997,
+        "brier": 0.2460481,
+        "stepHit": 52.06635,
+        "stepBaseline": 53.55936,
+        "stepUpRecall": 32.6293,
+        "stepDownRecall": 68.91998,
+        "exact": 50.77204
+      },
+      {
+        "n": 141503,
+        "dates": 232,
+        "hit": 56.02779,
+        "upRecall": 33.23391,
+        "downRecall": 75.23243,
+        "priceDisagreement": 7.2472,
+        "mae": 3.12753,
+        "brier": 0.2448549,
+        "stepHit": 53.52113,
+        "stepBaseline": 53.54657,
+        "stepUpRecall": 26.10865,
+        "stepDownRecall": 77.30236,
+        "exact": 51.85332
+      }
+    ],
+    "all": [
+      {
+        "n": 280260,
+        "dates": 483,
+        "hit": 55.5238,
+        "upRecall": 37.76411,
+        "downRecall": 71.05885,
+        "priceDisagreement": 9.32491,
+        "mae": 1.74454,
+        "brier": 0.24530280000000002,
+        "stepHit": 55.41176,
+        "stepBaseline": 53.34083,
+        "stepUpRecall": 41.04476,
+        "stepDownRecall": 67.9791,
+        "exact": 54.65996
+      },
+      {
+        "n": 277570,
+        "dates": 479,
+        "hit": 54.95947,
+        "upRecall": 34.31777,
+        "downRecall": 72.7789,
+        "priceDisagreement": 9.68404,
+        "mae": 2.5118,
+        "brier": 0.24591339999999998,
+        "stepHit": 51.72461,
+        "stepBaseline": 53.4539,
+        "stepUpRecall": 46.35211,
+        "stepDownRecall": 56.40283,
+        "exact": 50.59697
+      },
+      {
+        "n": 274889,
+        "dates": 475,
+        "hit": 55.11061,
+        "upRecall": 36.95906,
+        "downRecall": 70.48362,
+        "priceDisagreement": 9.62716,
+        "mae": 3.09725,
+        "brier": 0.24586629999999998,
+        "stepHit": 52.09848,
+        "stepBaseline": 53.45685,
+        "stepUpRecall": 42.30198,
+        "stepDownRecall": 60.62798,
+        "exact": 50.56368
+      }
+    ],
+    "basket": [
+      {
+        "n": 4787,
+        "dates": 483,
+        "hit": 50.47002,
+        "upRecall": 50.77922,
+        "downRecall": 50.18167,
+        "priceDisagreement": 11.07165,
+        "mae": 1.06037,
+        "brier": 0.2523745,
+        "stepHit": 51.72342,
+        "stepBaseline": 51.74431,
+        "stepUpRecall": 51.12554,
+        "stepDownRecall": 52.28099,
+        "exact": 51.43096
+      },
+      {
+        "n": 4746,
+        "dates": 479,
+        "hit": 50.44248,
+        "upRecall": 51.73179,
+        "downRecall": 49.27827,
+        "priceDisagreement": 11.9469,
+        "mae": 1.50976,
+        "brier": 0.251049,
+        "stepHit": 49.68394,
+        "stepBaseline": 51.89633,
+        "stepUpRecall": 60.22777,
+        "stepDownRecall": 39.91068,
+        "exact": 49.32575
+      },
+      {
+        "n": 4705,
+        "dates": 475,
+        "hit": 51.43464,
+        "upRecall": 55.79839,
+        "downRecall": 47.46244,
+        "priceDisagreement": 12.70988,
+        "mae": 1.87668,
+        "brier": 0.2508834,
+        "stepHit": 51.20085,
+        "stepBaseline": 51.85972,
+        "stepUpRecall": 58.4989,
+        "stepDownRecall": 44.42623,
+        "exact": 50.6695
+      }
+    ]
+  },
+  "path": {
+    "2025": [
+      {
+        "n": 135893,
+        "dates": 247,
+        "hit": 56.2862,
+        "upRecall": 44.63301,
+        "downRecall": 66.49639,
+        "priceDisagreement": 0.0,
+        "mae": 1.67599,
+        "brier": 0.2439284,
+        "stepHit": 56.29503,
+        "stepBaseline": 53.30002,
+        "stepUpRecall": 44.15556,
+        "stepDownRecall": 66.93129,
+        "exact": 55.64599
+      },
+      {
+        "n": 134637,
+        "dates": 245,
+        "hit": 55.07401,
+        "upRecall": 42.5873,
+        "downRecall": 65.91685,
+        "priceDisagreement": 0.0,
+        "mae": 2.45685,
+        "brier": 0.2455158,
+        "stepHit": 53.23871,
+        "stepBaseline": 53.34195,
+        "stepUpRecall": 44.66642,
+        "stepDownRecall": 60.73686,
+        "exact": 52.12163
+      },
+      {
+        "n": 133386,
+        "dates": 243,
+        "hit": 54.51847,
+        "upRecall": 41.66721,
+        "downRecall": 65.46267,
+        "priceDisagreement": 0.0,
+        "mae": 3.05903,
+        "brier": 0.2463765,
+        "stepHit": 52.40505,
+        "stepBaseline": 53.36167,
+        "stepUpRecall": 42.01482,
+        "stepDownRecall": 61.48615,
+        "exact": 51.18228
+      }
+    ],
+    "2026": [
+      {
+        "n": 144367,
+        "dates": 236,
+        "hit": 54.47159,
+        "upRecall": 38.52611,
+        "downRecall": 68.39817,
+        "priceDisagreement": 0.0,
+        "mae": 1.80793,
+        "brier": 0.24664750000000002,
+        "stepHit": 54.49653,
+        "stepBaseline": 53.37923,
+        "stepUpRecall": 38.05809,
+        "stepDownRecall": 68.85365,
+        "exact": 53.74497,
+        "stepGainVsPrevious95pp": [
+          -0.4328,
+          0.637
+        ],
+        "stepGainVsBaseline95pp": [
+          -1.4638,
+          3.9762
+        ]
+      },
+      {
+        "n": 142933,
+        "dates": 234,
+        "hit": 54.94253,
+        "upRecall": 34.88626,
+        "downRecall": 72.16118,
+        "priceDisagreement": 0.0,
+        "mae": 2.55807,
+        "brier": 0.2458251,
+        "stepHit": 53.87209,
+        "stepBaseline": 53.55936,
+        "stepUpRecall": 32.26924,
+        "stepDownRecall": 72.60365,
+        "exact": 52.80166,
+        "stepGainVsPrevious95pp": [
+          0.0315,
+          3.7596
+        ],
+        "stepGainVsBaseline95pp": [
+          -2.467,
+          3.5764
+        ]
+      },
+      {
+        "n": 141503,
+        "dates": 232,
+        "hit": 56.00023,
+        "upRecall": 34.99266,
+        "downRecall": 73.69984,
+        "priceDisagreement": 0.0,
+        "mae": 3.12378,
+        "brier": 0.24472829999999998,
+        "stepHit": 53.93737,
+        "stepBaseline": 53.54657,
+        "stepUpRecall": 33.87948,
+        "stepDownRecall": 71.33826,
+        "exact": 52.74517,
+        "stepGainVsPrevious95pp": [
+          -0.8246,
+          1.6915
+        ],
+        "stepGainVsBaseline95pp": [
+          -1.8627,
+          2.8216
+        ]
+      }
+    ],
+    "all": [
+      {
+        "n": 280260,
+        "dates": 483,
+        "hit": 55.35146,
+        "upRecall": 41.48983,
+        "downRecall": 67.47674,
+        "priceDisagreement": 0.0,
+        "mae": 1.74395,
+        "brier": 0.24532910000000002,
+        "stepHit": 55.36859,
+        "stepBaseline": 53.34083,
+        "stepUpRecall": 41.01723,
+        "stepDownRecall": 67.92224,
+        "exact": 54.66674
+      },
+      {
+        "n": 277570,
+        "dates": 479,
+        "hit": 55.0063,
+        "upRecall": 38.63345,
+        "downRecall": 69.14056,
+        "priceDisagreement": 0.0,
+        "mae": 2.50898,
+        "brier": 0.24567499999999998,
+        "stepHit": 53.56487,
+        "stepBaseline": 53.4539,
+        "stepUpRecall": 38.29703,
+        "stepDownRecall": 66.85965,
+        "exact": 52.47181
+      },
+      {
+        "n": 274889,
+        "dates": 475,
+        "hit": 55.28122,
+        "upRecall": 38.24106,
+        "downRecall": 69.71297,
+        "priceDisagreement": 0.0,
+        "mae": 3.09236,
+        "brier": 0.2455281,
+        "stepHit": 53.19383,
+        "stepBaseline": 53.45685,
+        "stepUpRecall": 37.83511,
+        "stepDownRecall": 66.56618,
+        "exact": 51.9868
+      }
+    ],
+    "basket": [
+      {
+        "n": 4787,
+        "dates": 483,
+        "hit": 50.5118,
+        "upRecall": 55.671,
+        "downRecall": 45.70044,
+        "priceDisagreement": 0.0,
+        "mae": 1.06058,
+        "brier": 0.251116,
+        "stepHit": 50.47002,
+        "stepBaseline": 51.74431,
+        "stepUpRecall": 55.45455,
+        "stepDownRecall": 45.82156,
+        "exact": 50.11489
+      },
+      {
+        "n": 4746,
+        "dates": 479,
+        "hit": 50.31606,
+        "upRecall": 59.8579,
+        "downRecall": 41.70008,
+        "priceDisagreement": 0.0,
+        "mae": 1.51572,
+        "brier": 0.2509503,
+        "stepHit": 50.7796,
+        "stepBaseline": 51.89633,
+        "stepUpRecall": 68.76916,
+        "stepDownRecall": 34.10475,
+        "exact": 50.18963
+      },
+      {
+        "n": 4705,
+        "dates": 475,
+        "hit": 51.05207,
+        "upRecall": 64.49599,
+        "downRecall": 38.81445,
+        "priceDisagreement": 0.0,
+        "mae": 1.883,
+        "brier": 0.2514159,
+        "stepHit": 50.24442,
+        "stepBaseline": 51.85972,
+        "stepUpRecall": 79.117,
+        "stepDownRecall": 23.44262,
+        "exact": 49.75558
+      }
+    ]
+  }
+}
