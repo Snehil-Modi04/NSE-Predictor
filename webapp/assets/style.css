@@ -127,3 +127,6 @@ table{font-size:13px}td,th{padding:10px 7px}footer{gap:10px}footer span:last-chi
 .compareResult{white-space:normal;min-width:175px;font-size:12px;line-height:1.7}
 @media(max-width:900px){.insights{grid-template-columns:1fr;gap:22px}}
 @media(max-width:500px){.facts{grid-template-columns:1fr}.cause{font-size:12px;grid-template-columns:41% 1fr 46px;gap:4px}}
+
+.eventLine{margin-top:12px;padding:11px 14px;border-left:3px solid #2853db;background:#f1f5fe;color:#354966;font-size:13px;line-height:1.65;border-radius:4px;overflow-wrap:anywhere}
+.eventLine b{color:#1b385d}

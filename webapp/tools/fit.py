@@ -12,7 +12,12 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable,str(tools/name),*params],check=True)
     run('sample.py',sample,*flags)
     run('train.py',sample,tmp,*flags)
+    run('fit_peers.py',sample,*flags)
+    run('fit_sessions.py',sample,*flags)
     if not args.latest:
+        run('check_sessions.py',sample)
+        run('check_events.py',sample)
+        run('check_peers.py',sample)
         run('fold_report.py',tmp)
         run('skew_check.py',sample,tmp)
         run('evaluate_prices.py')

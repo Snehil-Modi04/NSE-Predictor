@@ -205,9 +205,14 @@ def series(database,days,sym):
 def snapshot(sym,bars,days,i,run=None):
     if run is None:run=series(DB,tuple(days),sym)
     steps=forecast(run,bars[:,3],i)
+    index=run['nifty'][max(i-4,0):i+1]
+    official=run['official'][max(i-4,0):i+1]
+    week=len(index)==5 and np.isfinite(index).all() and np.all(official==official[-1])
     return {'sym':sym,'name':NAMES[sym],'origin':days[i],'base':float(bars[i,3]),
             'state':int(run['features']['state'][i]),'version':MODEL['version'],'steps':steps,'planned':market.upcoming(days[i]),
-            'fold':run['versions'][i],
+            'fold':run['versions'][i],'events':run['calendar'][i],
+            'indexDay':float(index[-1]*100) if np.isfinite(index[-1]) else None,
+            'indexWeek':float(100*(np.prod(1+index)-1)) if week else None,
             'actions':int(np.count_nonzero(np.diff(run['mult'][max(0,i-252):i+1]))),
             'flags':int(np.count_nonzero(run['flags'][max(0,i-251):i+1]&1)),'sector':run['sector'],
             'rankAvailable':bool(np.isfinite(run['rank'][i])),
@@ -258,7 +263,12 @@ def stats(bars,run):
         bear=signal=='Bearish'
         calls=int((bull|bear).sum())
         wins=int(((bull&up)|(bear&(actual<c[idx]))).sum())
-        report.append(dict(bulls=int(bull.sum()),bears=int(bear.sum()),calls=calls,
+        prior=prob-run['shifts'][idx,h-1] if 'shifts' in run else prob
+        strong=(prob>=.60)|(prob<=.40)
+        report.append(dict(priorHit=round(100*float(((prior>.5)==up).mean()),1),
+            flatDown=round(100*float((~up).mean()),1),strongN=int(strong.sum()),
+            strongHit=round(100*float(((prob[strong]>.5)==up[strong]).mean()),1) if strong.sum()>=10 else None,
+            bulls=int(bull.sum()),bears=int(bear.sum()),calls=calls,
             callHit=round(100*wins/calls,1) if calls else None,
             upProb=round(float(prob.mean())*100,1),upActual=round(float(up.mean())*100,1),
             upMoves=round(float((move>0).mean())*100,1),

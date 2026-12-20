@@ -1,10 +1,10 @@
-# NSE_Ranker • Closebook v3.3
+# NSE_Ranker • Closebook v6
 
 ## Update the existing project on macOS
 
 1. Stop the server with **Ctrl+C**. Make a copy of your current `webapp/` folder, particularly `webapp/local/` and any calendar edits.
-2. Extract `NSE_Ranker_Phase3.zip` outside your project. Move the new `webapp/` and this guide into the project root beside `requirements.txt`. If you moved the old folder out first, copy its `local/` folder back. The ZIP contains no personal tracking database. Merge any custom holiday entries.
-3. Check that `webapp/app.py`, `webapp/daily.zip`, `webapp/market_panel.npz`, `webapp/rank_seed.npz`, `webapp/quality.npz` and `webapp/folds/` are together. Keep the bundled data files compressed. Keep your original five-session ranker, datasets, results and virtual environment.
+2. Extract `NSE_Ranker_Forecast_v6.zip` outside your project. Move the new `webapp/` and this guide into the project root beside `requirements.txt`. If you moved the old folder out first, copy its `local/` folder back. The ZIP contains no personal tracking database. Merge any custom holiday entries.
+3. Check that `webapp/app.py`, `webapp/daily.zip`, `webapp/market_panel.npz`, `webapp/rank_seed.npz`, `webapp/quality.npz`, `webapp/peers/`, `webapp/session_models.json` and `webapp/folds/` are together. Keep the bundled data files compressed. Keep your original five-session ranker, datasets, results and virtual environment.
 
 Run in the VS Code terminal from `NSE_Ranker/`.
 
@@ -19,7 +19,25 @@ Open [Closebook](http://127.0.0.1:8765/). The first forecast loads the market pa
 - Use `python webapp/app.py --offline` to skip network checks or `python webapp/app.py --port 8888` for [another port](http://127.0.0.1:8888/).
 - Run `python -m unittest discover -s webapp/tests -v` for local checks. Tests use temporary databases.
 
-## Phase 3 • Model inputs and explanations
+## National events in v6
+
+Keep `events.csv`, `events.py` and `event_parameters.json` inside the supplied webapp. No new dependency or API key is needed. Under **Historical replay** select RELIANCE on 5 November 2026 to see the Diwali adjustment or 3 December 2026 to see the policy stress scenario. Historical replays use the event information available at the selected close. Old tracked records preserve the numbers originally saved.
+
+Read `webapp/EVENTS.md` for the latest comparison, limitations and optional calendar updates. The calendar is curated. The Refresh button updates market data only. An exchange holiday or special session must still be entered separately in calendar.json.
+
+## Forecast details
+
+Open **Model accuracy → Did the market adjustment help?** to compare the new model against the prior version on up to 60 settled forecasts for the selected stock. The last two columns show how often the model assigned at least 60% probability to either direction and how often that subset was correct.
+
+**What drives these forecasts?** now shows a market adjustment in percentage points. A model trained on daily NSE data from 2005 onward estimates whether a larger or smaller share of stocks will rise than usual. The price effect is included under Market. No new packages or API keys are required.
+
+The main chart shows a 95% prediction range at each horizon. Open **What drives these forecasts?** for the narrower 80% range, the probability of beating the NIFTY 500 and the model comparison. Forecasts already tracked retain their original ranges. The chart also reports observed NIFTY 50 changes over one and five sessions when available.
+
+**Below recent baseline** means this stock’s up versus flat/down accuracy fell below always predicting flat/down over up to 250 completed forecasts at that horizon. This check requires 30 outcomes. It is separate from the pooled signal thresholds. The **Model accuracy** tab focuses on a shorter window of 60 completed forecasts.
+
+See `webapp/FORECAST_AUDIT.md` for the comparison with v4. Historical coverage and direction accuracy measure different things. The latest fit deployed on 18 December has no subsequent closes in this archive.
+
+## Model inputs and explanations
 
 Keep the entire bundled `webapp/` together, including its new CSV and Parquet files. The normal app uses the existing project dependencies. Optuna is only needed to train models.
 
@@ -27,7 +45,7 @@ Keep the entire bundled `webapp/` together, including its new CSV and Parquet fi
 - **Market and company data** shows P/E, ownership, quarterly changes, available macro values, the sector return and five-session rank percentile. Higher percentiles indicate stronger relative rank. The volatility percentile compares recent market volatility with its own history.
 - **What affects the up probability?** switches between 1D, 2D and 3D. Each bar shows the direction and size of an effect in log-odds units. The probability shown is for a strictly higher closing price.
 - In **Rankings → Daily NSE rankings**, select **At this close** to inspect the selected date’s reconstructed short-horizon estimates. **Forecast →** always opens the latest forecast. Existing saved rankings and tracked forecasts remain intact.
-- Read `webapp/PHASE3.md` for measured performance and limitations. Historical replays use the new model suite. Some horizons retain an earlier probability model when it passed the paired checks with lower validation error.
+- Read `webapp/FORECAST_AUDIT.md` for measured performance and limitations. Historical replays use the new model suite. Some horizons retain an earlier probability model when it passed the paired checks with lower validation error.
 
 ### Updating external data
 
@@ -85,11 +103,11 @@ The five-session ranker retains its original historical data and weights. For la
 
 ## Read a forecast
 
-Each projected change starts at the last close. A green or red point shows its sign. The band targets 80% coverage per horizon. Known share adjustments are included when scoring forecasts. The up probability measures a strictly higher close. Its complement includes flat closes.
+Each projected change starts at the last close. A green or red point shows its sign. The band targets 95% coverage per horizon. Known share adjustments are included when scoring forecasts. The up probability measures a strictly higher close. Its complement includes flat closes.
 
 Expand **What drives these forecasts?** for the market, sector and stock contributions, input availability and signal checks. A label requires agreement between the projected price move and the probability cutoff. Both directions must qualify on earlier sessions before the model enables either label. No clear signal can mean disagreement, insufficient probability or no qualifying cutoff. The model does not force a fixed number of bullish or bearish stocks.
 
-**Tracked** preserves the original forecasts in SQLite. The same ticker and date can only be saved once, so an existing v2 record will retain the old estimate. **Historical replay** reconstructs v3 estimates from 2025 onward. **Rankings** continues to use the existing five-session model and its own dated inputs.
+**Tracked** preserves the original forecasts in SQLite. The same ticker and date can only be saved once, so an existing v2 record will retain the old estimate. **Historical replay** reconstructs v6 estimates from 2025 onward. **Rankings** continues to use the existing five-session model and its own dated inputs.
 
 ## Data and maintenance
 
@@ -97,6 +115,6 @@ The data snapshot ends on 18 December 2026. Refresh checks completed NSE daily f
 
 The original v3 forecast panel includes exact NIFTY returns and ranking scores through 26 October 2026. The current forecast panel adds the next 38 reference rankings and index reports through 18 December 2026. Subsequent new sessions can use the day’s saved board when its model fingerprint matches the reference. The app uses NIFTYBEES as a labelled proxy when available. It uses no stale five-day scores. A complete matching latest-date `data/live.parquet` can supply fresh scores through the bundled reference ranker. Restart after replacing this file. Sector baskets cover 182 of the 2,438 searchable symbols. Unmapped stocks use market and stock components only.
 
-The ZIP already contains fitted models. Refresh updates inputs. To refit after accumulating new closes, stop the server, run `python -m pip install -r webapp/requirements-research.txt` once and then `python webapp/tools/fit.py --latest` in the full project environment. This offline operation adds a dated fold, leaves saved forecasts intact and uses the latest imported session as the deployment date. Back up model files before research runs. Running without the flag rebuilds the original research folds and evaluation from the panel. It resets the active manifest. See `webapp/PHASE3.md` for current results and `webapp/RESEARCH.md` for the earlier research notes.
+The ZIP already contains fitted models. Refresh updates inputs. To refit after accumulating new closes, stop the server, run `python -m pip install -r webapp/requirements-research.txt` once and then `python webapp/tools/fit.py --latest` in the full project environment. This offline operation adds a dated fold, leaves saved forecasts intact and uses the latest imported session as the deployment date. Back up model files before research runs. Running without the flag rebuilds the original research folds and evaluation from the panel. It resets the active manifest. See `webapp/FORECAST_AUDIT.md` for the underlying v5 results and `webapp/RESEARCH.md` for the earlier research notes.
 
 Keep the market archives and private tracking database out of public commits. Review data-provider redistribution terms before publishing.

@@ -126,4 +126,8 @@ class Universe:
         macd=ema(c,12)-ema(c,26)
         f.update(macd=macd/c,macd_hist=(macd-ema(macd,9))/c)
         f.update(self.ext.features(j,self.groups.get(j),score))
+        if not hasattr(self,'session_scores'):
+            from session_model import live
+            self.session_scores=live(self)
+        f.update(self.session_scores)
         return f,ok

@@ -68,6 +68,22 @@ $('q').onkeydown=e=>{
  if(e.key=='Enter'){choose(active);return}
  if(hits.length&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();active=(active+(e.key=='ArrowDown'?1:-1)+hits.length)%hits.length;showHits()}
 };
+function eventSummary(rec,showNext=false){
+ const e=rec.events;
+ if(!e)return '';
+ if(!e.active.length){
+   if(!showNext)return '';
+   return '<div class="eventLine"><b>Event calendar</b> · '+(e.upcoming?
+     'Next listed event · '+esc(e.upcoming.label)+' · '+day(e.upcoming.date):
+     'No upcoming dates on file. Update the local calendar.')+'</div>';
+ }
+ const names=e.active.map(r=>esc(r.label)+' · '+day(r.date)).join('<br>');
+ let detail='';
+ if(e.shift)detail+='<div>Diwali adjustment · '+(e.shift*100).toFixed(1)+' percentage points to the chance of a rise. Included in the market adjustment. Based on a limited history.</div>';
+ if(e.risk)detail+='<div>Policy stress scenario · '+(100*e.risk).toFixed(1)+'% wider than the main range. No directional assumption.</div><div>'+
+   rec.steps.filter(s=>s.scenarioMargin!=null).map(s=>s.step+'D '+inr(s.estimate-s.scenarioMargin)+' – '+inr(s.estimate+s.scenarioMargin)).join(' · ')+'</div>';
+ return '<div class="eventLine"><b>'+names+'</b>'+detail+'</div>';
+}
 async function load(k){
  const v=++version;sym=k;$('loading').hidden=false;
  $('error').hidden=true;$('detail').hidden=true;
@@ -84,6 +100,7 @@ async function load(k){
       <div><b>${day(data.planned[i],'week')}</b>
         <div class="small" title="${esc(s.reason)}">${esc(s.signal)}</div>
         <div class="small">${probability(s)}</div>
+        ${s.recentHit!=null&&s.recentHit<s.recentDown?'<div class="small" title="Direction accuracy was below always predicting flat or down on the most recent settled forecasts.">Below recent baseline</div>':''}
       </div>
       <div style="text-align:right">
         <strong class="${s.move>0?'positive':s.move<0?'negative':''}">${pct(s.move)}</strong>
@@ -92,9 +109,17 @@ async function load(k){
       </div>
     </div>`).join('');
   $('context').textContent=(data.sector?data.sector+' basket':'Sector unavailable')+' · 20-session market trend '+data.trend+' · Volatility '+data.risk+' than 60-day level';
+  if(data.indexDay!=null)$('context').textContent+=' · '+(data.indexAvailable?'NIFTY 50':'NIFTYBEES proxy')+' 1D '+pct(data.indexDay)+(data.indexWeek==null?'':' · 5D '+pct(data.indexWeek));
+  $('events').innerHTML=eventSummary(data,true);
+  const chance=x=>x==null?'—':(100*x).toFixed(1)+'%';
+  $('consensus').innerHTML=table(['Sessions','Base up','Peer score','Market adjustment','Final up','Beat NIFTY 500','Recent direction hits','Always flat/down','80% range'],
+    data.steps.map(s=>[s.step,chance(s.baseUp),chance(s.peerUp),(s.sessionShift>0?'+':'')+(s.sessionShift*100).toFixed(1)+' pp',chance(s.up),chance(s.beat500),
+      chance(s.recentHit)+' <small>('+s.samples+')</small>',chance(s.recentDown),
+      s.margin80==null?'—':inr(s.estimate-s.margin80)+' – '+inr(s.estimate+s.margin80)]))+
+      '<p class="note">The peer score averages the estimated chances of a rise and of beating the index. The model averages this score with the base probability, then adjusts for expected market breadth. The adjustment is in percentage points (pp). Beat NIFTY 500 estimates the chance of a higher return than the index over the same period. Both can fall. Recent hits compare the combined direction forecast with always predicting flat or down on up to 250 settled forecasts. At least 30 are required.</p>';
   $('drivers').innerHTML=table(['Session','Market','Sector excess','Stock','Skew adjustment','Probability effect','Net move','Signal check'],data.steps.map(s=>[
     s.step,pct(s.market),data.sector?pct(s.sector):'—',pct(s.stock-s.skew-s.probMove),pct(s.skew),pct(s.probMove),pct(s.move),esc(s.reason)+(s.high==null?'':'<br><small>Up probability · bullish ≥ '+(s.high*100).toFixed(2)+'% · bearish ≤ '+(s.low*100).toFixed(2)+'%</small>')]))+
-    '<p class="note">The skew adjustment accounts for the gap between typical and average returns in training. It can change the sign of a small move. The probability effect converts the chance of a rise into a price change using the stock’s volatility and historical return distribution. All contributions include their blend weights.</p>'+
+    '<p class="note">The skew adjustment accounts for the gap between typical and average returns in training. It can change the sign of a small move. The market column includes breadth and any active festival adjustment. The probability effect converts the pre-adjustment chance of a rise into a price change using the stock’s volatility and historical return distribution. All contributions include their blend weights.</p>'+
     '<p class="note">Model effective '+day(data.fold)+' · '+(data.rankAvailable?'Five-day score available':'No matching five-day score')+' · '+(data.indexAvailable?'NIFTY 50':data.proxy?'NIFTYBEES proxy':'Index unavailable')+' · '+(data.flowAvailable?'Volume and delivery available':'Incomplete volume or delivery')+'</p>'+
     '<p class="note">Last 252 sessions · '+data.actions+' share adjustments · '+data.flags+' flagged observations. The chart uses current share units. After 26 Oct 2026 the app relies on local entries for verified actions.</p>';
   showContext();
@@ -128,15 +153,15 @@ function drivers(k){
    const len=Math.round(99*Math.abs(t.value)/max),x=t.value<0?100-len:100;
    return '<div class="cause"><span>'+esc(featureName(t.key))+(t.observed?'':' · missing')+'</span><svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><rect x="'+x+'" y="4" width="'+len+'" height="8" rx="2" fill="'+(t.value<0?'#bb5144':'#0a8673')+'"/><path d="M100 0v16" stroke="#8494ac"/></svg><b>'+signed(t.value)+'</b></div>';
  }).join('')+
- '<div class="causeEnd">Base '+signed(a.base)+' · Remaining effects '+signed(a.other+a.clipping)+' · <b>'+(a.probability*100).toFixed(1)+'% up</b></div>'+
- '<p class="note">'+(a.source==='prior'?'The earlier direction model passed the validation checks. ':'The tuned direction model is active. ')+'These values explain the model’s log-odds of a rise. They combine TreeSHAP and the linear model. A missing input can influence the prediction. They describe model behaviour and cannot establish causality.</p>';
+ '<div class="causeEnd">Base '+signed(a.base)+' · Remaining effects '+signed(a.other+a.clipping-(a.peerEffect||0)-(a.sessionEffect||0))+' · Peer adjustment '+signed(a.peerEffect||0)+' · Market adjustment '+signed(a.sessionEffect||0)+' · <b>'+(a.probability*100).toFixed(1)+'% up</b></div>'+
+ '<p class="note">'+(a.source==='ensemble'?'Bars explain the base model. Peer and market adjustments show how each step changes the log-odds. ':a.source==='prior'?'The earlier direction model passed the validation checks. ':'The tuned direction model is active. ')+'These values explain the model’s log-odds of a rise. They combine TreeSHAP and the linear model. A missing input can influence the prediction. They describe model behaviour and cannot establish causality.</p>';
 }
 function showContext(){
  const c=data.context;
  const val=(x,units='',precision=2)=>x==null?'—':x.toFixed(precision)+units;
  const delta=x=>x==null?'—':(x>0?'+':'')+x.toFixed(2)+' pp';
  const serial=c.ranker5==null?'Unranked':val((c.ranker5+.5)*100,'%',1);
- $('context').textContent=c.state+' market · India VIX '+val(c.india_vix)+' · '+(c.ranker5==null?'Five-session rank unavailable':'Five-session rank percentile '+serial);
+ $('context').textContent+=' · '+c.state+' market · India VIX '+val(c.india_vix)+' · '+(c.ranker5==null?'Five-session rank unavailable':'Five-session rank percentile '+serial);
  const pe=c.earnings_yield>0?100/c.earnings_yield:null;
  const fields=[['Company P/E',val(pe,'×')],['NIFTY 50 P/E',val(c.n50_pe,'×')],['RBI repo',val(c.repo_pct,'%')],['INR per USD',val(c.inr_per_usd)],['Volatility percentile',val(c.vol_percentile==null?null:100*c.vol_percentile,'%',1)],['10-session breadth',val(c.breadth10==null?null:100*c.breadth10,'%',1)],['Five-session percentile',serial],['Change over 5 sessions',delta(c.rank_change5==null?null:100*c.rank_change5)]];
  if(c.sectorName)fields.push(['NIFTY '+c.sectorName,c.sector_index==null?'—':pct(c.sector_index*100)]);
@@ -190,7 +215,7 @@ function table(headers,rows){
 }
 function results(rec){
  let rows=rec.steps.map(s=>[day(s.day,'week'),s.up==null?'—':pct(s.move)+' · '+probability(s)+'<br>'+esc(s.signal),s.actual==null?'—':pct(100*(s.actual/rec.base-1)),'<b>'+fmt(s)+'</b>',inr(s.actual)+(s.adjusted?'<br><small>Adjusted · raw '+inr(s.raw)+'</small>':''),inr(s.error),!s.actual?'—':(100*s.error/s.actual).toFixed(2)+'%','<span class="'+(s.inside==null?'pending':s.inside?'positive':'negative')+'">'+s.status+'</span>']);
- return table(['Session','Projected move','Actual move','Forecast ± margin','Actual close','Absolute error','Error %','80% interval'],rows);
+ return eventSummary(rec)+table(['Session','Projected move','Actual move','Forecast ± margin','Actual close','Absolute error','Error %',(rec.steps[0].coverage||80)+'% interval'],rows);
 }
 function analysis(){
  document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('current',e.dataset.tab===tab));
@@ -199,11 +224,15 @@ function analysis(){
   const r=data.replay;
   $('comparison').innerHTML=r?results(r)+'<p class="note">Reconstructed from the '+day(r.origin)+' close of '+inr(r.base)+'. The actual closes are used for comparison only.</p>':'<p class="note">Three completed sessions are needed for a replay.</p>';
  }else{
+  const comparison=data.stats.length?'<h3>Did the market adjustment help?</h3>'+table(
+    ['Sessions','Previous model','With market adjustment','Always flat/down','60% or higher · count','Hit rate in that subset'],
+    data.stats.map(s=>[s.h,s.priorHit+'%',s.hit+'%',s.flatDown+'%',s.strongN+' of '+s.n,s.strongHit==null?'—':s.strongHit+'%']))+
+    '<p class="note">All three comparisons use the same settled forecasts. The last two columns show only forecasts with at least 60% estimated probability of either a rise or a flat or lower close. A dash means fewer than ten qualifying forecasts.</p>':'';
   const balance=data.stats.length?'<h3>Direction and signal balance</h3>'+table(
     ['Horizon','Positive projections','Mean up probability','Actual rises','Bullish','Bearish','No clear signal','Call hit rate'],
     data.stats.map(s=>[s.h+' session'+(s.h>1?'s':''),s.upMoves+'%',s.upProb+'%',s.upActual+'%',s.bulls,s.bears,s.n-s.calls,s.callHit==null?'—':s.callHit+'%']))+
     '<p class="note">Compare the average probability of a rise with how often this stock rose. A positive projection can fall short of a bullish signal. Call hit rate counts only labelled forecasts and requires a strict rise or fall. Small samples can be misleading.</p>':'';
-  $('comparison').innerHTML=(data.stats.length?table(['Horizon','Completed','Model MAE','Unchanged close MAE','Up vs other accuracy','Avg. range width','Inside interval'],data.stats.map(s=>[s.h+' session'+(s.h>1?'s':''),s.n,inr(s.mae),inr(s.flat),s.hit+'%',s.width+'%',s.cover+'%'])):'<p>Insufficient completed forecasts.</p>')+'<p class="note">MAE is the average absolute error in rupees. Direction uses a 50% cutoff, counting flat closes with declines. Width is the full range as a percentage of the starting price. Each row uses up to 60 recent historical predictions. '+(data.steps.some(s=>s.samples<60)?'At least one margin uses pooled calibration.':'Margins use up to 250 earlier errors for this stock.')+'</p>'+balance;
+  $('comparison').innerHTML=(data.stats.length?table(['Horizon','Completed','Model MAE','Unchanged close MAE','Up vs other accuracy','Avg. 95% width','Inside 95% range'],data.stats.map(s=>[s.h+' session'+(s.h>1?'s':''),s.n,inr(s.mae),inr(s.flat),s.hit+'%',s.width+'%',s.cover+'%'])):'<p>Insufficient completed forecasts.</p>')+'<p class="note">MAE is the average absolute error in rupees. Direction uses a 50% cutoff, counting flat closes with declines. Width is the full range as a percentage of the starting price. Each row uses up to 60 recent historical predictions. '+(data.steps.some(s=>s.samples<60)?'At least one margin uses pooled calibration.':'Margins use up to 250 earlier errors for this stock.')+'</p>'+comparison+balance;
  }
 }
 $('analysis').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;analysis()}};

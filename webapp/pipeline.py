@@ -43,7 +43,7 @@ def classifiers(x,m):
     x=x[:,m['direction_cols']]
     return np.column_stack([linear(x,m['logit']),tree(m['binary']).predict(x,raw_score=True,num_threads=1)])
 
-def estimate(f,m):
+def estimate(f,m,details=False):
     x=np.column_stack([f[k] for k in m['keys']]).astype('f')
     scale=np.clip(f['vol20'],.006,.08)
     mk,sec=components(f,m)
@@ -55,18 +55,51 @@ def estimate(f,m):
         prob=direction_prob(f,m['active_direction'])
     else:
         prob=expit(linear(classifiers(x,m),m['cal']))
+    if 'peer' in m:
+        from peers import predict
+        alternative,_=predict(f,m['peer'])
+        weight=m['peer']['weight']
+        prob=(1-weight)*prob+weight*alternative
     if m.get('prob_weight',0):
         parts*=1-m['prob_weight']
         parts[:,2]+=m['prob_weight']*scale*m['prob_slope']*(prob-.5)
     w=predict_tree(m['quantile'],np.column_stack([x,preds.std(1)])).clip(.1)*scale
+    before=prob
+    if 'session' in m:
+        sm=m['session']
+        prob=(before+f['session'+str(sm['h'])]).clip(.01,.99)
+        parts[:,0]+=sm['move_weight']*scale*m['prob_slope']*(prob-before)
+    if details:return parts,prob,w,before
     return parts,prob,w
 
 def labels(y,p,m):
     return np.where((y>0)&(p>=m['high']),'Bullish',np.where((y<0)&(p<=m['low']),'Bearish','No clear signal'))
 
 @lru_cache(maxsize=10)
+def load_v4(name):
+    models=json.loads((ROOT/'folds'/name).read_text())
+    file=ROOT/'peers'/name
+    if not file.exists():
+        raise ValueError('Missing peer forecasts for '+name[:10]+'. Complete the model fit or restore the peers folder.')
+    if file.exists():
+        for h,(m,peer) in enumerate(zip(models,json.loads(file.read_text()),strict=True),1):
+            if peer['h']!=h or peer['through']!=m['through'] or peer['through']>=name[:10]:
+                raise ValueError('Mismatched peer model')
+            m.update(peer=peer,prob_weight=peer['alpha'],high=peer['high'],low=peer['low'],
+                     fallback=peer['80'],regime_width={})
+    return models
+
+@lru_cache(maxsize=10)
 def load(name):
-    return json.loads((ROOT/'folds'/name).read_text())
+    models=load_v4(name)
+    entries=json.loads((ROOT/'session_models.json').read_text())[name[:10]]
+    result=[]
+    for h,(m,s) in enumerate(zip(models,entries,strict=True),1):
+        if s['through']!=m['through'] or s['h']!=h or s['through']>=name[:10]:
+            raise ValueError('Mismatched market session model')
+        result.append(dict(m,session=s,peer=dict(m['peer'],**{'95':s['95'],'80':s['80']}),
+                           fallback=s['80'],high=s['high'],low=s['low']))
+    return result
 
 def direction_prob(f,rule):
     x=np.column_stack([f[k] for k in rule['keys']]).astype('f')

@@ -23,6 +23,7 @@ for j in ids:
     c=u.a[:,j,3]
     if np.isfinite(c).sum()<21:continue
     f,ok=u.features(j)
+    for k in range(1,4):f.pop("session"+str(k),None)
     t=np.where(ok&(np.arange(len(c))>=252))[0]
     if len(t)==0:continue
     sec=u.sector.get(u.groups.get(j),np.zeros_like(c))
@@ -35,4 +36,4 @@ for j in ids:
     if len(rows)%200==0:print(len(rows),flush=True)
 a=np.vstack(rows)
 print(a.shape,flush=True)
-np.savez(sys.argv[1],a=a,names=list(f),days=u.days,syms=list(u.idx),context=list(u.context))
+np.savez(sys.argv[1],a=a,nifty500=u.ext.nifty500,names=list(f),days=u.days,syms=list(u.idx),context=list(u.context))

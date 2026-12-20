@@ -122,6 +122,7 @@ class Context:
         j=r.symbol.map(u.idx)
         keep=(i>=0)&j.notna().to_numpy()
         u.a[i[keep],j[keep].astype(int).to_numpy(),6]=r.percentile.to_numpy()[keep]
+        self.nifty500=m.nifty_500.to_numpy(float)
         changes=m.nifty_50.pct_change(fill_method=None)
         # Use the published change for a gap in the index level series.
         if 'n50_return' in m:changes=changes.fillna(m.n50_return)

@@ -97,7 +97,7 @@ class ModelTests(unittest.TestCase):
     def test_fallback_and_blend(self):
         f,_=self.u.features(self.u.idx['RELIANCE'])
         features={k:x[-1:] for k,x in f.items()}
-        for m in pipeline.load(app.MODEL['folds'][-1]+'.json'):
+        for m in pipeline.load_v4(app.MODEL['folds'][-1]+'.json'):
             parts,p,_=pipeline.estimate(features,m)
             raw,_,_=pipeline.estimate(features,dict(m,prob_weight=0.))
             alpha=m['prob_weight']
