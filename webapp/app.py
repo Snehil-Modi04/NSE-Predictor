@@ -38,6 +38,9 @@ def init():
         CREATE TABLE IF NOT EXISTS prices(sym TEXT,day TEXT,o INT,h INT,l INT,c INT,PRIMARY KEY(sym,day));
         CREATE TABLE IF NOT EXISTS flows(sym TEXT,day TEXT,volume REAL,delivery REAL,PRIMARY KEY(sym,day));
         CREATE TABLE IF NOT EXISTS saved(sym TEXT,origin TEXT,logged TEXT,body TEXT,PRIMARY KEY(sym,origin));
+        CREATE TABLE IF NOT EXISTS removed_stocks(sym TEXT PRIMARY KEY);
+        CREATE VIEW IF NOT EXISTS active_saved AS
+            SELECT * FROM saved WHERE sym NOT IN (SELECT sym FROM removed_stocks);
         CREATE TRIGGER IF NOT EXISTS immutable BEFORE UPDATE ON saved BEGIN SELECT RAISE(FAIL,'Forecasts are immutable'); END;
         """)
 def calendar(db):
@@ -343,15 +346,25 @@ def query(route,params):
         if route=='info':
             return dict(names=NAMES if params.get('names') else {},last=days[-1],online=ONLINE,
                 rankLast=db.execute('SELECT max(day) FROM boards').fetchone()[0],
-                due=next(due(days[-1]),None),state=STATE.copy(),count=db.execute('select count(*) from saved').fetchone()[0])
+                due=next(due(days[-1]),None),state=STATE.copy(),count=db.execute('select count(*) from active_saved').fetchone()[0])
+        if route=='removed':
+            return [row[0] for row in db.execute('select sym from removed_stocks order by sym')]
         if route=='saved':
             saved=[]
             cache={}
-            for sym,stamp,raw in db.execute('select sym,logged,body from saved order by logged desc'):
+            for sym,stamp,raw in db.execute('select sym,logged,body from active_saved order by logged desc'):
                 if sym not in cache:cache[sym]=history(db,sym,days)
                 saved.append(dict(**compare(json.loads(raw),days,cache[sym],series(DB,tuple(days),sym)),logged=stamp))
             return saved
         sym=params.get('sym','').strip().upper()
+        if route in ('untrack','restore'):
+            if not db.execute('select 1 from saved where sym=?',(sym,)).fetchone():
+                raise ValueError('No saved forecast for this stock.')
+            if route=='untrack':
+                db.execute('insert or ignore into removed_stocks values (?)',(sym,))
+            else:
+                db.execute('delete from removed_stocks where sym=?',(sym,))
+            return {'tracked':route=='restore'}
         bars=history(db,sym,days)
         run=series(DB,tuple(days),sym)
         if route=='save':
@@ -359,13 +372,14 @@ def query(route,params):
                 raise ValueError('Refresh before tracking. A forecast must be saved before the next session opens.')
             rec=snapshot(sym,bars,days,len(days)-1,run)
             db.execute('insert or ignore into saved values (?,?,?,?)',(sym,days[-1],market.now().isoformat(),json.dumps(rec)))
+            db.execute('delete from removed_stocks where sym=?',(sym,))
             return {'saved':True}
         if route=='outlook':
             rec=snapshot(sym,bars,days,len(days)-1,run)
             adjusted=bars[:,3]*(run['mult']/run['mult'][-1])
             adjusted[(run['flags']&5)!=0]=0
             rec.update(context=explain(run,len(days)-1),prev=float(adjusted[-2]),series=[[d,float(c) if c else None] for d,c in zip(days[-61:],adjusted[-61:])],
-                tracked=bool(db.execute('select 1 from saved where sym=? and origin=?',(sym,days[-1])).fetchone()),
+                tracked=bool(db.execute('select 1 from active_saved where sym=? and origin=?',(sym,days[-1])).fetchone()),
                 canSave=eligible_save(days),stats=stats(bars,run))
             valid=run['valid']
             rec['origins']=[days[j] for j in range(len(days)-4,19,-1) if valid[j]][:250]
@@ -403,7 +417,7 @@ class Handler(BaseHTTPRequestHandler):
         if not post and url.path in static:
             f,m=static[url.path];return self.reply((ROOT/'assets'/f).read_bytes(),m)
         action=url.path.removeprefix('/api/')
-        if action not in (['save','sync','upload'] if post else ['info','outlook','replay','saved','board','ranklink','news']):
+        if action not in (['save','untrack','restore','sync','upload'] if post else ['info','outlook','replay','saved','removed','board','ranklink','news']):
             return self.reply({'error':'Unknown route'},status=404)
         try:
             params={k:v[0] for k,v in parse_qs(url.query).items()}
@@ -473,4 +487,3 @@ def main():
         try:server.serve_forever()
         except KeyboardInterrupt:pass
 if __name__=='__main__':main()
-

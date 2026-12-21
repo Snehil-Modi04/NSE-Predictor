@@ -20,6 +20,23 @@ class CloseTests(unittest.TestCase):
         self.sym='RELIANCE'
         self.origin=app.DATES[-1]
         self.save={'sym':self.sym,'origin':self.origin}
+    def test_remove_and_restore_stock(self):
+        with sqlite3.connect(app.DB) as db:
+            rows=[('HAL','2026-12-17','first','{}'),('HAL',self.origin,'second','{}')]
+            db.executemany('insert into saved values (?,?,?,?)',rows)
+        for _ in range(2):
+            app.query('untrack',{'sym':'hal'})
+        app.init()
+        self.assertEqual(app.query('removed',{}),['HAL'])
+        self.assertEqual(app.query('saved',{}),[])
+        self.assertEqual(app.query('info',{})['count'],0)
+        app.query('restore',{'sym':'HAL'})
+        self.assertEqual(app.query('info',{})['count'],2)
+        with sqlite3.connect(app.DB) as db:
+            self.assertEqual(db.execute('select * from saved order by origin').fetchall(),rows)
+        with self.assertRaises(ValueError):
+            app.query('untrack',{'sym':'INVALID'})
+
     def test_track_updates(self):
         app.query('save',self.save);app.query('save',self.save)
         records=app.query('saved',{})
@@ -88,4 +105,3 @@ class CloseTests(unittest.TestCase):
         with self.assertRaises(ValueError):market.parse(b'<html>not a daily file</html>')
 
 if __name__=='__main__':unittest.main()
-

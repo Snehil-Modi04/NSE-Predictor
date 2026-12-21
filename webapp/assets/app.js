@@ -399,11 +399,27 @@ $('selectDay').onchange=async e=>{
  }catch(e){warn(e)}
 };
 async function tracked(){
- const d=await api('saved');
+ const [d,removed]=await Promise.all([api('saved'),api('removed')]);
  $('count').textContent=d.length;
- $('history').innerHTML=d.map(r=>'<article><div class="row"><h2><button data-view="'+esc(r.sym)+'">'+esc(r.sym)+'</button> · '+day(r.origin)+'</h2><span class="tag">'+r.steps.filter(s=>s.actual!=null).length+' / 3 closes</span></div><p class="note">Base close '+inr(r.base)+' · Saved '+esc(r.logged.slice(0,16).replace('T',' '))+' IST</p>'+results(r)+'</article>').join('')||'<article><h2>No forecasts saved</h2><p class="light">Choose a stock and select Track this forecast to keep the estimates fixed.</p></article>';
+ $('history').innerHTML=d.map(r=>'<article><div class="row"><h2><button data-view="'+esc(r.sym)+'">'+esc(r.sym)+'</button> · '+day(r.origin)+'</h2><span class="tag">'+r.steps.filter(s=>s.actual!=null).length+' / 3 closes</span><button class="outline" data-remove="'+esc(r.sym)+'">Remove '+esc(r.sym)+'</button></div><p class="note">Base close '+inr(r.base)+' · Saved '+esc(r.logged.slice(0,16).replace('T',' '))+' IST</p>'+results(r)+'</article>').join('')||'<article><h2>No active forecasts</h2><p class="light">Choose a stock and select Track this forecast to keep the estimates fixed.</p></article>';
+ if(removed.length){
+   $('history').insertAdjacentHTML('beforeend','<article><details><summary>Removed stocks ('+removed.length+')</summary><p class="note">Restore a stock to show all its saved forecasts.</p>'+
+     removed.map(k=>'<button class="outline" data-restore="'+esc(k)+'">Restore '+esc(k)+'</button>').join(' ')+'</details></article>');
+ }
 }
-$('history').onclick=e=>{if(e.target.dataset.view){sym=e.target.dataset.view;location.hash='forecast'}};
+$('history').onclick=async e=>{
+ const button=e.target.closest('button');
+ if(!button)return;
+ const {view,remove,restore}=button.dataset;
+ if(view){sym=view;location.hash='forecast';return}
+ if(!remove&&!restore)return;
+ if(remove&&!confirm('Remove '+remove+' from Tracked? All saved forecasts for this stock will be hidden. You can restore them later.'))return;
+ button.disabled=true;
+ try{
+   await api(remove?'untrack':'restore',{sym:remove||restore},'');
+   await tracked();
+ }catch(err){warn(err);button.disabled=false}
+};
 $('save').onclick=async()=>{
  $('save').disabled=true;
  try{await api('save',{sym,origin:data.origin},'');data.tracked=true;location.hash='tracked'}catch(e){warn(e);$('save').disabled=false}
@@ -509,4 +525,3 @@ $('upload').onchange=async e=>{
  e.target.value='';
 };
 (async()=>{await info(true);if(!names[sym])sym='RELIANCE';await navigate();setInterval(()=>info().catch(warn),30000)})().catch(warn);
-
