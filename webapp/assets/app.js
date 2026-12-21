@@ -204,6 +204,22 @@ function notices(items){
   '<p>'+esc(r.headline)+'</p>'+(r.actual!=null?facts([[r.metric,reading(r.actual)],...(r.expected!=null?[['Prior estimate',reading(r.expected)],['Surprise',pct(r.surprise)]]:[])]):'')+
   sourceLink(r.source,'Filing or release')+' '+sourceLink(r.estimateSource,'Prior estimate')+'</div>').join('');
 }
+async function refreshNews(){
+ const panel=$('eventFeed');
+ if(!panel||!data||$('newsView').hidden||$('forecast').hidden)return;
+ const stock=data.sym;
+ try{
+   const news=await api('news',{sym:stock});
+   if(panel!==$('eventFeed')||data?.sym!==stock)return;
+   const status=news.sources.map(x=>x.feed+' · '+x.status+' · '+new Date(x.attempted*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST');
+   panel.innerHTML='<h3>Latest company and policy events</h3>'+
+     noteLine('Last 7 days · Research only. Priority indicates a topic to review. These reports do not change the forecast.')+
+     (news.events.map(r=>'<div class="release"><span class="tag">'+(r.priority?'Priority · ':'')+esc(r.category)+'</span> '+esc(r.symbol==='*'?'Market':r.symbol)+' · '+esc(r.time)+
+       '<p>'+esc(r.headline)+'</p>'+sourceLink(r.url,r.feed)+' · '+(r.tone>0?'Positive wording':r.tone<0?'Negative wording':'Unclear wording')+'</div>').join('')||noteLine('No matching reports collected yet.'))+
+     noteLine(status.join(' / ')||'No collection attempts recorded. Start online to collect news.');
+ }catch(e){panel.textContent='News unavailable. Forecasts remain available.'}
+}
+setInterval(refreshNews,60000);
 function intelligence(){
  const m=data.intelligence;
  const labels={SP500:'S&P 500',NASDAQCOM:'Nasdaq Composite',NIKKEI225:'Nikkei 225',DGS10:'US 10Y change',DCOILBRENTEU:'Brent',DTWEXBGS:'Broad US dollar',GIFT:'GIFT Nifty',USDINR:'USD / INR',DXY:'Dollar Index',FII:'FII net',DII:'DII net',FUTURES_OI:'Futures OI',OPTIONS_IV:'Options IV',INDIA10Y:'India 10Y'};
@@ -214,6 +230,8 @@ function intelligence(){
    (m.marketGap==null?'':facts([['Projected opening gap · average NSE stock',pct(m.marketGap)]]));
  $('accountsView').innerHTML=businessPanel(m.business);
  $('newsView').innerHTML=(m.overnightNews.length?'<h3>After the close</h3>'+notices(m.overnightNews):'')+'<h3>Known at the close</h3>'+notices(m.releases)+noteLine('The app groups announcements by topic. A topic alone cannot establish the direction of the next price move.');
+ $('newsView').insertAdjacentHTML('afterbegin','<section id="eventFeed">Checking local news…</section>');
+ refreshNews();
  $('riskView').innerHTML='<h3>'+esc(m.liquidity)+' turnover · '+(m.large?'Benchmark model':m.enabled?'Combined model':'Original path retained')+'</h3>'+
    noteLine(m.large?'The earlier price model provides the starting path for this stock. Daily corrections must pass a separate validation check.':m.enabled?'The sector, turnover, peer and sequence forecasts passed the combined validation check for this group.':'The newer blend did not qualify for this group or has too little history. The earlier forecast remains active.')+
    noteLine(m.regime+' market · '+(m.large?'Large-cap benchmark · ':'')+'Daily direction model weight '+Math.round(m.adaptive*100)+'%. A zero weight retains the existing forecast.')+
@@ -233,6 +251,7 @@ $('researchTabs').onclick=e=>{
  if(!view)return;
  document.querySelectorAll('#researchTabs button').forEach(b=>{b.classList.toggle('current',b===e.target);b.setAttribute('aria-pressed',b===e.target)});
  document.querySelectorAll('.intelPanel').forEach(x=>x.hidden=x.id!==view);
+ if(view==='newsView')refreshNews();
 };
 let preMode=false;
 function viewSteps(rec,pre){

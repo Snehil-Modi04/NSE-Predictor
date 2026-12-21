@@ -172,6 +172,18 @@ def capture():
         STATE['holdout']=str(exc)
         print('Holdout capture failed',exc)
 
+def collect_news():
+    from news_engine import collect
+    try:
+        collect(NAMES)
+    except (OSError,sqlite3.Error) as exc:
+        print('News storage unavailable',type(exc).__name__)
+
+def news_worker():
+    while True:
+        collect_news()
+        time.sleep(300)
+
 def watcher():
     while True:
         try:
@@ -391,10 +403,16 @@ class Handler(BaseHTTPRequestHandler):
         if not post and url.path in static:
             f,m=static[url.path];return self.reply((ROOT/'assets'/f).read_bytes(),m)
         action=url.path.removeprefix('/api/')
-        if action not in (['save','sync','upload'] if post else ['info','outlook','replay','saved','board','ranklink']):
+        if action not in (['save','sync','upload'] if post else ['info','outlook','replay','saved','board','ranklink','news']):
             return self.reply({'error':'Unknown route'},status=404)
         try:
             params={k:v[0] for k,v in parse_qs(url.query).items()}
+            if action=='news':
+                from news_engine import snapshot as news_snapshot
+                symbol=params.get('sym')
+                if symbol not in NAMES:raise ValueError('Unknown symbol')
+                try:return self.reply(news_snapshot(symbol,market.now()))
+                except sqlite3.Error:return self.reply({'error':'News archive unavailable'},status=503)
             if action=='board':
                 try:
                     result=rank_board(params)
@@ -441,13 +459,16 @@ def main():
             sync()
             refresh_intelligence()
             capture()
+            collect_news()
         print(STATE,flush=True)
         if STATE.get('error') or STATE.get('ranking_error'):raise SystemExit(1)
         return
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
         url=f'http://127.0.0.1:{server.server_port}/'
         print('Closebook →',url,'  |  Ctrl+C to stop',flush=True)
-        if ONLINE:threading.Thread(target=watcher,daemon=True).start()
+        if ONLINE:
+            threading.Thread(target=watcher,daemon=True).start()
+            threading.Thread(target=news_worker,daemon=True).start()
         if not args.no_browser:threading.Timer(.5,webbrowser.open,args=[url]).start()
         try:server.serve_forever()
         except KeyboardInterrupt:pass

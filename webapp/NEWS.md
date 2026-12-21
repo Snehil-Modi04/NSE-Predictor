@@ -1,0 +1,11 @@
+# Company and policy news
+
+Run `python webapp/app.py` with the existing local data and open the News tab. The online server checks NSE, RBI and PIB every five minutes plus fetch time. The existing update-only command checks once. Offline mode reads the archive. Feed status shows the latest attempt in IST. Empty or unavailable feeds do not erase earlier observations.
+
+Optional GNews searches rotate four English India-source queries every 30 minutes with up to ten results each. Set GNEWS_API_KEY in the launching shell and restart. Never commit credentials. Provider delays apply. The engine uses the later of a parseable publication time and local first receipt. It cannot recover news missed while offline. The feed records observation time when the publisher omits a usable timezone.
+
+SQLite stores matched headlines, source links, issuer, first receipt, publication time, category, priority and wording in webapp/local/events.sqlite3. No publisher article bodies are downloaded beyond the feed descriptions. The dashboard displays up to twelve recent company or market matches over seven days. It groups near-duplicate wording within 24 hours. Aliases and phrase rules can miss stories or tag unrelated companies. Priority is a review flag, not an estimate of return. The current news panel is independent of historical replay.
+
+Run `python webapp/news_study.py` after collecting completed daily data. The study uses the first high-priority company observation per cluster and begins at the next available standard close after detection. It measures one-, two- and three-session returns relative to the app's NIFTY series. Multiple same-company events on one day share a target. Ridge regression needs 500 settled observations across 120 earlier dates. It excludes labels touching the evaluation day and reports date-weighted mean absolute errors in fractional return units against zero excess return. This exploratory benchmark cannot establish incremental forecast accuracy. No new feed changes displayed prices, rankings or tracking. Intraday outcomes and automatic deployment are excluded.
+
+Use a separate checkout and database if an earlier prospective run has started. The app fingerprint changes with this release.
