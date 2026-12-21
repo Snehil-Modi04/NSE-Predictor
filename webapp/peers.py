@@ -9,6 +9,9 @@ delivery_gap20 signed_volume5 signed_volume20 residual5 residual20
 earnings_yield fii promoter dii""".split()
 
 def design(f):
+    # Training stores these features at float32 precision. Use the same precision
+    # before binning live candle ratios so exact thresholds land on the same side.
+    f={k:np.asarray(f[k],dtype='f') for k in KEYS+['state','dispersion','breadth','trend_regime','sector5']}
     scale=np.clip(f['vol20'],.006,.08)
     gap=np.digitize(f['gap']/scale,[-.4,-.1,.1,.4])
     body=np.digitize(f['body']/scale,[-1,-.25,.25,1])

@@ -1,0 +1,1641 @@
+{
+  "2025": {
+    "v7": [
+      {
+        "n": 135893,
+        "dates": 247,
+        "hit": 56.2862,
+        "upRecall": 44.633,
+        "otherRecall": 66.4964,
+        "mae": 1.676,
+        "brier": 0.2439284,
+        "binaryArrow": 56.295,
+        "baseline": 53.3,
+        "exactArrow": 55.646,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          0.4653,
+          5.8774
+        ],
+        "meanWeights": [
+          0.9636,
+          0.0096,
+          0.0037,
+          0.0083,
+          0.0148
+        ]
+      },
+      {
+        "n": 134637,
+        "dates": 245,
+        "hit": 55.074,
+        "upRecall": 42.5873,
+        "otherRecall": 65.9168,
+        "mae": 2.4569,
+        "brier": 0.2455158,
+        "binaryArrow": 53.2387,
+        "baseline": 53.3419,
+        "exactArrow": 52.1216,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -2.9633,
+          2.7216
+        ],
+        "meanWeights": [
+          0.947,
+          0.0142,
+          0.0051,
+          0.0109,
+          0.0229
+        ]
+      },
+      {
+        "n": 133386,
+        "dates": 243,
+        "hit": 54.5185,
+        "upRecall": 41.6672,
+        "otherRecall": 65.4627,
+        "mae": 3.059,
+        "brier": 0.2463765,
+        "binaryArrow": 52.4051,
+        "baseline": 53.3617,
+        "exactArrow": 51.1823,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -3.4198,
+          1.5331
+        ],
+        "meanWeights": [
+          0.9377,
+          0.0206,
+          0.0067,
+          0.016,
+          0.019
+        ]
+      }
+    ],
+    "core": [
+      {
+        "n": 135893,
+        "dates": 247,
+        "hit": 56.2862,
+        "upRecall": 44.633,
+        "otherRecall": 66.4964,
+        "mae": 1.676,
+        "brier": 0.2439284,
+        "binaryArrow": 56.295,
+        "baseline": 53.3,
+        "exactArrow": 55.646,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          0.4653,
+          5.8774
+        ],
+        "meanWeights": [
+          0.9636,
+          0.0096,
+          0.0037,
+          0.0083,
+          0.0148
+        ]
+      },
+      {
+        "n": 134637,
+        "dates": 245,
+        "hit": 55.074,
+        "upRecall": 42.5873,
+        "otherRecall": 65.9168,
+        "mae": 2.4569,
+        "brier": 0.2455158,
+        "binaryArrow": 53.2387,
+        "baseline": 53.3419,
+        "exactArrow": 52.1216,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -2.9633,
+          2.7216
+        ],
+        "meanWeights": [
+          0.947,
+          0.0142,
+          0.0051,
+          0.0109,
+          0.0229
+        ]
+      },
+      {
+        "n": 133386,
+        "dates": 243,
+        "hit": 54.5185,
+        "upRecall": 41.6672,
+        "otherRecall": 65.4627,
+        "mae": 3.059,
+        "brier": 0.2463765,
+        "binaryArrow": 52.4051,
+        "baseline": 53.3617,
+        "exactArrow": 51.1823,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -3.4198,
+          1.5331
+        ],
+        "meanWeights": [
+          0.9377,
+          0.0206,
+          0.0067,
+          0.016,
+          0.019
+        ]
+      }
+    ],
+    "activeFraction": 0.0
+  },
+  "2026": {
+    "v7": [
+      {
+        "n": 144367,
+        "dates": 236,
+        "hit": 54.4716,
+        "upRecall": 38.5261,
+        "otherRecall": 68.3982,
+        "mae": 1.8079,
+        "brier": 0.2466475,
+        "binaryArrow": 54.4965,
+        "baseline": 53.3792,
+        "exactArrow": 53.745,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.4638,
+          3.9762
+        ],
+        "meanWeights": [
+          0.9606,
+          0.0135,
+          0.0062,
+          0.0104,
+          0.0093
+        ]
+      },
+      {
+        "n": 142933,
+        "dates": 234,
+        "hit": 54.9425,
+        "upRecall": 34.8863,
+        "otherRecall": 72.1612,
+        "mae": 2.5581,
+        "brier": 0.2458251,
+        "binaryArrow": 53.8721,
+        "baseline": 53.5594,
+        "exactArrow": 52.8017,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -2.467,
+          3.5764
+        ],
+        "meanWeights": [
+          0.9595,
+          0.0141,
+          0.0057,
+          0.0111,
+          0.0096
+        ]
+      },
+      {
+        "n": 141503,
+        "dates": 232,
+        "hit": 56.0002,
+        "upRecall": 34.9927,
+        "otherRecall": 73.6998,
+        "mae": 3.1238,
+        "brier": 0.2447283,
+        "binaryArrow": 53.9374,
+        "baseline": 53.5466,
+        "exactArrow": 52.7452,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.8627,
+          2.8216
+        ],
+        "meanWeights": [
+          0.9591,
+          0.0144,
+          0.0051,
+          0.0118,
+          0.0096
+        ]
+      }
+    ],
+    "core": [
+      {
+        "n": 144367,
+        "dates": 236,
+        "hit": 54.7244,
+        "upRecall": 36.8754,
+        "otherRecall": 70.3135,
+        "mae": 1.8075,
+        "brier": 0.2464525,
+        "binaryArrow": 54.7424,
+        "baseline": 53.3792,
+        "exactArrow": 53.9819,
+        "gain95pp": [
+          0.0583,
+          0.4854
+        ],
+        "directionGain95pp": [
+          0.0549,
+          0.5091
+        ],
+        "arrowVsBaseline95pp": [
+          -1.1676,
+          4.2145
+        ],
+        "meanWeights": [
+          0.9606,
+          0.0135,
+          0.0062,
+          0.0104,
+          0.0093
+        ]
+      },
+      {
+        "n": 142933,
+        "dates": 234,
+        "hit": 55.3399,
+        "upRecall": 33.5898,
+        "otherRecall": 74.0128,
+        "mae": 2.5572,
+        "brier": 0.2455822,
+        "binaryArrow": 54.0393,
+        "baseline": 53.5594,
+        "exactArrow": 52.9899,
+        "gain95pp": [
+          -0.2747,
+          0.6266
+        ],
+        "directionGain95pp": [
+          0.0719,
+          0.7872
+        ],
+        "arrowVsBaseline95pp": [
+          -2.2972,
+          3.742
+        ],
+        "meanWeights": [
+          0.9595,
+          0.0141,
+          0.0057,
+          0.0111,
+          0.0096
+        ]
+      },
+      {
+        "n": 141503,
+        "dates": 232,
+        "hit": 56.384,
+        "upRecall": 33.6991,
+        "otherRecall": 75.4968,
+        "mae": 3.1229,
+        "brier": 0.2445267,
+        "binaryArrow": 53.9473,
+        "baseline": 53.5466,
+        "exactArrow": 52.7961,
+        "gain95pp": [
+          -0.3007,
+          0.2891
+        ],
+        "directionGain95pp": [
+          0.0221,
+          0.8166
+        ],
+        "arrowVsBaseline95pp": [
+          -1.7702,
+          2.7787
+        ],
+        "meanWeights": [
+          0.9591,
+          0.0144,
+          0.0051,
+          0.0118,
+          0.0096
+        ]
+      }
+    ],
+    "activeFraction": 0.2207083336219496
+  },
+  "basket": {
+    "v7": [
+      {
+        "n": 4787,
+        "dates": 483,
+        "hit": 50.5118,
+        "upRecall": 55.671,
+        "otherRecall": 45.7004,
+        "mae": 1.0606,
+        "brier": 0.251116,
+        "binaryArrow": 50.47,
+        "baseline": 51.7443,
+        "exactArrow": 50.1149,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -5.0197,
+          2.4594
+        ],
+        "meanWeights": [
+          0.9443,
+          0.0117,
+          0.0199,
+          0.0059,
+          0.0181
+        ]
+      },
+      {
+        "n": 4746,
+        "dates": 479,
+        "hit": 50.3161,
+        "upRecall": 59.8579,
+        "otherRecall": 41.7001,
+        "mae": 1.5157,
+        "brier": 0.2509503,
+        "binaryArrow": 50.7796,
+        "baseline": 51.8963,
+        "exactArrow": 50.1896,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -5.1287,
+          3.0476
+        ],
+        "meanWeights": [
+          0.9496,
+          0.0104,
+          0.0159,
+          0.0061,
+          0.018
+        ]
+      },
+      {
+        "n": 4705,
+        "dates": 475,
+        "hit": 51.0521,
+        "upRecall": 64.496,
+        "otherRecall": 38.8145,
+        "mae": 1.883,
+        "brier": 0.2514159,
+        "binaryArrow": 50.2444,
+        "baseline": 51.8597,
+        "exactArrow": 49.7556,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -5.6065,
+          2.4801
+        ],
+        "meanWeights": [
+          0.9408,
+          0.0093,
+          0.0173,
+          0.0057,
+          0.0269
+        ]
+      }
+    ],
+    "core": [
+      {
+        "n": 4787,
+        "dates": 483,
+        "hit": 50.846,
+        "upRecall": 55.368,
+        "otherRecall": 46.629,
+        "mae": 1.0596,
+        "brier": 0.2507638,
+        "binaryArrow": 50.8252,
+        "baseline": 51.7443,
+        "exactArrow": 50.4074,
+        "gain95pp": [
+          -0.1247,
+          0.9209
+        ],
+        "directionGain95pp": [
+          -0.1255,
+          0.8801
+        ],
+        "arrowVsBaseline95pp": [
+          -4.5742,
+          2.8628
+        ],
+        "meanWeights": [
+          0.9443,
+          0.0117,
+          0.0199,
+          0.0059,
+          0.0181
+        ]
+      },
+      {
+        "n": 4746,
+        "dates": 479,
+        "hit": 50.8639,
+        "upRecall": 60.0799,
+        "otherRecall": 42.5421,
+        "mae": 1.5141,
+        "brier": 0.2504225,
+        "binaryArrow": 50.2318,
+        "baseline": 51.8963,
+        "exactArrow": 49.7893,
+        "gain95pp": [
+          -1.6255,
+          0.4006
+        ],
+        "directionGain95pp": [
+          -0.2524,
+          1.4232
+        ],
+        "arrowVsBaseline95pp": [
+          -5.6484,
+          2.428
+        ],
+        "meanWeights": [
+          0.9496,
+          0.0104,
+          0.0159,
+          0.0061,
+          0.018
+        ]
+      },
+      {
+        "n": 4705,
+        "dates": 475,
+        "hit": 51.6897,
+        "upRecall": 64.942,
+        "otherRecall": 39.6265,
+        "mae": 1.8825,
+        "brier": 0.251144,
+        "binaryArrow": 49.288,
+        "baseline": 51.8597,
+        "exactArrow": 48.8629,
+        "gain95pp": [
+          -1.9687,
+          -0.106
+        ],
+        "directionGain95pp": [
+          -0.3822,
+          1.6964
+        ],
+        "arrowVsBaseline95pp": [
+          -6.4825,
+          1.4453
+        ],
+        "meanWeights": [
+          0.9408,
+          0.0093,
+          0.0173,
+          0.0057,
+          0.0269
+        ]
+      }
+    ],
+    "activeFraction": 0.24441194902861918
+  },
+  "mapped": {
+    "v7": [
+      {
+        "n": 87932,
+        "dates": 483,
+        "hit": 52.5611,
+        "upRecall": 51.787,
+        "otherRecall": 53.301,
+        "mae": 1.3884,
+        "brier": 0.2491017,
+        "binaryArrow": 52.5975,
+        "baseline": 51.1259,
+        "exactArrow": 52.0277,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.3134,
+          4.2841
+        ],
+        "meanWeights": [
+          0.942,
+          0.0141,
+          0.0159,
+          0.0122,
+          0.0158
+        ]
+      },
+      {
+        "n": 87192,
+        "dates": 479,
+        "hit": 52.0243,
+        "upRecall": 53.5972,
+        "otherRecall": 50.5233,
+        "mae": 1.9847,
+        "brier": 0.2492078,
+        "binaryArrow": 51.6745,
+        "baseline": 51.304,
+        "exactArrow": 50.8097,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -2.4994,
+          3.3643
+        ],
+        "meanWeights": [
+          0.9322,
+          0.0156,
+          0.0172,
+          0.0139,
+          0.0211
+        ]
+      },
+      {
+        "n": 86452,
+        "dates": 475,
+        "hit": 51.978,
+        "upRecall": 57.3571,
+        "otherRecall": 46.9242,
+        "mae": 2.4516,
+        "brier": 0.2495505,
+        "binaryArrow": 51.0561,
+        "baseline": 51.3013,
+        "exactArrow": 49.9294,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -3.071,
+          2.6638
+        ],
+        "meanWeights": [
+          0.9257,
+          0.0177,
+          0.0187,
+          0.0169,
+          0.0209
+        ]
+      }
+    ],
+    "core": [
+      {
+        "n": 87932,
+        "dates": 483,
+        "hit": 52.8704,
+        "upRecall": 50.2583,
+        "otherRecall": 55.3675,
+        "mae": 1.3877,
+        "brier": 0.2488416,
+        "binaryArrow": 52.8966,
+        "baseline": 51.1259,
+        "exactArrow": 52.3154,
+        "gain95pp": [
+          0.0398,
+          0.6252
+        ],
+        "directionGain95pp": [
+          0.0319,
+          0.6554
+        ],
+        "arrowVsBaseline95pp": [
+          -0.9469,
+          4.5536
+        ],
+        "meanWeights": [
+          0.942,
+          0.0141,
+          0.0159,
+          0.0122,
+          0.0158
+        ]
+      },
+      {
+        "n": 87192,
+        "dates": 479,
+        "hit": 52.561,
+        "upRecall": 52.559,
+        "otherRecall": 52.5629,
+        "mae": 1.9832,
+        "brier": 0.2488517,
+        "binaryArrow": 51.9291,
+        "baseline": 51.304,
+        "exactArrow": 51.0941,
+        "gain95pp": [
+          -0.2958,
+          0.84
+        ],
+        "directionGain95pp": [
+          0.1296,
+          1.0673
+        ],
+        "arrowVsBaseline95pp": [
+          -2.296,
+          3.5911
+        ],
+        "meanWeights": [
+          0.9322,
+          0.0156,
+          0.0172,
+          0.0139,
+          0.0211
+        ]
+      },
+      {
+        "n": 86452,
+        "dates": 475,
+        "hit": 52.5933,
+        "upRecall": 56.464,
+        "otherRecall": 48.9568,
+        "mae": 2.4498,
+        "brier": 0.2492302,
+        "binaryArrow": 51.0838,
+        "baseline": 51.3013,
+        "exactArrow": 50.0347,
+        "gain95pp": [
+          -0.3353,
+          0.377
+        ],
+        "directionGain95pp": [
+          0.1133,
+          1.2259
+        ],
+        "arrowVsBaseline95pp": [
+          -2.9791,
+          2.6496
+        ],
+        "meanWeights": [
+          0.9257,
+          0.0177,
+          0.0187,
+          0.0169,
+          0.0209
+        ]
+      }
+    ],
+    "activeFraction": 0.22802847655006142
+  },
+  "overnight": {
+    "v7": [
+      {
+        "n": 72464,
+        "dates": 116,
+        "hit": 54.9376,
+        "upRecall": 32.284,
+        "otherRecall": 73.9864,
+        "mae": 1.6765,
+        "brier": 0.246147,
+        "binaryArrow": 55.008,
+        "baseline": 54.3221,
+        "exactArrow": 54.0986,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.8767,
+          3.5705
+        ],
+        "meanWeights": [
+          0.9624,
+          0.0105,
+          0.0061,
+          0.0087,
+          0.0122
+        ]
+      },
+      {
+        "n": 71715,
+        "dates": 115,
+        "hit": 56.0427,
+        "upRecall": 27.9675,
+        "otherRecall": 79.2803,
+        "mae": 2.3556,
+        "brier": 0.2450791,
+        "binaryArrow": 54.5953,
+        "baseline": 54.4238,
+        "exactArrow": 53.3849,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -2.1719,
+          3.4534
+        ],
+        "meanWeights": [
+          0.9557,
+          0.0134,
+          0.0057,
+          0.011,
+          0.0142
+        ]
+      },
+      {
+        "n": 70971,
+        "dates": 114,
+        "hit": 56.8923,
+        "upRecall": 27.4094,
+        "otherRecall": 80.9858,
+        "mae": 2.8814,
+        "brier": 0.2439151,
+        "binaryArrow": 55.0633,
+        "baseline": 54.4983,
+        "exactArrow": 53.8135,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.4489,
+          3.3049
+        ],
+        "meanWeights": [
+          0.9551,
+          0.014,
+          0.0053,
+          0.0121,
+          0.0135
+        ]
+      }
+    ],
+    "core": [
+      {
+        "n": 72464,
+        "dates": 116,
+        "hit": 55.4358,
+        "upRecall": 28.9486,
+        "otherRecall": 77.7081,
+        "mae": 1.6756,
+        "brier": 0.24576,
+        "binaryArrow": 55.4924,
+        "baseline": 54.3221,
+        "exactArrow": 54.565,
+        "gain95pp": [
+          0.1187,
+          0.9155
+        ],
+        "directionGain95pp": [
+          0.1115,
+          0.9642
+        ],
+        "arrowVsBaseline95pp": [
+          -1.1254,
+          3.8956
+        ],
+        "meanWeights": [
+          0.9624,
+          0.0105,
+          0.0061,
+          0.0087,
+          0.0122
+        ]
+      },
+      {
+        "n": 71715,
+        "dates": 115,
+        "hit": 56.8333,
+        "upRecall": 25.3441,
+        "otherRecall": 82.8967,
+        "mae": 2.3539,
+        "brier": 0.2445996,
+        "binaryArrow": 54.9313,
+        "baseline": 54.4238,
+        "exactArrow": 53.7586,
+        "gain95pp": [
+          -0.5142,
+          1.183
+        ],
+        "directionGain95pp": [
+          0.1784,
+          1.5099
+        ],
+        "arrowVsBaseline95pp": [
+          -1.9162,
+          3.6276
+        ],
+        "meanWeights": [
+          0.9557,
+          0.0134,
+          0.0057,
+          0.011,
+          0.0142
+        ]
+      },
+      {
+        "n": 70971,
+        "dates": 114,
+        "hit": 57.6644,
+        "upRecall": 24.8026,
+        "otherRecall": 84.5193,
+        "mae": 2.8797,
+        "brier": 0.2435177,
+        "binaryArrow": 55.0676,
+        "baseline": 54.4983,
+        "exactArrow": 53.9009,
+        "gain95pp": [
+          -0.5828,
+          0.546
+        ],
+        "directionGain95pp": [
+          0.068,
+          1.5606
+        ],
+        "arrowVsBaseline95pp": [
+          -1.1931,
+          2.9289
+        ],
+        "meanWeights": [
+          0.9551,
+          0.014,
+          0.0053,
+          0.0121,
+          0.0135
+        ]
+      }
+    ],
+    "activeFraction": 0.4360924045043056,
+    "preopen": [
+      {
+        "n": 72464,
+        "dates": 116,
+        "hit": 56.4184,
+        "upRecall": 31.5076,
+        "otherRecall": 77.3651,
+        "mae": 1.6717,
+        "brier": 0.2447726,
+        "binaryArrow": 56.4818,
+        "baseline": 54.3221,
+        "exactArrow": 55.6124,
+        "gain95pp": [
+          0.2587,
+          1.7457
+        ],
+        "directionGain95pp": [
+          0.2489,
+          1.7458
+        ],
+        "arrowVsBaseline95pp": [
+          -0.3084,
+          5.0251
+        ],
+        "meanWeights": [
+          0.9624,
+          0.0105,
+          0.0061,
+          0.0087,
+          0.0122
+        ]
+      },
+      {
+        "n": 71715,
+        "dates": 115,
+        "hit": 56.8347,
+        "upRecall": 26.7728,
+        "otherRecall": 81.7167,
+        "mae": 2.3526,
+        "brier": 0.2443162,
+        "binaryArrow": 54.4949,
+        "baseline": 54.4238,
+        "exactArrow": 53.2594,
+        "gain95pp": [
+          -0.9558,
+          -0.1212
+        ],
+        "directionGain95pp": [
+          -0.9418,
+          0.8277
+        ],
+        "arrowVsBaseline95pp": [
+          -2.1744,
+          2.8511
+        ],
+        "meanWeights": [
+          0.9557,
+          0.0134,
+          0.0057,
+          0.011,
+          0.0142
+        ]
+      },
+      {
+        "n": 70971,
+        "dates": 114,
+        "hit": 57.1515,
+        "upRecall": 25.235,
+        "otherRecall": 83.2339,
+        "mae": 2.8809,
+        "brier": 0.2435576,
+        "binaryArrow": 55.1845,
+        "baseline": 54.4983,
+        "exactArrow": 54.046,
+        "gain95pp": [
+          -0.3346,
+          0.5874
+        ],
+        "directionGain95pp": [
+          -1.3605,
+          0.1005
+        ],
+        "arrowVsBaseline95pp": [
+          -1.034,
+          2.9053
+        ],
+        "meanWeights": [
+          0.9551,
+          0.014,
+          0.0053,
+          0.0121,
+          0.0135
+        ]
+      }
+    ]
+  },
+  "Thin": {
+    "v7": [
+      {
+        "n": 55379,
+        "dates": 483,
+        "hit": 58.6161,
+        "upRecall": 36.0627,
+        "otherRecall": 76.9942,
+        "mae": 1.9508,
+        "brier": 0.2396415,
+        "binaryArrow": 58.5998,
+        "baseline": 55.1003,
+        "exactArrow": 57.2221,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          1.9492,
+          5.1641
+        ],
+        "meanWeights": [
+          0.9769,
+          0.0093,
+          0.0,
+          0.0046,
+          0.0091
+        ]
+      },
+      {
+        "n": 54740,
+        "dates": 479,
+        "hit": 58.7669,
+        "upRecall": 30.4016,
+        "otherRecall": 81.1224,
+        "mae": 2.7781,
+        "brier": 0.2401455,
+        "binaryArrow": 54.905,
+        "baseline": 55.0,
+        "exactArrow": 52.5247,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.5831,
+          1.6298
+        ],
+        "meanWeights": [
+          0.9711,
+          0.0131,
+          0.0,
+          0.0039,
+          0.0119
+        ]
+      },
+      {
+        "n": 54113,
+        "dates": 475,
+        "hit": 59.3425,
+        "upRecall": 26.6527,
+        "otherRecall": 84.2505,
+        "mae": 3.4068,
+        "brier": 0.2397744,
+        "binaryArrow": 54.8482,
+        "baseline": 55.0108,
+        "exactArrow": 52.4532,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.1104,
+          0.8989
+        ],
+        "meanWeights": [
+          0.9684,
+          0.0183,
+          0.0,
+          0.0055,
+          0.0078
+        ]
+      }
+    ],
+    "core": [
+      {
+        "n": 55379,
+        "dates": 483,
+        "hit": 58.6161,
+        "upRecall": 36.0627,
+        "otherRecall": 76.9942,
+        "mae": 1.9508,
+        "brier": 0.2396415,
+        "binaryArrow": 58.5998,
+        "baseline": 55.1003,
+        "exactArrow": 57.2221,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          1.9492,
+          5.1641
+        ],
+        "meanWeights": [
+          0.9769,
+          0.0093,
+          0.0,
+          0.0046,
+          0.0091
+        ]
+      },
+      {
+        "n": 54740,
+        "dates": 479,
+        "hit": 58.7669,
+        "upRecall": 30.4016,
+        "otherRecall": 81.1224,
+        "mae": 2.7781,
+        "brier": 0.2401455,
+        "binaryArrow": 54.905,
+        "baseline": 55.0,
+        "exactArrow": 52.5247,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.5831,
+          1.6298
+        ],
+        "meanWeights": [
+          0.9711,
+          0.0131,
+          0.0,
+          0.0039,
+          0.0119
+        ]
+      },
+      {
+        "n": 54113,
+        "dates": 475,
+        "hit": 59.3425,
+        "upRecall": 26.6527,
+        "otherRecall": 84.2505,
+        "mae": 3.4068,
+        "brier": 0.2397744,
+        "binaryArrow": 54.8482,
+        "baseline": 55.0108,
+        "exactArrow": 52.4532,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.1104,
+          0.8989
+        ],
+        "meanWeights": [
+          0.9684,
+          0.0183,
+          0.0,
+          0.0055,
+          0.0078
+        ]
+      }
+    ],
+    "activeFraction": 0.0
+  },
+  "Regular": {
+    "v7": [
+      {
+        "n": 98267,
+        "dates": 483,
+        "hit": 56.4493,
+        "upRecall": 35.3556,
+        "otherRecall": 74.0412,
+        "mae": 1.8364,
+        "brier": 0.2442912,
+        "binaryArrow": 56.4605,
+        "baseline": 54.5259,
+        "exactArrow": 55.9018,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          0.2398,
+          3.7477
+        ],
+        "meanWeights": [
+          0.9708,
+          0.0102,
+          0.0001,
+          0.0089,
+          0.0099
+        ]
+      },
+      {
+        "n": 97333,
+        "dates": 479,
+        "hit": 55.9759,
+        "upRecall": 29.7715,
+        "otherRecall": 77.4971,
+        "mae": 2.6688,
+        "brier": 0.244824,
+        "binaryArrow": 54.5981,
+        "baseline": 54.6865,
+        "exactArrow": 53.8009,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.8609,
+          1.8814
+        ],
+        "meanWeights": [
+          0.963,
+          0.0127,
+          0.0004,
+          0.0108,
+          0.0131
+        ]
+      },
+      {
+        "n": 96392,
+        "dates": 475,
+        "hit": 56.2702,
+        "upRecall": 27.0549,
+        "otherRecall": 79.7824,
+        "mae": 3.2974,
+        "brier": 0.2445118,
+        "binaryArrow": 54.3147,
+        "baseline": 54.7203,
+        "exactArrow": 53.4723,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.7071,
+          0.877
+        ],
+        "meanWeights": [
+          0.9583,
+          0.0166,
+          0.0006,
+          0.0142,
+          0.0102
+        ]
+      }
+    ],
+    "core": [
+      {
+        "n": 98267,
+        "dates": 483,
+        "hit": 56.4493,
+        "upRecall": 35.3556,
+        "otherRecall": 74.0412,
+        "mae": 1.8364,
+        "brier": 0.2442912,
+        "binaryArrow": 56.4605,
+        "baseline": 54.5259,
+        "exactArrow": 55.9018,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          0.2398,
+          3.7477
+        ],
+        "meanWeights": [
+          0.9708,
+          0.0102,
+          0.0001,
+          0.0089,
+          0.0099
+        ]
+      },
+      {
+        "n": 97333,
+        "dates": 479,
+        "hit": 55.9759,
+        "upRecall": 29.7715,
+        "otherRecall": 77.4971,
+        "mae": 2.6688,
+        "brier": 0.244824,
+        "binaryArrow": 54.5981,
+        "baseline": 54.6865,
+        "exactArrow": 53.8009,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.8609,
+          1.8814
+        ],
+        "meanWeights": [
+          0.963,
+          0.0127,
+          0.0004,
+          0.0108,
+          0.0131
+        ]
+      },
+      {
+        "n": 96392,
+        "dates": 475,
+        "hit": 56.2702,
+        "upRecall": 27.0549,
+        "otherRecall": 79.7824,
+        "mae": 3.2974,
+        "brier": 0.2445118,
+        "binaryArrow": 54.3147,
+        "baseline": 54.7203,
+        "exactArrow": 53.4723,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.7071,
+          0.877
+        ],
+        "meanWeights": [
+          0.9583,
+          0.0166,
+          0.0006,
+          0.0142,
+          0.0102
+        ]
+      }
+    ],
+    "activeFraction": 0.0
+  },
+  "Liquid": {
+    "v7": [
+      {
+        "n": 126614,
+        "dates": 483,
+        "hit": 53.0715,
+        "upRecall": 48.172,
+        "otherRecall": 57.6577,
+        "mae": 1.5818,
+        "brier": 0.2486223,
+        "binaryArrow": 53.1079,
+        "baseline": 51.6515,
+        "exactArrow": 52.5906,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -1.0421,
+          3.9956
+        ],
+        "meanWeights": [
+          0.9487,
+          0.0136,
+          0.011,
+          0.0119,
+          0.0148
+        ]
+      },
+      {
+        "n": 125497,
+        "dates": 479,
+        "hit": 52.614,
+        "upRecall": 48.332,
+        "otherRecall": 56.6103,
+        "mae": 2.2676,
+        "brier": 0.248747,
+        "binaryArrow": 52.1789,
+        "baseline": 51.8235,
+        "exactArrow": 51.418,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -2.2846,
+          3.0723
+        ],
+        "meanWeights": [
+          0.9384,
+          0.0157,
+          0.0116,
+          0.0142,
+          0.0202
+        ]
+      },
+      {
+        "n": 124384,
+        "dates": 475,
+        "hit": 52.7479,
+        "upRecall": 50.8438,
+        "otherRecall": 54.5036,
+        "mae": 2.7966,
+        "brier": 0.2488188,
+        "binaryArrow": 51.6055,
+        "baseline": 51.8017,
+        "exactArrow": 50.6327,
+        "gain95pp": [
+          0.0,
+          0.0
+        ],
+        "directionGain95pp": [
+          0.0,
+          0.0
+        ],
+        "arrowVsBaseline95pp": [
+          -2.6362,
+          2.2972
+        ],
+        "meanWeights": [
+          0.9327,
+          0.0176,
+          0.0125,
+          0.0172,
+          0.02
+        ]
+      }
+    ],
+    "core": [
+      {
+        "n": 126614,
+        "dates": 483,
+        "hit": 53.3598,
+        "upRecall": 46.3572,
+        "otherRecall": 59.9147,
+        "mae": 1.5812,
+        "brier": 0.2483999,
+        "binaryArrow": 53.3883,
+        "baseline": 51.6515,
+        "exactArrow": 52.8607,
+        "gain95pp": [
+          0.0467,
+          0.5829
+        ],
+        "directionGain95pp": [
+          0.0417,
+          0.6094
+        ],
+        "arrowVsBaseline95pp": [
+          -0.6629,
+          4.2487
+        ],
+        "meanWeights": [
+          0.9487,
+          0.0136,
+          0.011,
+          0.0119,
+          0.0148
+        ]
+      },
+      {
+        "n": 125497,
+        "dates": 479,
+        "hit": 53.0666,
+        "upRecall": 46.9191,
+        "otherRecall": 58.804,
+        "mae": 2.2666,
+        "brier": 0.2484705,
+        "binaryArrow": 52.3694,
+        "baseline": 51.8235,
+        "exactArrow": 51.6323,
+        "gain95pp": [
+          -0.3238,
+          0.7217
+        ],
+        "directionGain95pp": [
+          0.0802,
+          0.9419
+        ],
+        "arrowVsBaseline95pp": [
+          -2.1258,
+          3.2427
+        ],
+        "meanWeights": [
+          0.9384,
+          0.0157,
+          0.0116,
+          0.0142,
+          0.0202
+        ]
+      },
+      {
+        "n": 124384,
+        "dates": 475,
+        "hit": 53.1845,
+        "upRecall": 49.4411,
+        "otherRecall": 56.636,
+        "mae": 2.7957,
+        "brier": 0.2485894,
+        "binaryArrow": 51.6168,
+        "baseline": 51.8017,
+        "exactArrow": 50.6906,
+        "gain95pp": [
+          -0.3345,
+          0.3305
+        ],
+        "directionGain95pp": [
+          0.0032,
+          0.9557
+        ],
+        "arrowVsBaseline95pp": [
+          -2.5796,
+          2.2386
+        ],
+        "meanWeights": [
+          0.9327,
+          0.0176,
+          0.0125,
+          0.0172,
+          0.02
+        ]
+      }
+    ],
+    "activeFraction": 0.2516546353483817
+  }
+}

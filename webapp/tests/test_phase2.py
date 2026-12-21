@@ -77,7 +77,7 @@ class QualityTests(unittest.TestCase):
             self.assertAlmostEqual(s['skew'],100*(1-model['prob_weight'])*v*model['median_adjustment'])
             params=dict(model,median_adjustment=0.)
             parts,_,_=pipeline.estimate({k:x[-1:] for k,x in f.items()},params)
-            self.assertAlmostEqual(s['move']-s['skew'],100*parts.sum(),places=6)
+            self.assertAlmostEqual(s['move']-s['skew']-s['pathMove'],100*parts.sum(),places=6)
 
     def test_paired_gates(self):
         for d in app.MODEL['folds']:
