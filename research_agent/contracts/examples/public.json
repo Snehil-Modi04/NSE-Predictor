@@ -1,0 +1,152 @@
+{
+  "version": "0.1",
+  "request": {
+    "request_id": "synthetic-1",
+    "question": "Synthetic fixture only. What was TCS quarterly revenue and how did it grow sequentially?",
+    "as_of": "2025-07-20T12:00:00+05:30",
+    "mode": "public",
+    "symbols": [
+      "TCS"
+    ],
+    "quarter_ends": [
+      "2025-03-31",
+      "2025-06-30"
+    ],
+    "metrics": [
+      "revenue_operations"
+    ]
+  },
+  "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "documents": [
+    {
+      "id": "doc1",
+      "issuer_id": "fixture-issuer",
+      "symbol": "TCS",
+      "source_url": "https://example.invalid/report1",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "kind": "results",
+      "published_bound": "2025-04-20T12:00:00+05:30",
+      "precision": "instant",
+      "publication_proof": "https://example.invalid/notice1",
+      "received_at": "2025-04-20T12:05:00+05:30",
+      "rights_id": "fixture-only",
+      "parser_version": "test",
+      "supersedes": null
+    },
+    {
+      "id": "doc2",
+      "issuer_id": "fixture-issuer",
+      "symbol": "TCS",
+      "source_url": "https://example.invalid/report2",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "kind": "results",
+      "published_bound": "2025-07-20T12:00:00+05:30",
+      "precision": "instant",
+      "publication_proof": "https://example.invalid/notice2",
+      "received_at": "2025-07-20T12:05:00+05:30",
+      "rights_id": "fixture-only",
+      "parser_version": "test",
+      "supersedes": null
+    }
+  ],
+  "cells": [
+    {
+      "id": "cell1",
+      "document_id": "doc1",
+      "page": 2,
+      "table": "Consolidated quarterly results",
+      "parent": "Income",
+      "row": "Revenue from operations",
+      "column": "Quarter ended 2025-03-31",
+      "raw_value": "100",
+      "raw_unit": "INR_crore",
+      "note": null
+    },
+    {
+      "id": "cell2",
+      "document_id": "doc2",
+      "page": 2,
+      "table": "Consolidated quarterly results",
+      "parent": "Income",
+      "row": "Revenue from operations",
+      "column": "Quarter ended 2025-06-30",
+      "raw_value": "105",
+      "raw_unit": "INR_crore",
+      "note": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact1",
+      "cell_id": "cell1",
+      "period_start": "2025-01-01",
+      "period_end": "2025-03-31",
+      "scope": "consolidated",
+      "basis": "Ind_AS",
+      "duration": "quarter",
+      "metric": "revenue_operations",
+      "definition_id": "revenue-v1",
+      "value": "100",
+      "unit": "INR_crore",
+      "review_id": "synthetic"
+    },
+    {
+      "id": "fact2",
+      "cell_id": "cell2",
+      "period_start": "2025-04-01",
+      "period_end": "2025-06-30",
+      "scope": "consolidated",
+      "basis": "Ind_AS",
+      "duration": "quarter",
+      "metric": "revenue_operations",
+      "definition_id": "revenue-v1",
+      "value": "105",
+      "unit": "INR_crore",
+      "review_id": "synthetic"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "calc1",
+      "operation": "growth_pct",
+      "inputs": [
+        "fact2",
+        "fact1"
+      ],
+      "value": "5",
+      "unit": "percent",
+      "display_places": 2
+    }
+  ],
+  "answer": {
+    "status": "answered",
+    "claims": [
+      {
+        "id": "claim1",
+        "kind": "fact",
+        "value_id": "fact1",
+        "cell_ids": [
+          "cell1"
+        ]
+      },
+      {
+        "id": "claim2",
+        "kind": "fact",
+        "value_id": "fact2",
+        "cell_ids": [
+          "cell2"
+        ]
+      },
+      {
+        "id": "claim3",
+        "kind": "calculation",
+        "value_id": "calc1",
+        "cell_ids": [
+          "cell2",
+          "cell1"
+        ]
+      }
+    ],
+    "gaps": []
+  }
+}

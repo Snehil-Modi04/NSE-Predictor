@@ -1,0 +1,90 @@
+{
+  "version": "0.1",
+  "request": {
+    "request_id": "synthetic-2",
+    "question": "Synthetic fixture only. What was TCS quarterly revenue and how did it grow sequentially?",
+    "as_of": "2025-07-20T12:00:00+05:30",
+    "mode": "observed",
+    "symbols": [
+      "TCS"
+    ],
+    "quarter_ends": [
+      "2025-03-31",
+      "2025-06-30"
+    ],
+    "metrics": [
+      "revenue_operations"
+    ]
+  },
+  "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "documents": [
+    {
+      "id": "doc1",
+      "issuer_id": "fixture-issuer",
+      "symbol": "TCS",
+      "source_url": "https://example.invalid/report1",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "kind": "results",
+      "published_bound": "2025-04-20T12:00:00+05:30",
+      "precision": "instant",
+      "publication_proof": "https://example.invalid/notice1",
+      "received_at": "2025-04-20T12:05:00+05:30",
+      "rights_id": "fixture-only",
+      "parser_version": "test",
+      "supersedes": null
+    }
+  ],
+  "cells": [
+    {
+      "id": "cell1",
+      "document_id": "doc1",
+      "page": 2,
+      "table": "Consolidated quarterly results",
+      "parent": "Income",
+      "row": "Revenue from operations",
+      "column": "Quarter ended 2025-03-31",
+      "raw_value": "100",
+      "raw_unit": "INR_crore",
+      "note": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact1",
+      "cell_id": "cell1",
+      "period_start": "2025-01-01",
+      "period_end": "2025-03-31",
+      "scope": "consolidated",
+      "basis": "Ind_AS",
+      "duration": "quarter",
+      "metric": "revenue_operations",
+      "definition_id": "revenue-v1",
+      "value": "100",
+      "unit": "INR_crore",
+      "review_id": "synthetic"
+    }
+  ],
+  "calculations": [],
+  "answer": {
+    "status": "partial",
+    "claims": [
+      {
+        "id": "claim1",
+        "kind": "fact",
+        "value_id": "fact1",
+        "cell_ids": [
+          "cell1"
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "symbol": "TCS",
+        "period_end": "2025-06-30",
+        "metric": "revenue_operations",
+        "reason": "ineligible_time",
+        "cell_ids": []
+      }
+    ]
+  }
+}

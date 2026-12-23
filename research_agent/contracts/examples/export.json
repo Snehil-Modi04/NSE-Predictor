@@ -1,0 +1,45 @@
+{
+  "version": "0.1",
+  "as_of": "2025-07-21T18:00:00+05:30",
+  "exporter_version": "fixture",
+  "source_schema": "fixture",
+  "created_at": "2025-07-21T18:01:00+05:30",
+  "forecasts": [
+    {
+      "symbol": "TCS",
+      "origin": "2025-07-21",
+      "logged": "2025-07-21T17:00:00+05:30",
+      "model_version": "synthetic",
+      "base": "100",
+      "steps": [
+        {
+          "step": 1,
+          "planned": "2025-07-22",
+          "estimate": "101"
+        },
+        {
+          "step": 2,
+          "planned": "2025-07-23",
+          "estimate": "102"
+        },
+        {
+          "step": 3,
+          "planned": "2025-07-24",
+          "estimate": "103"
+        }
+      ]
+    }
+  ],
+  "news": [
+    {
+      "id": "item1",
+      "symbol": "*",
+      "feed": "RBI",
+      "headline": "Synthetic test headline only",
+      "url": "https://example.invalid/news",
+      "published": null,
+      "received": "2025-04-20T12:00:00+05:30",
+      "available": "2025-04-20T12:00:00+05:30"
+    }
+  ]
+}

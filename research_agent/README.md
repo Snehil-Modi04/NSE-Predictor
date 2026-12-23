@@ -1,0 +1,22 @@
+# Indian equity research agent
+
+**Phase 0 · Design baseline v0.1 · 24 December 2026**
+
+The first useful answer is a comparison of TCS and Infosys over eight explicitly dated quarters. For any cell a reader should be able to open the filing, find its column and row, check the unit and reproduce any calculation. If one quarter is missing, the table must show the gap.
+
+This directory contains specifications and contract examples. There is no running service, indexed corpus, benchmark score or prediction change.
+
+| Read in order | Decision it settles |
+| --- | --- |
+| [Architecture](docs/architecture.md) | What runs locally, how a question is answered and when added complexity earns its cost |
+| [Predictor boundary](docs/boundary.md) | Which data may cross, with which timestamp, and how to test isolation |
+| [Evidence and finance rules](docs/evidence.md) | What a number means, how to cite it and when to withhold it |
+| [Wire contracts](contracts/README.md) | Closed schemas for requests, evidence, results and import records, with synthetic examples |
+| [Evaluation protocol](docs/evaluation.md) | How to separate data, compare configurations and make a release decision |
+| [Handoff](HANDOFF.md) | What was checked, what remains open and the next small deliverable |
+
+## Scope
+
+Indian listed equities only. External macro series may contextualize them when vintage and rights are known. Research may describe a recorded three-session close projection. Five-session relative rankings are a different product and outside the first adapter. No trade actions, personal recommendations, forecast edits, training, prediction feedback, ledger access or automatic deployment.
+
+The first path works with approved local documents and deterministic calculations. A language model may later help interpret questions and summarize verified evidence. Every configuration must preserve the cutoff, source permissions and isolation policy.
