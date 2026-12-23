@@ -1,0 +1,1898 @@
+[
+  {
+    "horizon": 1,
+    "period": "early",
+    "n": 19803,
+    "stocks": 187,
+    "dates": 114,
+    "flat": 43,
+    "baseline": {
+      "rise": 41.101,
+      "down": 66.975,
+      "other": 66.939,
+      "precision": 52.222,
+      "called_up": 36.823,
+      "missed": 5457,
+      "mae_pp": 1.958,
+      "bias_pp": -0.155,
+      "brier": 0.24653
+    },
+    "price": {
+      "rise": 52.002,
+      "down": 56.608,
+      "other": 56.586,
+      "precision": 51.294,
+      "called_up": 47.432,
+      "missed": 4447,
+      "mae_pp": 1.96,
+      "bias_pp": -0.093,
+      "brier": 0.245303
+    },
+    "matched_calls": {
+      "core": {
+        "rise": 40.907,
+        "down": 66.813,
+        "other": 66.768,
+        "precision": 51.975,
+        "called_up": 36.823,
+        "missed": 5475
+      },
+      "reversal": {
+        "rise": 41.101,
+        "down": 67.003,
+        "other": 66.939,
+        "precision": 52.222,
+        "called_up": 36.823,
+        "missed": 5457
+      },
+      "momentum": {
+        "rise": 41.004,
+        "down": 66.918,
+        "other": 66.853,
+        "precision": 52.098,
+        "called_up": 36.823,
+        "missed": 5466
+      },
+      "market": {
+        "rise": 40.702,
+        "down": 66.651,
+        "other": 66.588,
+        "precision": 51.714,
+        "called_up": 36.823,
+        "missed": 5494
+      },
+      "sector": {
+        "rise": 40.831,
+        "down": 66.746,
+        "other": 66.701,
+        "precision": 51.879,
+        "called_up": 36.823,
+        "missed": 5482
+      },
+      "volume": {
+        "rise": 41.036,
+        "down": 66.937,
+        "other": 66.882,
+        "precision": 52.139,
+        "called_up": 36.823,
+        "missed": 5463
+      },
+      "all": {
+        "rise": 40.863,
+        "down": 66.803,
+        "other": 66.73,
+        "precision": 51.92,
+        "called_up": 36.823,
+        "missed": 5479
+      }
+    },
+    "direction_only": {
+      "core": {
+        "rise": 31.808,
+        "down": 74.435,
+        "other": 74.397,
+        "precision": 52.205,
+        "called_up": 28.506,
+        "missed": 6318,
+        "brier": 0.246968
+      },
+      "reversal": {
+        "rise": 29.692,
+        "down": 75.626,
+        "other": 75.612,
+        "precision": 51.701,
+        "called_up": 26.87,
+        "missed": 6514,
+        "brier": 0.246842
+      },
+      "momentum": {
+        "rise": 34.506,
+        "down": 72.33,
+        "other": 72.253,
+        "precision": 52.23,
+        "called_up": 30.909,
+        "missed": 6068,
+        "brier": 0.246922
+      },
+      "market": {
+        "rise": 31.139,
+        "down": 78.637,
+        "other": 78.573,
+        "precision": 56.096,
+        "called_up": 25.971,
+        "missed": 6380,
+        "brier": 0.245263
+      },
+      "sector": {
+        "rise": 31.927,
+        "down": 74.245,
+        "other": 74.208,
+        "precision": 52.114,
+        "called_up": 28.662,
+        "missed": 6307,
+        "brier": 0.246997
+      },
+      "volume": {
+        "rise": 28.656,
+        "down": 76.951,
+        "other": 76.941,
+        "precision": 52.212,
+        "called_up": 25.678,
+        "missed": 6610,
+        "brier": 0.246766
+      },
+      "all": {
+        "rise": 30.016,
+        "down": 79.495,
+        "other": 79.446,
+        "precision": 56.216,
+        "called_up": 24.981,
+        "missed": 6484,
+        "brier": 0.245303
+      }
+    },
+    "diagnostics": {
+      "after_loss": {
+        "n": 10437,
+        "base": {
+          "rise": 36.497,
+          "down": 71.734,
+          "other": 71.704,
+          "precision": 54.105,
+          "called_up": 32.212,
+          "missed": 3165
+        },
+        "price": {
+          "rise": 46.549,
+          "down": 61.249,
+          "other": 61.251,
+          "precision": 52.335,
+          "called_up": 42.474,
+          "missed": 2664
+        }
+      },
+      "other_origins": {
+        "n": 9366,
+        "base": {
+          "rise": 46.461,
+          "down": 61.878,
+          "other": 61.829,
+          "precision": 50.611,
+          "called_up": 41.96,
+          "missed": 2292
+        },
+        "price": {
+          "rise": 58.351,
+          "down": 51.638,
+          "other": 51.583,
+          "precision": 50.363,
+          "called_up": 52.958,
+          "missed": 1783
+        }
+      },
+      "mapped_peers": {
+        "n": 2619,
+        "base": {
+          "rise": 55.316,
+          "down": 48.641,
+          "other": 48.684,
+          "precision": 49.641,
+          "called_up": 53.226,
+          "missed": 559
+        },
+        "price": {
+          "rise": 51.559,
+          "down": 50.257,
+          "other": 50.146,
+          "precision": 48.606,
+          "called_up": 50.668,
+          "missed": 606
+        }
+      },
+      "stress_uptrend": {
+        "n": 1562,
+        "base": {
+          "rise": 50.256,
+          "down": 60.575,
+          "other": 60.594,
+          "precision": 43.299,
+          "called_up": 43.47,
+          "missed": 291
+        },
+        "price": {
+          "rise": 50.427,
+          "down": 64.682,
+          "other": 64.585,
+          "precision": 46.022,
+          "called_up": 41.037,
+          "missed": 290
+        }
+      },
+      "stress_downtrend": {
+        "n": 6533,
+        "base": {
+          "rise": 47.142,
+          "down": 61.739,
+          "other": 61.75,
+          "precision": 53.954,
+          "called_up": 42.584,
+          "missed": 1683
+        },
+        "price": {
+          "rise": 70.352,
+          "down": 38.261,
+          "other": 38.22,
+          "precision": 51.984,
+          "called_up": 65.957,
+          "missed": 944
+        }
+      },
+      "lower_risk_or_flat": {
+        "n": 11708,
+        "base": {
+          "rise": 36.627,
+          "down": 70.805,
+          "other": 70.734,
+          "precision": 52.545,
+          "called_up": 32.721,
+          "missed": 3483
+        },
+        "price": {
+          "rise": 41.539,
+          "down": 65.228,
+          "other": 65.229,
+          "precision": 51.384,
+          "called_up": 37.948,
+          "missed": 3213
+        }
+      }
+    },
+    "passes_screen": false,
+    "folds": [
+      {
+        "start": "2026-01-01",
+        "last_label": "2025-12-31",
+        "training": 36930,
+        "evaluated": 9813,
+        "base": {
+          "rise": 34.401,
+          "down": 71.583,
+          "other": 71.582,
+          "precision": 47.02,
+          "called_up": 30.949,
+          "missed": 2723
+        },
+        "price": {
+          "rise": 58.901,
+          "down": 51.799,
+          "other": 51.748,
+          "precision": 47.228,
+          "called_up": 52.757,
+          "missed": 1706
+        }
+      },
+      {
+        "start": "2026-04-01",
+        "last_label": "2026-03-30",
+        "training": 47253,
+        "evaluated": 9990,
+        "base": {
+          "rise": 46.539,
+          "down": 61.619,
+          "other": 61.546,
+          "precision": 55.934,
+          "called_up": 42.593,
+          "missed": 2734
+        },
+        "price": {
+          "rise": 46.402,
+          "down": 62.196,
+          "other": 62.203,
+          "precision": 56.286,
+          "called_up": 42.202,
+          "missed": 2741
+        }
+      }
+    ]
+  },
+  {
+    "horizon": 1,
+    "period": "late",
+    "n": 19663,
+    "stocks": 201,
+    "dates": 113,
+    "flat": 78,
+    "baseline": {
+      "rise": 26.367,
+      "down": 79.872,
+      "other": 79.813,
+      "precision": 52.222,
+      "called_up": 23.003,
+      "missed": 6596,
+      "mae_pp": 1.762,
+      "bias_pp": -0.17,
+      "brier": 0.245613
+    },
+    "price": {
+      "rise": 48.013,
+      "down": 58.295,
+      "other": 58.319,
+      "precision": 49.081,
+      "called_up": 44.566,
+      "missed": 4657,
+      "mae_pp": 1.781,
+      "bias_pp": -0.006,
+      "brier": 0.247084
+    },
+    "matched_calls": {
+      "core": {
+        "rise": 26.301,
+        "down": 79.797,
+        "other": 79.757,
+        "precision": 52.089,
+        "called_up": 23.003,
+        "missed": 6602
+      },
+      "reversal": {
+        "rise": 26.301,
+        "down": 79.787,
+        "other": 79.757,
+        "precision": 52.089,
+        "called_up": 23.003,
+        "missed": 6602
+      },
+      "momentum": {
+        "rise": 26.2,
+        "down": 79.712,
+        "other": 79.673,
+        "precision": 51.89,
+        "called_up": 23.003,
+        "missed": 6611
+      },
+      "market": {
+        "rise": 26.055,
+        "down": 79.58,
+        "other": 79.552,
+        "precision": 51.603,
+        "called_up": 23.003,
+        "missed": 6624
+      },
+      "sector": {
+        "rise": 26.345,
+        "down": 79.834,
+        "other": 79.794,
+        "precision": 52.178,
+        "called_up": 23.003,
+        "missed": 6598
+      },
+      "volume": {
+        "rise": 26.222,
+        "down": 79.74,
+        "other": 79.692,
+        "precision": 51.935,
+        "called_up": 23.003,
+        "missed": 6609
+      },
+      "all": {
+        "rise": 25.977,
+        "down": 79.514,
+        "other": 79.486,
+        "precision": 51.448,
+        "called_up": 23.003,
+        "missed": 6631
+      }
+    },
+    "direction_only": {
+      "core": {
+        "rise": 19.603,
+        "down": 85.847,
+        "other": 85.792,
+        "precision": 53.586,
+        "called_up": 16.666,
+        "missed": 7202,
+        "brier": 0.24542
+      },
+      "reversal": {
+        "rise": 20.083,
+        "down": 85.556,
+        "other": 85.511,
+        "precision": 53.701,
+        "called_up": 17.037,
+        "missed": 7159,
+        "brier": 0.245604
+      },
+      "momentum": {
+        "rise": 20.004,
+        "down": 85.631,
+        "other": 85.558,
+        "precision": 53.685,
+        "called_up": 16.976,
+        "missed": 7166,
+        "brier": 0.245411
+      },
+      "market": {
+        "rise": 24.068,
+        "down": 81.349,
+        "other": 81.373,
+        "precision": 51.952,
+        "called_up": 21.106,
+        "missed": 6802,
+        "brier": 0.246862
+      },
+      "sector": {
+        "rise": 19.558,
+        "down": 85.923,
+        "other": 85.866,
+        "precision": 53.66,
+        "called_up": 16.605,
+        "missed": 7206,
+        "brier": 0.245399
+      },
+      "volume": {
+        "rise": 19.346,
+        "down": 86.214,
+        "other": 86.147,
+        "precision": 53.887,
+        "called_up": 16.356,
+        "missed": 7225,
+        "brier": 0.245405
+      },
+      "all": {
+        "rise": 24.034,
+        "down": 80.841,
+        "other": 80.859,
+        "precision": 51.238,
+        "called_up": 21.37,
+        "missed": 6805,
+        "brier": 0.247084
+      }
+    },
+    "diagnostics": {
+      "after_loss": {
+        "n": 10558,
+        "base": {
+          "rise": 27.249,
+          "down": 79.681,
+          "other": 79.567,
+          "precision": 55.076,
+          "called_up": 23.698,
+          "missed": 3679
+        },
+        "price": {
+          "rise": 46.787,
+          "down": 59.985,
+          "other": 59.953,
+          "precision": 51.784,
+          "called_up": 43.275,
+          "missed": 2691
+        }
+      },
+      "other_origins": {
+        "n": 9105,
+        "base": {
+          "rise": 25.224,
+          "down": 80.074,
+          "other": 80.073,
+          "precision": 48.689,
+          "called_up": 22.197,
+          "missed": 2917
+        },
+        "price": {
+          "rise": 49.603,
+          "down": 56.51,
+          "other": 56.591,
+          "precision": 46.137,
+          "called_up": 46.063,
+          "missed": 1966
+        }
+      },
+      "mapped_peers": {
+        "n": 2599,
+        "base": {
+          "rise": 35.378,
+          "down": 68.421,
+          "other": 68.601,
+          "precision": 51.27,
+          "called_up": 33.321,
+          "missed": 811
+        },
+        "price": {
+          "rise": 45.498,
+          "down": 57.368,
+          "other": 57.515,
+          "precision": 50.0,
+          "called_up": 43.94,
+          "missed": 684
+        }
+      },
+      "stress_uptrend": {
+        "n": 1389,
+        "base": {
+          "rise": 56.034,
+          "down": 48.139,
+          "other": 48.084,
+          "precision": 43.624,
+          "called_up": 53.636,
+          "missed": 255
+        },
+        "price": {
+          "rise": 80.172,
+          "down": 16.005,
+          "other": 16.069,
+          "precision": 40.647,
+          "called_up": 82.361,
+          "missed": 115
+        }
+      },
+      "stress_downtrend": {
+        "n": 5120,
+        "base": {
+          "rise": 45.765,
+          "down": 62.99,
+          "other": 62.887,
+          "precision": 56.626,
+          "called_up": 41.562,
+          "missed": 1428
+        },
+        "price": {
+          "rise": 70.3,
+          "down": 40.0,
+          "other": 39.847,
+          "precision": 55.303,
+          "called_up": 65.371,
+          "missed": 782
+        }
+      },
+      "lower_risk_or_flat": {
+        "n": 13154,
+        "base": {
+          "rise": 14.482,
+          "down": 89.042,
+          "other": 88.959,
+          "precision": 50.424,
+          "called_up": 12.544,
+          "missed": 4913
+        },
+        "price": {
+          "rise": 34.552,
+          "down": 69.099,
+          "other": 69.132,
+          "precision": 46.465,
+          "called_up": 32.477,
+          "missed": 3760
+        }
+      }
+    },
+    "passes_screen": false,
+    "folds": [
+      {
+        "start": "2026-07-01",
+        "last_label": "2026-06-30",
+        "training": 57757,
+        "evaluated": 10315,
+        "base": {
+          "rise": 20.345,
+          "down": 84.022,
+          "other": 83.926,
+          "precision": 50.808,
+          "called_up": 17.993,
+          "missed": 3692
+        },
+        "price": {
+          "rise": 45.329,
+          "down": 59.443,
+          "other": 59.454,
+          "precision": 47.707,
+          "called_up": 42.695,
+          "missed": 2534
+        }
+      },
+      {
+        "start": "2026-10-01",
+        "last_label": "2026-09-30",
+        "training": 68576,
+        "evaluated": 9348,
+        "base": {
+          "rise": 32.824,
+          "down": 75.18,
+          "other": 75.164,
+          "precision": 53.206,
+          "called_up": 28.53,
+          "missed": 2904
+        },
+        "price": {
+          "rise": 50.891,
+          "down": 56.997,
+          "other": 57.035,
+          "precision": 50.47,
+          "called_up": 46.63,
+          "missed": 2123
+        }
+      }
+    ]
+  },
+  {
+    "horizon": 2,
+    "period": "early",
+    "n": 19784,
+    "stocks": 187,
+    "dates": 114,
+    "flat": 37,
+    "baseline": {
+      "rise": 36.283,
+      "down": 70.722,
+      "other": 70.758,
+      "precision": 51.889,
+      "called_up": 32.516,
+      "missed": 5862,
+      "mae_pp": 2.798,
+      "bias_pp": -0.253,
+      "brier": 0.24604
+    },
+    "price": {
+      "rise": 35.402,
+      "down": 67.517,
+      "other": 67.526,
+      "precision": 48.656,
+      "called_up": 33.835,
+      "missed": 5943,
+      "mae_pp": 2.829,
+      "bias_pp": -0.243,
+      "brier": 0.248579
+    },
+    "matched_calls": {
+      "core": {
+        "rise": 36.315,
+        "down": 70.75,
+        "other": 70.786,
+        "precision": 51.935,
+        "called_up": 32.516,
+        "missed": 5859
+      },
+      "reversal": {
+        "rise": 36.13,
+        "down": 70.598,
+        "other": 70.625,
+        "precision": 51.671,
+        "called_up": 32.516,
+        "missed": 5876
+      },
+      "momentum": {
+        "rise": 36.522,
+        "down": 70.93,
+        "other": 70.966,
+        "precision": 52.231,
+        "called_up": 32.516,
+        "missed": 5840
+      },
+      "market": {
+        "rise": 36.272,
+        "down": 70.703,
+        "other": 70.748,
+        "precision": 51.873,
+        "called_up": 32.516,
+        "missed": 5863
+      },
+      "sector": {
+        "rise": 36.272,
+        "down": 70.722,
+        "other": 70.748,
+        "precision": 51.873,
+        "called_up": 32.516,
+        "missed": 5863
+      },
+      "volume": {
+        "rise": 36.391,
+        "down": 70.807,
+        "other": 70.852,
+        "precision": 52.044,
+        "called_up": 32.516,
+        "missed": 5852
+      },
+      "all": {
+        "rise": 35.87,
+        "down": 70.371,
+        "other": 70.399,
+        "precision": 51.298,
+        "called_up": 32.516,
+        "missed": 5900
+      }
+    },
+    "direction_only": {
+      "core": {
+        "rise": 20.511,
+        "down": 84.953,
+        "other": 84.968,
+        "precision": 54.255,
+        "called_up": 17.58,
+        "missed": 7313,
+        "brier": 0.246547
+      },
+      "reversal": {
+        "rise": 23.793,
+        "down": 80.99,
+        "other": 81.019,
+        "precision": 52.144,
+        "called_up": 21.219,
+        "missed": 7011,
+        "brier": 0.247649
+      },
+      "momentum": {
+        "rise": 25.902,
+        "down": 80.279,
+        "other": 80.291,
+        "precision": 53.323,
+        "called_up": 22.589,
+        "missed": 6817,
+        "brier": 0.246835
+      },
+      "market": {
+        "rise": 26.587,
+        "down": 77.719,
+        "other": 77.74,
+        "precision": 50.937,
+        "called_up": 24.272,
+        "missed": 6754,
+        "brier": 0.248218
+      },
+      "sector": {
+        "rise": 21.641,
+        "down": 83.55,
+        "other": 83.579,
+        "precision": 53.392,
+        "called_up": 18.849,
+        "missed": 7209,
+        "brier": 0.246867
+      },
+      "volume": {
+        "rise": 22.065,
+        "down": 83.047,
+        "other": 83.069,
+        "precision": 53.114,
+        "called_up": 19.319,
+        "missed": 7170,
+        "brier": 0.247346
+      },
+      "all": {
+        "rise": 23.609,
+        "down": 79.852,
+        "other": 79.875,
+        "precision": 50.488,
+        "called_up": 21.745,
+        "missed": 7028,
+        "brier": 0.248579
+      }
+    },
+    "diagnostics": {
+      "after_loss": {
+        "n": 10428,
+        "base": {
+          "rise": 28.583,
+          "down": 75.385,
+          "other": 75.411,
+          "precision": 51.267,
+          "called_up": 26.486,
+          "missed": 3538
+        },
+        "price": {
+          "rise": 27.553,
+          "down": 72.617,
+          "other": 72.616,
+          "precision": 47.661,
+          "called_up": 27.465,
+          "missed": 3589
+        }
+      },
+      "other_origins": {
+        "n": 9356,
+        "base": {
+          "rise": 45.266,
+          "down": 65.724,
+          "other": 65.773,
+          "precision": 52.356,
+          "called_up": 39.237,
+          "missed": 2324
+        },
+        "price": {
+          "rise": 44.56,
+          "down": 62.051,
+          "other": 62.074,
+          "precision": 49.399,
+          "called_up": 40.936,
+          "missed": 2354
+        }
+      },
+      "mapped_peers": {
+        "n": 2619,
+        "base": {
+          "rise": 55.831,
+          "down": 49.822,
+          "other": 49.858,
+          "precision": 48.842,
+          "called_up": 52.768,
+          "missed": 534
+        },
+        "price": {
+          "rise": 38.544,
+          "down": 61.779,
+          "other": 61.844,
+          "precision": 46.414,
+          "called_up": 38.335,
+          "missed": 743
+        }
+      },
+      "stress_uptrend": {
+        "n": 1562,
+        "base": {
+          "rise": 54.511,
+          "down": 67.934,
+          "other": 67.767,
+          "precision": 46.624,
+          "called_up": 39.821,
+          "missed": 242
+        },
+        "price": {
+          "rise": 64.098,
+          "down": 48.246,
+          "other": 48.155,
+          "precision": 38.971,
+          "called_up": 56.018,
+          "missed": 191
+        }
+      },
+      "stress_downtrend": {
+        "n": 6533,
+        "base": {
+          "rise": 42.942,
+          "down": 62.812,
+          "other": 62.924,
+          "precision": 52.682,
+          "called_up": 39.951,
+          "missed": 1827
+        },
+        "price": {
+          "rise": 45.315,
+          "down": 64.529,
+          "other": 64.575,
+          "precision": 55.15,
+          "called_up": 40.272,
+          "missed": 1751
+        }
+      },
+      "lower_risk_or_flat": {
+        "n": 11689,
+        "base": {
+          "rise": 30.607,
+          "down": 75.419,
+          "other": 75.446,
+          "precision": 52.265,
+          "called_up": 27.385,
+          "missed": 3793
+        },
+        "price": {
+          "rise": 26.802,
+          "down": 72.306,
+          "other": 72.312,
+          "precision": 45.954,
+          "called_up": 27.274,
+          "missed": 4001
+        }
+      }
+    },
+    "passes_screen": false,
+    "folds": [
+      {
+        "start": "2026-01-01",
+        "last_label": "2025-12-31",
+        "training": 36895,
+        "evaluated": 9811,
+        "base": {
+          "rise": 28.973,
+          "down": 72.271,
+          "other": 72.325,
+          "precision": 40.217,
+          "called_up": 28.183,
+          "missed": 2726
+        },
+        "price": {
+          "rise": 40.36,
+          "down": 62.815,
+          "other": 62.833,
+          "precision": 41.098,
+          "called_up": 38.416,
+          "missed": 2289
+        }
+      },
+      {
+        "start": "2026-04-01",
+        "last_label": "2026-03-30",
+        "training": 47216,
+        "evaluated": 9973,
+        "base": {
+          "rise": 41.514,
+          "down": 68.713,
+          "other": 68.727,
+          "precision": 60.687,
+          "called_up": 36.779,
+          "missed": 3136
+        },
+        "price": {
+          "rise": 31.854,
+          "down": 73.612,
+          "other": 73.607,
+          "precision": 58.393,
+          "called_up": 29.329,
+          "missed": 3654
+        }
+      }
+    ]
+  },
+  {
+    "horizon": 2,
+    "period": "late",
+    "n": 19650,
+    "stocks": 201,
+    "dates": 113,
+    "flat": 59,
+    "baseline": {
+      "rise": 21.269,
+      "down": 86.207,
+      "other": 86.143,
+      "precision": 56.058,
+      "called_up": 17.221,
+      "missed": 7022,
+      "mae_pp": 2.464,
+      "bias_pp": -0.287,
+      "brier": 0.24439
+    },
+    "price": {
+      "rise": 41.888,
+      "down": 66.932,
+      "other": 66.918,
+      "precision": 51.276,
+      "called_up": 37.079,
+      "missed": 5183,
+      "mae_pp": 2.503,
+      "bias_pp": -0.029,
+      "brier": 0.246471
+    },
+    "matched_calls": {
+      "core": {
+        "rise": 21.168,
+        "down": 86.094,
+        "other": 86.059,
+        "precision": 55.792,
+        "called_up": 17.221,
+        "missed": 7031
+      },
+      "reversal": {
+        "rise": 21.202,
+        "down": 86.16,
+        "other": 86.087,
+        "precision": 55.881,
+        "called_up": 17.221,
+        "missed": 7028
+      },
+      "momentum": {
+        "rise": 21.236,
+        "down": 86.179,
+        "other": 86.115,
+        "precision": 55.969,
+        "called_up": 17.221,
+        "missed": 7025
+      },
+      "market": {
+        "rise": 21.112,
+        "down": 86.076,
+        "other": 86.012,
+        "precision": 55.644,
+        "called_up": 17.221,
+        "missed": 7036
+      },
+      "sector": {
+        "rise": 21.168,
+        "down": 86.113,
+        "other": 86.059,
+        "precision": 55.792,
+        "called_up": 17.221,
+        "missed": 7031
+      },
+      "volume": {
+        "rise": 21.247,
+        "down": 86.169,
+        "other": 86.124,
+        "precision": 55.999,
+        "called_up": 17.221,
+        "missed": 7024
+      },
+      "all": {
+        "rise": 21.067,
+        "down": 86.019,
+        "other": 85.975,
+        "precision": 55.526,
+        "called_up": 17.221,
+        "missed": 7040
+      }
+    },
+    "direction_only": {
+      "core": {
+        "rise": 12.782,
+        "down": 92.007,
+        "other": 91.995,
+        "precision": 57.029,
+        "called_up": 10.173,
+        "missed": 7779,
+        "brier": 0.244579
+      },
+      "reversal": {
+        "rise": 13.331,
+        "down": 91.501,
+        "other": 91.501,
+        "precision": 56.592,
+        "called_up": 10.692,
+        "missed": 7730,
+        "brier": 0.244405
+      },
+      "momentum": {
+        "rise": 13.006,
+        "down": 91.923,
+        "other": 91.921,
+        "precision": 57.227,
+        "called_up": 10.316,
+        "missed": 7759,
+        "brier": 0.244287
+      },
+      "market": {
+        "rise": 22.816,
+        "down": 83.649,
+        "other": 83.636,
+        "precision": 53.68,
+        "called_up": 19.293,
+        "missed": 6884,
+        "brier": 0.246911
+      },
+      "sector": {
+        "rise": 12.569,
+        "down": 92.185,
+        "other": 92.172,
+        "precision": 57.165,
+        "called_up": 9.98,
+        "missed": 7798,
+        "brier": 0.244543
+      },
+      "volume": {
+        "rise": 11.369,
+        "down": 92.991,
+        "other": 92.992,
+        "precision": 57.418,
+        "called_up": 8.987,
+        "missed": 7905,
+        "brier": 0.244651
+      },
+      "all": {
+        "rise": 23.388,
+        "down": 82.609,
+        "other": 82.602,
+        "precision": 52.77,
+        "called_up": 20.117,
+        "missed": 6833,
+        "brier": 0.246471
+      }
+    },
+    "diagnostics": {
+      "after_loss": {
+        "n": 10552,
+        "base": {
+          "rise": 20.532,
+          "down": 86.458,
+          "other": 86.409,
+          "precision": 57.608,
+          "called_up": 16.878,
+          "missed": 3971
+        },
+        "price": {
+          "rise": 41.685,
+          "down": 67.203,
+          "other": 67.183,
+          "precision": 53.328,
+          "called_up": 37.017,
+          "missed": 2914
+        }
+      },
+      "other_origins": {
+        "n": 9098,
+        "base": {
+          "rise": 22.208,
+          "down": 85.937,
+          "other": 85.858,
+          "precision": 54.336,
+          "called_up": 17.619,
+          "missed": 3051
+        },
+        "price": {
+          "rise": 42.147,
+          "down": 66.641,
+          "other": 66.634,
+          "precision": 48.905,
+          "called_up": 37.151,
+          "missed": 2269
+        }
+      },
+      "mapped_peers": {
+        "n": 2599,
+        "base": {
+          "rise": 32.746,
+          "down": 76.734,
+          "other": 76.593,
+          "precision": 56.414,
+          "called_up": 27.895,
+          "missed": 840
+        },
+        "price": {
+          "rise": 41.473,
+          "down": 67.636,
+          "other": 67.63,
+          "precision": 54.241,
+          "called_up": 36.745,
+          "missed": 731
+        }
+      },
+      "stress_uptrend": {
+        "n": 1389,
+        "base": {
+          "rise": 47.02,
+          "down": 67.01,
+          "other": 66.879,
+          "precision": 52.206,
+          "called_up": 39.165,
+          "missed": 320
+        },
+        "price": {
+          "rise": 50.828,
+          "down": 47.68,
+          "other": 47.898,
+          "precision": 42.877,
+          "called_up": 51.548,
+          "missed": 297
+        }
+      },
+      "stress_downtrend": {
+        "n": 5118,
+        "base": {
+          "rise": 39.808,
+          "down": 69.273,
+          "other": 69.106,
+          "precision": 59.243,
+          "called_up": 35.619,
+          "missed": 1633
+        },
+        "price": {
+          "rise": 70.623,
+          "down": 36.455,
+          "other": 36.507,
+          "precision": 55.649,
+          "called_up": 67.272,
+          "missed": 797
+        }
+      },
+      "lower_risk_or_flat": {
+        "n": 13143,
+        "base": {
+          "rise": 9.514,
+          "down": 93.59,
+          "other": 93.582,
+          "precision": 52.409,
+          "called_up": 7.738,
+          "missed": 5069
+        },
+        "price": {
+          "rise": 27.008,
+          "down": 78.638,
+          "other": 78.597,
+          "precision": 48.385,
+          "called_up": 23.792,
+          "missed": 4089
+        }
+      }
+    },
+    "passes_screen": false,
+    "folds": [
+      {
+        "start": "2026-07-01",
+        "last_label": "2026-06-30",
+        "training": 57703,
+        "evaluated": 10306,
+        "base": {
+          "rise": 13.102,
+          "down": 90.743,
+          "other": 90.715,
+          "precision": 53.092,
+          "called_up": 10.984,
+          "missed": 3986
+        },
+        "price": {
+          "rise": 34.794,
+          "down": 73.671,
+          "other": 73.579,
+          "precision": 51.368,
+          "called_up": 30.147,
+          "missed": 2991
+        }
+      },
+      {
+        "start": "2026-10-01",
+        "last_label": "2026-09-30",
+        "training": 68513,
+        "evaluated": 9344,
+        "base": {
+          "rise": 29.917,
+          "down": 81.042,
+          "other": 80.926,
+          "precision": 57.549,
+          "called_up": 24.101,
+          "missed": 3036
+        },
+        "price": {
+          "rise": 49.4,
+          "down": 59.259,
+          "other": 59.318,
+          "precision": 51.208,
+          "called_up": 44.724,
+          "missed": 2192
+        }
+      }
+    ]
+  },
+  {
+    "horizon": 3,
+    "period": "early",
+    "n": 19765,
+    "stocks": 187,
+    "dates": 114,
+    "flat": 30,
+    "baseline": {
+      "rise": 34.257,
+      "down": 74.246,
+      "other": 74.215,
+      "precision": 52.933,
+      "called_up": 29.669,
+      "missed": 5957,
+      "mae_pp": 3.425,
+      "bias_pp": -0.305,
+      "brier": 0.24514
+    },
+    "price": {
+      "rise": 32.778,
+      "down": 71.51,
+      "other": 71.525,
+      "precision": 49.352,
+      "called_up": 30.448,
+      "missed": 6091,
+      "mae_pp": 3.48,
+      "bias_pp": -0.293,
+      "brier": 0.24944
+    },
+    "matched_calls": {
+      "core": {
+        "rise": 34.301,
+        "down": 74.293,
+        "other": 74.253,
+        "precision": 53.001,
+        "called_up": 29.669,
+        "missed": 5953
+      },
+      "reversal": {
+        "rise": 33.804,
+        "down": 73.88,
+        "other": 73.832,
+        "precision": 52.234,
+        "called_up": 29.669,
+        "missed": 5998
+      },
+      "momentum": {
+        "rise": 33.97,
+        "down": 73.993,
+        "other": 73.972,
+        "precision": 52.49,
+        "called_up": 29.669,
+        "missed": 5983
+      },
+      "market": {
+        "rise": 34.091,
+        "down": 74.096,
+        "other": 74.075,
+        "precision": 52.677,
+        "called_up": 29.669,
+        "missed": 5972
+      },
+      "sector": {
+        "rise": 34.091,
+        "down": 74.115,
+        "other": 74.075,
+        "precision": 52.677,
+        "called_up": 29.669,
+        "missed": 5972
+      },
+      "volume": {
+        "rise": 33.948,
+        "down": 73.993,
+        "other": 73.954,
+        "precision": 52.456,
+        "called_up": 29.669,
+        "missed": 5985
+      },
+      "all": {
+        "rise": 33.572,
+        "down": 73.665,
+        "other": 73.636,
+        "precision": 51.876,
+        "called_up": 29.669,
+        "missed": 6019
+      }
+    },
+    "direction_only": {
+      "core": {
+        "rise": 14.524,
+        "down": 89.039,
+        "other": 89.013,
+        "precision": 52.809,
+        "called_up": 12.608,
+        "missed": 7745,
+        "brier": 0.246673
+      },
+      "reversal": {
+        "rise": 16.577,
+        "down": 84.392,
+        "other": 84.361,
+        "precision": 47.292,
+        "called_up": 16.069,
+        "missed": 7559,
+        "brier": 0.249123
+      },
+      "momentum": {
+        "rise": 16.356,
+        "down": 85.928,
+        "other": 85.893,
+        "precision": 49.532,
+        "called_up": 15.138,
+        "missed": 7579,
+        "brier": 0.248123
+      },
+      "market": {
+        "rise": 12.692,
+        "down": 92.486,
+        "other": 92.498,
+        "precision": 58.884,
+        "called_up": 9.881,
+        "missed": 7911,
+        "brier": 0.24794
+      },
+      "sector": {
+        "rise": 14.435,
+        "down": 87.306,
+        "other": 87.304,
+        "precision": 49.044,
+        "called_up": 13.494,
+        "missed": 7753,
+        "brier": 0.247207
+      },
+      "volume": {
+        "rise": 15.892,
+        "down": 86.275,
+        "other": 86.267,
+        "precision": 49.485,
+        "called_up": 14.723,
+        "missed": 7621,
+        "brier": 0.248213
+      },
+      "all": {
+        "rise": 17.349,
+        "down": 87.137,
+        "other": 87.145,
+        "precision": 53.324,
+        "called_up": 14.915,
+        "missed": 7489,
+        "brier": 0.24944
+      }
+    },
+    "diagnostics": {
+      "after_loss": {
+        "n": 10420,
+        "base": {
+          "rise": 25.114,
+          "down": 80.517,
+          "other": 80.523,
+          "precision": 52.737,
+          "called_up": 22.092,
+          "missed": 3620
+        },
+        "price": {
+          "rise": 28.651,
+          "down": 71.834,
+          "other": 71.858,
+          "precision": 46.838,
+          "called_up": 28.378,
+          "missed": 3449
+        }
+      },
+      "other_origins": {
+        "n": 9345,
+        "base": {
+          "rise": 44.713,
+          "down": 67.392,
+          "other": 67.331,
+          "precision": 53.06,
+          "called_up": 38.117,
+          "missed": 2337
+        },
+        "price": {
+          "rise": 37.497,
+          "down": 71.157,
+          "other": 71.161,
+          "precision": 51.78,
+          "called_up": 32.755,
+          "missed": 2642
+        }
+      },
+      "mapped_peers": {
+        "n": 2619,
+        "base": {
+          "rise": 56.218,
+          "down": 53.047,
+          "other": 53.01,
+          "precision": 49.291,
+          "called_up": 51.126,
+          "missed": 514
+        },
+        "price": {
+          "rise": 40.63,
+          "down": 59.626,
+          "other": 59.654,
+          "precision": 45.0,
+          "called_up": 40.473,
+          "missed": 697
+        }
+      },
+      "stress_uptrend": {
+        "n": 1562,
+        "base": {
+          "rise": 52.282,
+          "down": 70.872,
+          "other": 70.833,
+          "precision": 44.444,
+          "called_up": 36.3,
+          "missed": 230
+        },
+        "price": {
+          "rise": 61.618,
+          "down": 47.588,
+          "other": 47.593,
+          "precision": 34.415,
+          "called_up": 55.25,
+          "missed": 185
+        }
+      },
+      "stress_downtrend": {
+        "n": 6533,
+        "base": {
+          "rise": 43.16,
+          "down": 66.657,
+          "other": 66.568,
+          "precision": 54.815,
+          "called_up": 38.145,
+          "missed": 1799
+        },
+        "price": {
+          "rise": 42.338,
+          "down": 71.424,
+          "other": 71.437,
+          "precision": 58.21,
+          "called_up": 35.236,
+          "missed": 1825
+        }
+      },
+      "lower_risk_or_flat": {
+        "n": 11670,
+        "base": {
+          "rise": 27.447,
+          "down": 78.91,
+          "other": 78.916,
+          "precision": 52.977,
+          "called_up": 24.036,
+          "missed": 3928
+        },
+        "price": {
+          "rise": 24.621,
+          "down": 75.689,
+          "other": 75.703,
+          "precision": 46.723,
+          "called_up": 24.447,
+          "missed": 4081
+        }
+      }
+    },
+    "passes_screen": false,
+    "folds": [
+      {
+        "start": "2026-01-01",
+        "last_label": "2025-12-31",
+        "training": 36862,
+        "evaluated": 9809,
+        "base": {
+          "rise": 28.96,
+          "down": 75.272,
+          "other": 75.215,
+          "precision": 40.767,
+          "called_up": 26.333,
+          "missed": 2583
+        },
+        "price": {
+          "rise": 34.213,
+          "down": 68.014,
+          "other": 68.022,
+          "precision": 38.658,
+          "called_up": 32.807,
+          "missed": 2392
+        }
+      },
+      {
+        "start": "2026-04-01",
+        "last_label": "2026-03-30",
+        "training": 47181,
+        "evaluated": 9956,
+        "base": {
+          "rise": 37.806,
+          "down": 72.846,
+          "other": 72.854,
+          "precision": 62.511,
+          "called_up": 32.955,
+          "missed": 3374
+        },
+        "price": {
+          "rise": 31.816,
+          "down": 76.279,
+          "other": 76.297,
+          "precision": 61.643,
+          "called_up": 28.124,
+          "missed": 3699
+        }
+      }
+    ]
+  },
+  {
+    "horizon": 3,
+    "period": "late",
+    "n": 19637,
+    "stocks": 201,
+    "dates": 113,
+    "flat": 36,
+    "baseline": {
+      "rise": 19.147,
+      "down": 88.599,
+      "other": 88.582,
+      "precision": 57.763,
+      "called_up": 14.89,
+      "missed": 7132,
+      "mae_pp": 2.993,
+      "bias_pp": -0.375,
+      "brier": 0.243284
+    },
+    "price": {
+      "rise": 33.624,
+      "down": 71.79,
+      "other": 71.783,
+      "precision": 49.285,
+      "called_up": 30.646,
+      "missed": 5855,
+      "mae_pp": 3.042,
+      "bias_pp": -0.075,
+      "brier": 0.246666
+    },
+    "matched_calls": {
+      "core": {
+        "rise": 19.227,
+        "down": 88.646,
+        "other": 88.646,
+        "precision": 58.003,
+        "called_up": 14.89,
+        "missed": 7125
+      },
+      "reversal": {
+        "rise": 19.068,
+        "down": 88.525,
+        "other": 88.517,
+        "precision": 57.524,
+        "called_up": 14.89,
+        "missed": 7139
+      },
+      "momentum": {
+        "rise": 19.238,
+        "down": 88.664,
+        "other": 88.656,
+        "precision": 58.037,
+        "called_up": 14.89,
+        "missed": 7124
+      },
+      "market": {
+        "rise": 19.295,
+        "down": 88.72,
+        "other": 88.702,
+        "precision": 58.208,
+        "called_up": 14.89,
+        "missed": 7119
+      },
+      "sector": {
+        "rise": 19.125,
+        "down": 88.562,
+        "other": 88.563,
+        "precision": 57.695,
+        "called_up": 14.89,
+        "missed": 7134
+      },
+      "volume": {
+        "rise": 19.193,
+        "down": 88.627,
+        "other": 88.619,
+        "precision": 57.9,
+        "called_up": 14.89,
+        "missed": 7128
+      },
+      "all": {
+        "rise": 19.181,
+        "down": 88.636,
+        "other": 88.609,
+        "precision": 57.866,
+        "called_up": 14.89,
+        "missed": 7129
+      }
+    },
+    "direction_only": {
+      "core": {
+        "rise": 10.6,
+        "down": 93.97,
+        "other": 93.963,
+        "precision": 58.879,
+        "called_up": 8.087,
+        "missed": 7886,
+        "brier": 0.24334
+      },
+      "reversal": {
+        "rise": 10.464,
+        "down": 94.007,
+        "other": 94.0,
+        "precision": 58.715,
+        "called_up": 8.005,
+        "missed": 7898,
+        "brier": 0.24324
+      },
+      "momentum": {
+        "rise": 11.042,
+        "down": 93.905,
+        "other": 93.889,
+        "precision": 59.572,
+        "called_up": 8.326,
+        "missed": 7847,
+        "brier": 0.24322
+      },
+      "market": {
+        "rise": 16.2,
+        "down": 87.95,
+        "other": 87.944,
+        "precision": 52.287,
+        "called_up": 13.918,
+        "missed": 7392,
+        "brier": 0.246982
+      },
+      "sector": {
+        "rise": 10.566,
+        "down": 94.045,
+        "other": 94.037,
+        "precision": 59.1,
+        "called_up": 8.031,
+        "missed": 7889,
+        "brier": 0.243264
+      },
+      "volume": {
+        "rise": 10.577,
+        "down": 94.23,
+        "other": 94.222,
+        "precision": 59.884,
+        "called_up": 7.934,
+        "missed": 7888,
+        "brier": 0.243396
+      },
+      "all": {
+        "rise": 14.216,
+        "down": 88.803,
+        "other": 88.794,
+        "precision": 50.852,
+        "called_up": 12.558,
+        "missed": 7567,
+        "brier": 0.246666
+      }
+    },
+    "diagnostics": {
+      "after_loss": {
+        "n": 10548,
+        "base": {
+          "rise": 18.213,
+          "down": 88.966,
+          "other": 88.942,
+          "precision": 58.959,
+          "called_up": 14.391,
+          "missed": 4019
+        },
+        "price": {
+          "rise": 32.54,
+          "down": 72.62,
+          "other": 72.577,
+          "precision": 50.859,
+          "called_up": 29.807,
+          "missed": 3315
+        }
+      },
+      "other_origins": {
+        "n": 9089,
+        "base": {
+          "rise": 20.322,
+          "down": 88.201,
+          "other": 88.19,
+          "precision": 56.472,
+          "called_up": 15.469,
+          "missed": 3113
+        },
+        "price": {
+          "rise": 34.988,
+          "down": 70.89,
+          "other": 70.919,
+          "precision": 47.564,
+          "called_up": 31.621,
+          "missed": 2540
+        }
+      },
+      "mapped_peers": {
+        "n": 2599,
+        "base": {
+          "rise": 36.32,
+          "down": 74.459,
+          "other": 74.426,
+          "precision": 56.821,
+          "called_up": 30.743,
+          "missed": 796
+        },
+        "price": {
+          "rise": 40.72,
+          "down": 66.318,
+          "other": 66.197,
+          "precision": 52.746,
+          "called_up": 37.13,
+          "missed": 741
+        }
+      },
+      "stress_uptrend": {
+        "n": 1388,
+        "base": {
+          "rise": 41.418,
+          "down": 72.706,
+          "other": 72.77,
+          "precision": 48.899,
+          "called_up": 32.709,
+          "missed": 314
+        },
+        "price": {
+          "rise": 43.097,
+          "down": 54.706,
+          "other": 54.577,
+          "precision": 37.379,
+          "called_up": 44.524,
+          "missed": 305
+        }
+      },
+      "stress_downtrend": {
+        "n": 5116,
+        "base": {
+          "rise": 37.413,
+          "down": 74.77,
+          "other": 74.656,
+          "precision": 62.646,
+          "called_up": 31.763,
+          "missed": 1703
+        },
+        "price": {
+          "rise": 45.204,
+          "down": 56.904,
+          "other": 56.952,
+          "precision": 54.401,
+          "called_up": 44.195,
+          "missed": 1491
+        }
+      },
+      "lower_risk_or_flat": {
+        "n": 13133,
+        "base": {
+          "rise": 8.07,
+          "down": 94.775,
+          "other": 94.768,
+          "precision": 53.136,
+          "called_up": 6.434,
+          "missed": 5115
+        },
+        "price": {
+          "rise": 27.049,
+          "down": 78.435,
+          "other": 78.412,
+          "precision": 47.945,
+          "called_up": 23.902,
+          "missed": 4059
+        }
+      }
+    },
+    "passes_screen": false,
+    "folds": [
+      {
+        "start": "2026-07-01",
+        "last_label": "2026-06-30",
+        "training": 57651,
+        "evaluated": 10297,
+        "base": {
+          "rise": 11.364,
+          "down": 92.61,
+          "other": 92.622,
+          "precision": 54.681,
+          "called_up": 9.129,
+          "missed": 4009
+        },
+        "price": {
+          "rise": 31.13,
+          "down": 74.752,
+          "other": 74.784,
+          "precision": 49.162,
+          "called_up": 27.814,
+          "missed": 3115
+        }
+      },
+      {
+        "start": "2026-10-01",
+        "last_label": "2026-09-30",
+        "training": 68452,
+        "evaluated": 9340,
+        "base": {
+          "rise": 27.338,
+          "down": 84.013,
+          "other": 83.955,
+          "precision": 59.224,
+          "called_up": 21.242,
+          "missed": 3123
+        },
+        "price": {
+          "rise": 36.249,
+          "down": 68.403,
+          "other": 68.346,
+          "precision": 49.398,
+          "called_up": 33.769,
+          "missed": 2740
+        }
+      }
+    ]
+  }
+]
