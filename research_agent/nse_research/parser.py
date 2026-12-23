@@ -7,11 +7,11 @@ from importlib.metadata import version
 
 import pdfplumber
 
-from .profiles import Profile
+from .profiles import Profile, quarter_columns, PERIOD_END
 
 MAX_BYTES = 30 * 1024 * 1024
 MAX_PAGES = 100
-PARSER_VERSION = "pilot1-pdfplumber-" + version("pdfplumber")
+PARSER_VERSION = "pilot1b-pdfplumber-" + version("pdfplumber")
 
 
 class ExtractionError(ValueError):
@@ -74,7 +74,7 @@ def joined(words) -> str:
     return " ".join(w.text for w in words)
 
 
-def extract_table(lines: list[Line], width: float, p: Profile, *, basis_verified: bool = False) -> list[dict]:
+def extract_table(lines: list[Line], width: float, p: Profile, *, basis_verified: bool = False, include_comparatives: bool = False) -> list[dict]:
     page_text = " ".join(line.text for line in lines)
     text = normalized(page_text)
     if p.issuer not in text or p.table not in text:
@@ -103,7 +103,7 @@ def extract_table(lines: list[Line], width: float, p: Profile, *, basis_verified
         elements = [joined(line.region(lo, hi, width)) for line in header_lines]
         header = " ".join(e for e in elements if e)
         norm = normalized(header)
-        start = r"three months ended" if p.symbol == "TCS" else r"(?:quarter|year) ended"
+        start = r"(?:three months|quarter|six months|nine months|twelve months|year) ended"
         matches = list(re.finditer(start, norm))
         if len(matches) != 1 or norm[matches[0].start():] != expected:
             raise ExtractionError("Column dates/durations differ from reviewed layout")
@@ -128,26 +128,31 @@ def extract_table(lines: list[Line], width: float, p: Profile, *, basis_verified
             values.append((token, number(token), words))
         return values
 
-    # Check accounting identity on the intended period, independent of reviewed amounts.
-    parent_amount = amounts(lines[idx])[0]
-    minority = amounts(lines[idx + 1])[0]
     totals = [line for line in lines[:parents[0]] if label(line) == "profit for the period"]
-    if len(totals) != 1 or Decimal(parent_amount[1]) + Decimal(minority[1]) != Decimal(amounts(totals[0])[0][1]):
-        raise ExtractionError("Profit attribution does not reconcile")
-
-    def cell(metric, line, parent):
-        token, value, words = amounts(line)[0]
-        return dict(metric=metric, page=p.page, table=p.table, parent=parent,
-                    row=label(line), column=raw_headers[0], value=value,
+    if len(totals) != 1:
+        raise ExtractionError("Profit total missing or ambiguous")
+    owners, minorities, total = amounts(lines[idx]), amounts(lines[idx+1]), amounts(totals[0])
+    revenues = amounts(lines[rev])
+    def cell(metric, line, parent, values, j, period):
+        token, value, words = values[j]
+        record = dict(metric=metric, page=p.page, table=p.table, parent=parent,
+                    row=label(line), column=raw_headers[j], value=value,
                     raw_value=token, raw_unit="INR_crore", unit="INR_crore",
                     bbox=[round(v, 3) for v in (min(w.x0 for w in words), min(w.top for w in words),
                                                max(w.x1 for w in words), max(w.bottom for w in words))])
+        if include_comparatives or period != PERIOD_END:
+            record["period_end"] = period
+        return record
+    out = []
+    for j, period in (quarter_columns(p) if include_comparatives else quarter_columns(p)[:1]):
+        if Decimal(owners[j][1]) + Decimal(minorities[j][1]) != Decimal(total[j][1]):
+            raise ExtractionError("Profit attribution does not reconcile")
+        out += [cell("revenue_operations", lines[rev], "income statement", revenues, j, period),
+                cell("profit_owners", lines[idx], p.parent, owners, j, period)]
+    return out
 
-    return [cell("revenue_operations", lines[rev], "income statement"),
-            cell("profit_owners", lines[idx], p.parent)]
 
-
-def extract_pdf(raw: bytes, profile: Profile) -> list[dict]:
+def extract_pdf(raw: bytes, profile: Profile, *, include_comparatives=False) -> list[dict]:
     if not raw or len(raw) > MAX_BYTES or not raw.startswith(b"%PDF-"):
         raise ExtractionError("Invalid or oversized PDF")
     try:
@@ -163,7 +168,7 @@ def extract_pdf(raw: bytes, profile: Profile) -> list[dict]:
                         basis_verified = True
                         break
             target = pdf.pages[profile.page - 1]
-            return extract_table(lines_from_page(target), target.width, profile, basis_verified=basis_verified)
+            return extract_table(lines_from_page(target), target.width, profile, basis_verified=basis_verified, include_comparatives=include_comparatives)
     except ExtractionError:
         raise
     except Exception as exc:

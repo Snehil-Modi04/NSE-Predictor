@@ -23,8 +23,8 @@ LATER = "2025-07-10T12:00:00+00:00"
 NOW = "2026-01-01T00:00:00.000000+00:00"
 
 
-def pdf(symbol, *, variant="", revenue=1234, profit=123):
-    p = PROFILES[symbol]
+def pdf(symbol, *, variant="", revenue=1234, profit=123, profile=None):
+    p = profile or PROFILES[symbol]
     b = io.BytesIO()
     c = canvas.Canvas(b, pagesize=(600, 840))
     for page in range(1, max(p.page, p.basis_page or 1)+1):
@@ -71,7 +71,7 @@ def pdf(symbol, *, variant="", revenue=1234, profit=123):
             if variant=="duplicate":
                 row(700, "Revenue from operations", vals(888))
             row(687, "Other income", vals(33))
-            row(665, "Profit for the period", vals(profit+4))
+            row(665, "Profit for the period", [str(profit+4)] + [str(182+2*j) for j in range(count-1)])
             row(630, "Total comprehensive income for the period", vals(999))
             row(600, p.parent.title()+":" if variant!="parent" else "Other profit attributable to:")
             row(584, p.owner.title(), vals(profit) if variant!="empty" else ())

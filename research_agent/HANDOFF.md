@@ -1,6 +1,6 @@
 # Financial research agent handoff · 24 December 2026
 
-## Status
+## Phase 1A status
 
 Phase 0 specifications were merged into main. Phase 1A starts from 2adab9e73359bab95a0dd124ef9c38d14d44a895. This branch adds a local offline ingestion/verification pilot, now validated on both supplied June 2025 PDFs. All changes are inside research_agent. The predictor, weights, scheduler, ranking and prospective evaluation are untouched.
 
@@ -9,14 +9,23 @@ Phase 0 specifications were merged into main. Phase 1A starts from 2adab9e73359b
 - **Phase 1A acceptance passed:** direct downloads originally returned HTTP 403; both user-supplied PDFs subsequently passed the exact-file test. Independent reviewers used pdftotext and verified SHA-256, scope, period, units, pages and amounts. PDFPlumber extracted the four reference cells correctly with no changes to parser code. Real CLI repeat imports preserved receipt and candidate records; review, cutoff filtering, schema validation, page links, public-mode abstention and no-retained-byte checks passed. 17/17 test methods passed (16 synthetic and one exact-file integration, 8.645 s). Test catalogue/attestations were temporary. See [source checks](docs/pilot-source-review.md) and [runbook](docs/phase-1a.md). No verified exact-version public dissemination timestamps or automatic source authenticity; the user must complete operator review for a production local catalogue.
 - **Limitations:** fixed geometry, trusted operator input only, no OS sandbox, no automatic proof of origin/rights, no OCR, no calculation tools beyond deterministic cell parsing/reconciliation, no release timestamp or correction precedence, no full-corpus manifest or dependency lock. Revocation masks data; raw erasure requires authorized local rebuild. Source reviews are development only.
 
+## Phase 1B status
+
+Based on the unmerged Phase 1A branch fda0a43c1b4cefc8b547e1377ec49b772c3b6b75. Independent financial reviewers verified six additional comparative cells in the same uploaded binaries. The exact files yielded all 10 verified cells (five issuer-quarter pairs across three distinct dates), out of 32 slots in the fixed eight-quarter window ending June 2025. 22 gaps remain. Annual and cumulative columns are excluded even if the period end matches.
+
+- Extended parser, configurable reviewed issuer layouts, append-only composite period keys, explicit coverage-sensitive dedup, exact-file reviews and eight-quarter reporting. Existing Phase 1A primary-only records remain readable. For broader coverage of an already registered PDF use a separate private catalogue; do not overwrite earlier receipt or review.
+- Corrections use explicit predecessor ID and a separately supplied, hash-bound operator-reviewed official notice. Only activate after review; preserve branching conflicts and prevent fallback to superseded evidence on revocation. No genuine correction notice supplied; these tests are synthetic. Exact public release time remains unknown. Observed-only is the accepted pilot policy.
+- Independent review identified weak correction evidence binding, stale re-imports and concurrent cutoff replay. Addressed with hash and coverage binding, exact payload/version checks and directory-lock serialization. Lock coordinates supported CLI operations on Linux/Mac; direct SQL and clock changes are outside guarantees.
+- Final test run 25/25 passed in 11.530 seconds (two real-PDF integration tests and 23 synthetic methods). Source templates, [runbook](docs/phase-1b.md) and reproducible tests included. There is no aggregate accuracy estimate, trained model or production catalogue installation. No source PDF or predictor change.
+
 ## Next work
 
 | Priority | Task | Model and effort | Gate |
 | --- | --- | --- | --- |
-| Mandatory | Phase 1B | GPT-6.2 Sol Medium, High for persistent layout failures | Real corrections, publication evidence or observed-only policy, adversarial cases. Expand toward eight quarters after reliable pilot |
-| Mandatory | Phases 2–3 | GPT-6.2 Sol High | Freeze development corpus, compare dense and sparse, deterministic calculation and time gates |
+| Mandatory | Complete Phase 1B corpus coverage | GPT-6.2 Sol Medium, High if a new layout fails | Obtain FY25 Q2, Q3, Q4 authorized consolidated results for each issuer, verify exact bytes and profile, resolve remaining 22 cells with independent checks; keep gaps if missing. Test actual correction notice when available. |
+| Mandatory | Phases 2–3 | GPT-6.2 Sol High | Freeze development corpus, compare dense and sparse retrieval, deterministic calculation and time gates |
 | Mandatory comparisons | Phases 4–6 | GPT-6.2 Sol High, Astra High for unresolved design/review | Controlled hybrid, reranking, bounded controller and verification ablations |
 | Mandatory | Phases 7–8 | GPT-6.2 Sol Medium and Astra High for decisive evaluation | Seal benchmark, satisfy gates, isolated API/UI, Docker and rollback |
 | Optional | Phases 9–10 | Astra High only if evidence warrants | Fine-tuning, multiple agents, MCP |
 
-Phase 1A is complete for its narrow local validation scope. No benchmark results, trained model, production deployment or forecast changes. Phase 0 protocol remains applicable.
+Core ingestion and correction mechanics validated. Full requested corpus and real revision validation remain incomplete. Phase 0 protocol remains applicable.

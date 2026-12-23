@@ -1,12 +1,12 @@
 # Indian equity research agent
 
-**Phase 1A · Local ingestion pilot · 24 December 2026**
+**Phase 1B · Multi-quarter ingestion and versioned evidence · 24 December 2026**
 
 The first useful answer is a comparison of TCS and Infosys over eight explicitly dated quarters. For any cell a reader should be able to open the filing, find its column and row, check the unit and reproduce any calculation. If one quarter is missing, the table must show the gap.
 
-This directory also contains a local ingestion pilot for two June 2025 consolidated statements. Synthetic tests and the exact-file end-to-end integration test pass on the two supplied issuer PDFs. There is no running service, indexed corpus, benchmark score or prediction change.
+This directory also contains a local ingestion pilot for two June 2025 consolidated statements. Both actual-PDF integration tests pass. Ten quarterly values are available out of the 32 requested slots; gaps remain explicit. Corrections and new layout configurations are tested synthetically. There is no running service, indexed corpus, benchmark score or prediction change.
 
-Start with the [Phase 1A runbook](docs/phase-1a.md) and [independent source checks](docs/pilot-source-review.md).
+Start with the [Phase 1B runbook](docs/phase-1b.md), [Phase 1A runbook](docs/phase-1a.md) and [independent source checks](docs/pilot-source-review.md).
 
 | Read in order | Decision it settles |
 | --- | --- |

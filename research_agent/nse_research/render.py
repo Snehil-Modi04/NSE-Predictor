@@ -13,23 +13,24 @@ def markdown(bundle):
         fact = facts[claim["value_id"]]
         cell = cells[fact["cell_id"]]
         doc = docs[cell["document_id"]]
-        values[doc["symbol"], fact["metric"]] = (
+        values[fact["period_end"], doc["symbol"], fact["metric"]] = (
             f'{fact["value"]} [p. {cell["page"]}]({doc["source_url"]}#page={cell["page"]})'
         )
     for gap in bundle["answer"]["gaps"]:
-        key = gap["symbol"], gap["metric"]
+        key = gap["period_end"], gap["symbol"], gap["metric"]
         references = []
         for cid in gap["cell_ids"]:
             cell = cells[cid]
             doc = docs[cell["document_id"]]
             references.append(f'[p. {cell["page"]}]({doc["source_url"]}#page={cell["page"]})')
         values[key] = "Unavailable (" + gap["reason"] + ")" + (" " + ", ".join(references) if references else "")
-    lines = ["June 2025 quarter · consolidated Ind AS · INR crore", "",
+    lines = ["Consolidated Ind AS · discrete quarters · INR crore", "",
              f"Cutoff {bundle['request']['as_of']} · {bundle['request']['mode']} history · {bundle['answer']['status']}",
-             "", "| Issuer | " + " | ".join(LABELS[m] for m in METRICS) + " |",
-             "| --- | ---: | ---: |"]
-    for symbol in PROFILES:
-        lines.append("| " + symbol + " | " + " | ".join(values[symbol,m] for m in METRICS) + " |")
+             "", "| Quarter ended | Issuer | " + " | ".join(LABELS[m] for m in METRICS) + " |",
+             "| --- | --- | ---: | ---: |"]
+    for period in bundle["request"]["quarter_ends"]:
+        for symbol in PROFILES:
+            lines.append("| " + period + " | " + symbol + " | " + " | ".join(values[period,symbol,m] for m in METRICS) + " |")
     if bundle["request"]["mode"] == "public":
         lines.extend(["", "Exact-version public release evidence is unavailable for this pilot."])
     return "\n".join(lines)
