@@ -18,14 +18,24 @@ Based on the unmerged Phase 1A branch fda0a43c1b4cefc8b547e1377ec49b772c3b6b75. 
 - Independent review identified weak correction evidence binding, stale re-imports and concurrent cutoff replay. Addressed with hash and coverage binding, exact payload/version checks and directory-lock serialization. Lock coordinates supported CLI operations on Linux/Mac; direct SQL and clock changes are outside guarantees.
 - Final test run 25/25 passed in 11.530 seconds (two real-PDF integration tests and 23 synthetic methods). Source templates, [runbook](docs/phase-1b.md) and reproducible tests included. There is no aggregate accuracy estimate, trained model or production catalogue installation. No source PDF or predictor change.
 
+## Phase 1C status — 24 December 2026
+
+Built on merged Phase 1B main 652658a6398d423b098a0b41d068144c6215a932 and source checkpoint a0e64a5772eefc7079fa2c05457ba2935f3e2dd3. All Phase 1C edits are inside research_agent. No predictor file, model weight, forecast, ranking, scheduler, ledger, or news logic changed.
+
+- Operator network observations: NSE equity CSV 2,663 rows (2,459 EQ / 171 BE / 33 BZ); corporate endpoint and NSE PDF failed, BSE returned only application shell, TCS direct PDF returned 403. Five-symbol yfinance probe gave inconsistent metrics/currency and empty cash flows. Two TCS values matched official results; INFY June 2025 values unavailable. No permission for automated Yahoo collection/retention established.
+- Implemented: preserve EQ/BE/BZ, strict registry identities; prespecified purposive 50-symbol sample (ten broad buckets, five each), exact-byte registry binding and fail-closed EQ resolution. Optional pinned secondary adapter; separate private append-only SQLite snapshots and attempts, version/source metadata, fixed eight-quarter missing/empty/absent/null coverage, per-bucket planned denominators, bounded per-issuer worker, rate-limit circuit breaker, incremental resume and distinct run IDs. No historical source-time inference and no data integration into verified evidence.
+- Verified: 37/37 unittest methods passed in 11.687 s on Python 3.12.16 Linux, including the two exact-PDF tests and synthetic 50-company end-to-end resume, 400-slot denominator, rate limits, failure bounds and private-path checks. Also ran an offline pandas 2.2.3 DataFrame normalization smoke test. Same 10/32 official cells verified, 22 explicit gaps. No actual 50-company Yahoo data fetched, no real registry file available in this execution environment, no Mac or live worker test, no API cost, no model training. The broad bucket labels and membership design require review; not a random or representative population sample. Source rights, native unit/scope, exact publication/revision times and live worker response behavior remain unknown. The secondary harness is gated and does not constitute a verified filing corpus.
+- Read [Phase 1C runbook](docs/phase-1c.md) and [secondary pilot](docs/secondary-pilot.md). Independent specialist review was requested but not completed in this execution; keep the PR as a draft pending review and remaining corpus work.
+
 ## Next work
 
 | Priority | Task | Model and effort | Gate |
 | --- | --- | --- | --- |
-| Mandatory | Complete Phase 1B corpus coverage | GPT-6.2 Sol Medium, High if a new layout fails | Obtain FY25 Q2, Q3, Q4 authorized consolidated results for each issuer, verify exact bytes and profile, resolve remaining 22 cells with independent checks; keep gaps if missing. Test actual correction notice when available. |
+| Mandatory | Phase 1 corpus/source gate | GPT-6.2 Sol Medium; Astra High if competing source policies need resolution | Bind real NSE registry and validate roster offline; establish rights and availability for an official-source cross-sector corpus, obtain missing authorized originals, independently verify exact bytes and financial labels; preserve gaps. Test actual correction notice when available. |
+| Optional | Secondary live coverage pilot | GPT-6.2 Sol Instant for routine operation, Sol Medium for failure analysis | Run only with documented access and retention authorization; measure actual coverage, independently compare any reported values. No promotion by default. |
 | Mandatory | Phases 2–3 | GPT-6.2 Sol High | Freeze development corpus, compare dense and sparse retrieval, deterministic calculation and time gates |
 | Mandatory comparisons | Phases 4–6 | GPT-6.2 Sol High, Astra High for unresolved design/review | Controlled hybrid, reranking, bounded controller and verification ablations |
 | Mandatory | Phases 7–8 | GPT-6.2 Sol Medium and Astra High for decisive evaluation | Seal benchmark, satisfy gates, isolated API/UI, Docker and rollback |
 | Optional | Phases 9–10 | Astra High only if evidence warrants | Fine-tuning, multiple agents, MCP |
 
-Core ingestion and correction mechanics validated. Full requested corpus and real revision validation remain incomplete. Phase 0 protocol remains applicable.
+Core ingestion, correction mechanics and offline secondary coverage harness validated. Full requested corpus and real revision validation remain incomplete. Phase 0 protocol remains applicable.
