@@ -1,25 +1,31 @@
-# Phase 0 handoff · 24 December 2026
+# Financial research agent handoff · 24 December 2026
 
-Baseline reviewed at main commit 119fda3f64aac3a3e7bc4e9519d55f9e8c18fce0, including README, CORE, the protected evaluation, saved forecast and news code, and financial input files. All work is confined to research_agent on branch research-agent-phase-0. No predictor checkout changes are needed to read these specifications.
+## Phase 1A status
 
-## Completed
+Phase 0 specifications were merged into main. Phase 1A starts from 2adab9e73359bab95a0dd124ef9c38d14d44a895. This branch adds a local offline ingestion/verification pilot, now validated on both supplied June 2025 PDFs. All changes are inside research_agent. The predictor, weights, scheduler, ranking and prospective evaluation are untouched.
 
-- Decided on an isolated local evidence store and one bounded controller. Defined the trust boundary, permitted export fields, clock semantics, accounting rules and future tools.
-- Created v0.1 machine-readable pilot contracts with synthetic positive and rejection fixtures. The two independent design reviews identified outcome enrichment of saved forecasts, tracking-state bias, repeated profit labels and correlated evaluation questions. These risks are addressed in the specifications.
-- Drafted an evaluation protocol with 150 development and 50 sealed items. No items have been labelled. The June 2025 TCS and Infosys examples are development material.
-- Phase 0 checks cover schema validity, four example payloads, 19 invalid mutations, sample timestamp eligibility, citation dependencies, decimal growth, local links and split arithmetic. See [contract checks](contracts/README.md). Examples are synthetic. No live database, running adapter, real ingestion, neural retrieval or end-to-end model was tested.
+- **Implemented:** two issuer-specific table extractors using PDF geometry, scope/period/unit/parent checks, profit reconciliation, bounded subprocess, hash deduplication, append-only SQLite, optional authorized private raw retention, exact-hash review, time-gated read-only compare, conflict and gap reporting, JSON Schema validation and Markdown output. All public publication times remain unknown.
+- **Verified:** independent source reviews and architect page inspection established the four reference values in [pilot-source-review.md](docs/pilot-source-review.md). Independent code review identified arbitrary historical receipt, ambiguous cells, non-atomic initialization and catalogue privacy issues. Fixed these. 16 unittest methods passed (including malformed-layout subcases). A synthetic CLI ingestion→review→compare check passed; public mode abstained. No API charges or model training.
+- **Phase 1A acceptance passed:** direct downloads originally returned HTTP 403; both user-supplied PDFs subsequently passed the exact-file test. Independent reviewers used pdftotext and verified SHA-256, scope, period, units, pages and amounts. PDFPlumber extracted the four reference cells correctly with no changes to parser code. Real CLI repeat imports preserved receipt and candidate records; review, cutoff filtering, schema validation, page links, public-mode abstention and no-retained-byte checks passed. 17/17 test methods passed (16 synthetic and one exact-file integration, 8.645 s). Test catalogue/attestations were temporary. See [source checks](docs/pilot-source-review.md) and [runbook](docs/phase-1a.md). No verified exact-version public dissemination timestamps or automatic source authenticity; the user must complete operator review for a production local catalogue.
+- **Limitations:** fixed geometry, trusted operator input only, no OS sandbox, no automatic proof of origin/rights, no OCR, no calculation tools beyond deterministic cell parsing/reconciliation, no release timestamp or correction precedence, no full-corpus manifest or dependency lock. Revocation masks data; raw erasure requires authorized local rebuild. Source reviews are development only.
 
-## Next work in priority order
+## Phase 1B status
 
-| Phase | Priority and recommended model | Acceptance before moving on |
-| --- | --- | --- |
-| 1A | Mandatory · GPT-6.2 Sol Medium | Approve use of two June 2025 consolidated filings, one per issuer. Preserve hashes, source, permission record, exact release evidence or unknown, UTC receipt and parser version. Extract revenue and profit attributable to owners with one-based PDF pages and full header paths. Independently check all four cells |
-| 1B | Mandatory · GPT-6.2 Sol Medium, High for persistent table failures | Repeat import without duplicates. Preserve corrections. Test wrong column, scope, unit, page, future version, injection, missing source and late receipt. Show the two-issuer table with clickable citations and explicit gaps before scaling to eight quarters |
-| 2–3 | Mandatory · GPT-6.2 Sol High | Freeze a development snapshot. Compare BM25 and dense retrieval. Validate deterministic calculations, citations, refusal and time gates. Complete the agreed eight-quarter comparison, disclosing unavailable margins |
-| 4–6 | Mandatory comparisons · GPT-6.2 Sol High | Run hybrid, reranking and bounded controller ablations. Fail closed on bad evidence. Use GPT-6.3 Astra High for unresolved design or critical review only |
-| 7–8 | Mandatory · GPT-6.2 Sol Medium for experiments and UI, Astra High for the release review | Seal independent evaluation before scoring. Apply the registered gates. Test isolated Docker deployment, source inspection, trace redaction, rollback and predictor invariance |
-| 9–10 | Optional · decide with GPT-6.3 Astra High only on new evidence | Fine-tuning, multiple agents and tool transport require measured need, separate training data where applicable and a new validation budget |
+Based on the unmerged Phase 1A branch fda0a43c1b4cefc8b547e1377ec49b772c3b6b75. Independent financial reviewers verified six additional comparative cells in the same uploaded binaries. The exact files yielded all 10 verified cells (five issuer-quarter pairs across three distinct dates), out of 32 slots in the fixed eight-quarter window ending June 2025. 22 gaps remain. Annual and cumulative columns are excluded even if the period end matches.
 
-**Stop conditions.** Do not invent a public release instant, substitute a standalone or annual value, or skip an unresolved cell. If an approved source lacks provable release time, run observed history only for that version and disclose the limitation. If the proposed PDF layout cannot be extracted reliably, quarantine the row and collect a reviewed example before expanding coverage.
+- Extended parser, configurable reviewed issuer layouts, append-only composite period keys, explicit coverage-sensitive dedup, exact-file reviews and eight-quarter reporting. Existing Phase 1A primary-only records remain readable. For broader coverage of an already registered PDF use a separate private catalogue; do not overwrite earlier receipt or review.
+- Corrections use explicit predecessor ID and a separately supplied, hash-bound operator-reviewed official notice. Only activate after review; preserve branching conflicts and prevent fallback to superseded evidence on revocation. No genuine correction notice supplied; these tests are synthetic. Exact public release time remains unknown. Observed-only is the accepted pilot policy.
+- Independent review identified weak correction evidence binding, stale re-imports and concurrent cutoff replay. Addressed with hash and coverage binding, exact payload/version checks and directory-lock serialization. Lock coordinates supported CLI operations on Linux/Mac; direct SQL and clock changes are outside guarantees.
+- Final test run 25/25 passed in 11.530 seconds (two real-PDF integration tests and 23 synthetic methods). Source templates, [runbook](docs/phase-1b.md) and reproducible tests included. There is no aggregate accuracy estimate, trained model or production catalogue installation. No source PDF or predictor change.
 
-**Remaining decisions.** Verify permitted retention, exact release records and issuer-specific margin definitions against the source versions. Confirm target hardware cost and latency empirically. No paid services, API keys, predictor retraining, forecast comparison, holdout access, deployment or merge are required for Phase 1A.
+## Next work
+
+| Priority | Task | Model and effort | Gate |
+| --- | --- | --- | --- |
+| Mandatory | Complete Phase 1B corpus coverage | GPT-6.2 Sol Medium, High if a new layout fails | Obtain FY25 Q2, Q3, Q4 authorized consolidated results for each issuer, verify exact bytes and profile, resolve remaining 22 cells with independent checks; keep gaps if missing. Test actual correction notice when available. |
+| Mandatory | Phases 2–3 | GPT-6.2 Sol High | Freeze development corpus, compare dense and sparse retrieval, deterministic calculation and time gates |
+| Mandatory comparisons | Phases 4–6 | GPT-6.2 Sol High, Astra High for unresolved design/review | Controlled hybrid, reranking, bounded controller and verification ablations |
+| Mandatory | Phases 7–8 | GPT-6.2 Sol Medium and Astra High for decisive evaluation | Seal benchmark, satisfy gates, isolated API/UI, Docker and rollback |
+| Optional | Phases 9–10 | Astra High only if evidence warrants | Fine-tuning, multiple agents, MCP |
+
+Core ingestion and correction mechanics validated. Full requested corpus and real revision validation remain incomplete. Phase 0 protocol remains applicable.

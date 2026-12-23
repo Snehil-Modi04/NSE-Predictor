@@ -1,0 +1,28 @@
+{
+  "document_id": "FILL_FROM_INGEST",
+  "sha256": "FILL_EXACT_FILE_SHA256",
+  "reviewer": "FILL_REVIEWER_ID",
+  "source_url": "https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q1/documents/q1-fy26-financial-results-auditorsreports.pdf",
+  "cells": [
+    {
+      "metric": "revenue_operations",
+      "page": 13,
+      "table": "statement of consolidated audited results",
+      "parent": "income statement",
+      "row": "revenue from operations",
+      "column": "quarter ended june 30 2025 audited",
+      "value": "42279",
+      "unit": "INR_crore"
+    },
+    {
+      "metric": "profit_owners",
+      "page": 13,
+      "table": "statement of consolidated audited results",
+      "parent": "profit attributable to",
+      "row": "owners of the company",
+      "column": "quarter ended june 30 2025 audited",
+      "value": "6921",
+      "unit": "INR_crore"
+    }
+  ]
+}
