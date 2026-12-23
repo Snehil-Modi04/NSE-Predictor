@@ -1,6 +1,8 @@
 """Optional public feed refresh. Append first-seen observations without revising history."""
 from pathlib import Path
 import sys,csv,io,json,re,html
+import time
+from urllib.error import HTTPError, URLError
 from urllib.request import Request,urlopen
 from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree
@@ -18,6 +20,24 @@ def download(url):
         b=stream.read(3_000_001)
         if len(b)>3_000_000:raise ValueError('Feed exceeded size limit')
         return b
+
+def fetch_fred(get, url):
+    """Retry temporary read failures without changing first-receipt timestamps."""
+    delays=(1, 2, 4)
+    for attempt in range(len(delays)+1):
+        try:
+            return get(url)
+        except HTTPError as exc:
+            if exc.code not in (408, 500, 502, 503, 504) or attempt==len(delays):
+                raise
+            exc.close()
+        except URLError as exc:
+            if not isinstance(exc.reason, (TimeoutError, ConnectionError)) or attempt==len(delays):
+                raise
+        except (TimeoutError, ConnectionError):
+            if attempt==len(delays):
+                raise
+        time.sleep(delays[attempt])
 
 def notices(raw,names,clock):
     if b'<!DOCTYPE' in raw.upper():raise ValueError('Unsupported RSS document')
@@ -71,7 +91,7 @@ def update(get=download):
     def getseries(k):
         try:
             series_id='DEXINUS' if k=='USDINR' else k
-            data=get('https://fred.stlouisfed.org/graph/fredgraph.csv?id='+series_id+'&cosd='+begin)
+            data=fetch_fred(get, 'https://fred.stlouisfed.org/graph/fredgraph.csv?id='+series_id+'&cosd='+begin)
             series=pd.read_csv(io.BytesIO(data),index_col=0,parse_dates=True,na_values=['.'])
             observed=market.now()
             s=series[series_id].dropna().sort_index()
