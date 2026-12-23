@@ -150,3 +150,5 @@ table{font-size:13px}td,th{padding:10px 7px}footer{gap:10px}footer span:last-chi
 .release{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #riskNote{background:#fff4e0;border-color:#d59021;color:#77500c}
 @media(max-width:610px){#research{padding:0 14px 14px}#researchTabs{display:grid;grid-template-columns:auto auto;height:auto;gap:0 12px}#researchTabs button{height:40px;font-size:13px}.intelPanel .facts{grid-template-columns:1fr}}
+
+.forecastReason{white-space:normal;text-align:left;margin:10px 0 16px;line-height:1.5;overflow-wrap:anywhere}.forecastReason summary{cursor:pointer;font-size:13px;color:#2853db}.forecastReason h3{margin:0 0 6px;font-size:16px}
