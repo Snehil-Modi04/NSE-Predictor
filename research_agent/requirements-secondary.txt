@@ -1,0 +1,2 @@
+# Optional, isolated research-only environment; never install into predictor.
+yfinance==1.2.0
