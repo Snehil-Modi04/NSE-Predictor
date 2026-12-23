@@ -1,0 +1,533 @@
+[
+  {
+    "stocks": 201,
+    "first": "2026-07-01",
+    "last": "2026-12-15",
+    "session": 1,
+    "method": "threshold",
+    "threshold": 0.509177743937096,
+    "dates": 116,
+    "baseline": {
+      "n": 20177,
+      "actual_up": 45.284,
+      "called_up": 22.897,
+      "rise": 26.311,
+      "other": 79.928,
+      "precision": 52.035,
+      "accuracy": 55.648
+    },
+    "candidate": {
+      "n": 20177,
+      "actual_up": 45.284,
+      "called_up": 18.551,
+      "rise": 21.615,
+      "other": 83.986,
+      "precision": 52.765,
+      "accuracy": 55.742
+    },
+    "gain95": [
+      [
+        -5.381,
+        -3.996
+      ],
+      [
+        2.979,
+        5.251
+      ]
+    ],
+    "validation": {
+      "n": 20317,
+      "actual_up": 46.592,
+      "called_up": 32.638,
+      "rise": 36.024,
+      "other": 70.316,
+      "precision": 51.425,
+      "accuracy": 54.339
+    },
+    "validation_base": {
+      "n": 20317,
+      "actual_up": 46.592,
+      "called_up": 37.2,
+      "rise": 41.306,
+      "other": 66.381,
+      "precision": 51.733,
+      "accuracy": 54.698
+    },
+    "at55_validation": 0.4809541760816605,
+    "target_test": {
+      "n": 20177,
+      "actual_up": 45.284,
+      "called_up": 36.398,
+      "rise": 40.385,
+      "other": 66.902,
+      "precision": 50.245,
+      "accuracy": 54.894
+    },
+    "minimum_other": 79.928,
+    "qualified": false,
+    "turnover": {
+      "low": {
+        "n": 4429,
+        "actual_up": 42.741,
+        "called_up": 20.546,
+        "rise": 26.677,
+        "other": 84.03,
+        "precision": 55.495,
+        "accuracy": 59.517
+      },
+      "mid": {
+        "n": 8268,
+        "actual_up": 45.489,
+        "called_up": 21.396,
+        "rise": 24.222,
+        "other": 80.963,
+        "precision": 51.498,
+        "accuracy": 55.152
+      },
+      "high": {
+        "n": 7480,
+        "actual_up": 46.564,
+        "called_up": 25.949,
+        "rise": 28.366,
+        "other": 76.157,
+        "precision": 50.902,
+        "accuracy": 53.904
+      }
+    },
+    "missed": {
+      "n": 6733,
+      "stock1": -0.00109,
+      "market1": -0.00202,
+      "breadth": 0.41097,
+      "market5": -0.0006,
+      "market20": 0.006,
+      "ranker5": -0.01368,
+      "turnover_rank": 0.07297,
+      "vol20": 0.02415,
+      "location": 0.41319,
+      "rel_volume5": 0.97987,
+      "rsi14": 0.49594,
+      "macd_hist": -3e-05,
+      "gap": 0.00262,
+      "body": -0.00364,
+      "relative5": 0.00276,
+      "beta": 1.02081
+    },
+    "correct_other": {
+      "n": 8824,
+      "stock1": 0.00118,
+      "market1": -0.00163,
+      "breadth": 0.41569,
+      "market5": -0.00069,
+      "market20": 0.00672,
+      "ranker5": -0.02931,
+      "turnover_rank": 0.04671,
+      "vol20": 0.0242,
+      "location": 0.44943,
+      "rel_volume5": 0.9741,
+      "rsi14": 0.50502,
+      "macd_hist": 0.0005,
+      "gap": 0.00256,
+      "body": -0.00131,
+      "relative5": 0.00524,
+      "beta": 1.02175
+    },
+    "missed_on_broad_rallies": 798,
+    "broad_rally_sessions": 12,
+    "signed_error_pp": -0.1545,
+    "reorder": {
+      "model": "trees0.25",
+      "validation": {
+        "n": 20317,
+        "actual_up": 46.592,
+        "called_up": 37.2,
+        "rise": 41.316,
+        "other": 66.39,
+        "precision": 51.746,
+        "accuracy": 54.708
+      },
+      "test": {
+        "n": 20177,
+        "actual_up": 45.284,
+        "called_up": 22.897,
+        "rise": 26.332,
+        "other": 79.946,
+        "precision": 52.078,
+        "accuracy": 55.667
+      },
+      "gain95": [
+        [
+          -0.089,
+          0.127
+        ],
+        [
+          -0.073,
+          0.107
+        ]
+      ]
+    },
+    "rolling55": {
+      "n": 20177,
+      "actual_up": 45.284,
+      "called_up": 46.994,
+      "rise": 50.607,
+      "other": 55.996,
+      "precision": 48.766,
+      "accuracy": 53.556
+    }
+  },
+  {
+    "stocks": 201,
+    "first": "2026-07-01",
+    "last": "2026-12-15",
+    "session": 2,
+    "method": "threshold",
+    "threshold": 0.5088766342924119,
+    "dates": 116,
+    "baseline": {
+      "n": 20164,
+      "actual_up": 45.051,
+      "called_up": 17.343,
+      "rise": 21.268,
+      "other": 85.875,
+      "precision": 55.247,
+      "accuracy": 56.769
+    },
+    "candidate": {
+      "n": 20164,
+      "actual_up": 45.051,
+      "called_up": 13.554,
+      "rise": 16.733,
+      "other": 89.052,
+      "precision": 55.617,
+      "accuracy": 56.472
+    },
+    "gain95": [
+      [
+        -5.875,
+        -3.181
+      ],
+      [
+        2.113,
+        4.318
+      ]
+    ],
+    "validation": {
+      "n": 20298,
+      "actual_up": 46.724,
+      "called_up": 28.978,
+      "rise": 32.391,
+      "other": 74.015,
+      "precision": 52.227,
+      "accuracy": 54.567
+    },
+    "validation_base": {
+      "n": 20298,
+      "actual_up": 46.724,
+      "called_up": 33.634,
+      "rise": 37.347,
+      "other": 69.623,
+      "precision": 51.882,
+      "accuracy": 54.542
+    },
+    "at55_validation": 0.4736828626078329,
+    "target_test": {
+      "n": 20164,
+      "actual_up": 45.051,
+      "called_up": 36.61,
+      "rise": 41.391,
+      "other": 67.31,
+      "precision": 50.935,
+      "accuracy": 55.634
+    },
+    "minimum_other": 85.875,
+    "qualified": false,
+    "turnover": {
+      "low": {
+        "n": 4423,
+        "actual_up": 43.5,
+        "called_up": 15.103,
+        "rise": 20.218,
+        "other": 88.836,
+        "precision": 58.234,
+        "accuracy": 58.987
+      },
+      "mid": {
+        "n": 8264,
+        "actual_up": 44.506,
+        "called_up": 15.574,
+        "rise": 18.733,
+        "other": 86.96,
+        "precision": 53.535,
+        "accuracy": 56.595
+      },
+      "high": {
+        "n": 7477,
+        "actual_up": 46.569,
+        "called_up": 20.623,
+        "rise": 24.526,
+        "other": 82.778,
+        "precision": 55.383,
+        "accuracy": 55.651
+      }
+    },
+    "missed": {
+      "n": 7152,
+      "stock1": -0.0008,
+      "market1": -0.00161,
+      "breadth": 0.41861,
+      "market5": -0.00154,
+      "market20": 0.00596,
+      "ranker5": -0.01323,
+      "turnover_rank": 0.06837,
+      "vol20": 0.02394,
+      "location": 0.42116,
+      "rel_volume5": 1.00195,
+      "rsi14": 0.49471,
+      "macd_hist": -0.00016,
+      "gap": 0.00258,
+      "body": -0.00331,
+      "relative5": 0.00229,
+      "beta": 1.00454
+    },
+    "correct_other": {
+      "n": 9515,
+      "stock1": 0.00133,
+      "market1": -0.00109,
+      "breadth": 0.42561,
+      "market5": 0.00028,
+      "market20": 0.00693,
+      "ranker5": -0.02676,
+      "turnover_rank": 0.0519,
+      "vol20": 0.02419,
+      "location": 0.44816,
+      "rel_volume5": 0.99436,
+      "rsi14": 0.50114,
+      "macd_hist": 0.00045,
+      "gap": 0.00252,
+      "body": -0.00112,
+      "relative5": 0.00407,
+      "beta": 1.02267
+    },
+    "missed_on_broad_rallies": 1180,
+    "broad_rally_sessions": 14,
+    "signed_error_pp": -0.2573,
+    "reorder": {
+      "model": "trees0.5",
+      "validation": {
+        "n": 20298,
+        "actual_up": 46.724,
+        "called_up": 33.634,
+        "rise": 37.263,
+        "other": 69.549,
+        "precision": 51.765,
+        "accuracy": 54.463
+      },
+      "test": {
+        "n": 20164,
+        "actual_up": 45.051,
+        "called_up": 17.343,
+        "rise": 20.993,
+        "other": 85.65,
+        "precision": 54.532,
+        "accuracy": 56.522
+      },
+      "gain95": [
+        [
+          -0.464,
+          -0.106
+        ],
+        [
+          -0.377,
+          -0.088
+        ]
+      ]
+    },
+    "rolling55": {
+      "n": 20164,
+      "actual_up": 45.051,
+      "called_up": 47.768,
+      "rise": 52.279,
+      "other": 55.93,
+      "precision": 49.304,
+      "accuracy": 54.285
+    }
+  },
+  {
+    "stocks": 201,
+    "first": "2026-07-01",
+    "last": "2026-12-15",
+    "session": 3,
+    "method": "threshold",
+    "threshold": 0.5053780255297008,
+    "dates": 116,
+    "baseline": {
+      "n": 20151,
+      "actual_up": 44.683,
+      "called_up": 15.205,
+      "rise": 19.391,
+      "other": 88.176,
+      "precision": 56.984,
+      "accuracy": 57.441
+    },
+    "candidate": {
+      "n": 20151,
+      "actual_up": 44.683,
+      "called_up": 12.972,
+      "rise": 16.981,
+      "other": 90.266,
+      "precision": 58.493,
+      "accuracy": 57.521
+    },
+    "gain95": [
+      [
+        -3.269,
+        -1.52
+      ],
+      [
+        1.375,
+        2.915
+      ]
+    ],
+    "validation": {
+      "n": 20279,
+      "actual_up": 46.363,
+      "called_up": 28.537,
+      "rise": 33.216,
+      "other": 75.508,
+      "precision": 53.966,
+      "accuracy": 55.9
+    },
+    "validation_base": {
+      "n": 20279,
+      "actual_up": 46.363,
+      "called_up": 30.874,
+      "rise": 35.737,
+      "other": 73.329,
+      "precision": 53.666,
+      "accuracy": 55.9
+    },
+    "at55_validation": 0.47264016862643354,
+    "target_test": {
+      "n": 20151,
+      "actual_up": 44.683,
+      "called_up": 34.534,
+      "rise": 40.104,
+      "other": 69.965,
+      "precision": 51.89,
+      "accuracy": 56.623
+    },
+    "minimum_other": 88.176,
+    "qualified": false,
+    "turnover": {
+      "low": {
+        "n": 4418,
+        "actual_up": 42.372,
+        "called_up": 11.023,
+        "rise": 15.598,
+        "other": 92.341,
+        "precision": 59.959,
+        "accuracy": 59.823
+      },
+      "mid": {
+        "n": 8258,
+        "actual_up": 43.57,
+        "called_up": 12.558,
+        "rise": 15.759,
+        "other": 89.914,
+        "precision": 54.677,
+        "accuracy": 57.605
+      },
+      "high": {
+        "n": 7475,
+        "actual_up": 47.278,
+        "called_up": 20.602,
+        "rise": 25.099,
+        "other": 83.431,
+        "precision": 57.597,
+        "accuracy": 55.853
+      }
+    },
+    "missed": {
+      "n": 7258,
+      "stock1": -0.00091,
+      "market1": -0.00136,
+      "breadth": 0.42469,
+      "market5": -0.00124,
+      "market20": 0.00582,
+      "ranker5": -0.01811,
+      "turnover_rank": 0.06474,
+      "vol20": 0.02407,
+      "location": 0.42389,
+      "rel_volume5": 1.00239,
+      "rsi14": 0.49395,
+      "macd_hist": -0.0002,
+      "gap": 0.00247,
+      "body": -0.0033,
+      "relative5": 0.00146,
+      "beta": 1.00353
+    },
+    "correct_other": {
+      "n": 9829,
+      "stock1": 0.00129,
+      "market1": -0.0007,
+      "breadth": 0.43219,
+      "market5": 0.00064,
+      "market20": 0.00705,
+      "ranker5": -0.02923,
+      "turnover_rank": 0.04464,
+      "vol20": 0.02422,
+      "location": 0.44315,
+      "rel_volume5": 0.99458,
+      "rsi14": 0.49983,
+      "macd_hist": 0.00042,
+      "gap": 0.00272,
+      "body": -0.00136,
+      "relative5": 0.00369,
+      "beta": 1.02797
+    },
+    "missed_on_broad_rallies": 1289,
+    "broad_rally_sessions": 17,
+    "signed_error_pp": -0.3475,
+    "reorder": {
+      "model": "trees0.25",
+      "validation": {
+        "n": 20279,
+        "actual_up": 46.363,
+        "called_up": 30.869,
+        "rise": 35.641,
+        "other": 73.255,
+        "precision": 53.53,
+        "accuracy": 55.816
+      },
+      "test": {
+        "n": 20151,
+        "actual_up": 44.683,
+        "called_up": 15.205,
+        "rise": 19.469,
+        "other": 88.239,
+        "precision": 57.213,
+        "accuracy": 57.511
+      },
+      "gain95": [
+        [
+          -0.1,
+          0.257
+        ],
+        [
+          -0.079,
+          0.208
+        ]
+      ]
+    },
+    "rolling55": {
+      "n": 20151,
+      "actual_up": 44.683,
+      "called_up": 47.05,
+      "rise": 52.366,
+      "other": 57.244,
+      "precision": 49.731,
+      "accuracy": 55.064
+    }
+  }
+]
