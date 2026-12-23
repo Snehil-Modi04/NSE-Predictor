@@ -1,0 +1,28 @@
+{
+  "document_id": "FILL_FROM_INGEST",
+  "sha256": "FILL_EXACT_FILE_SHA256",
+  "reviewer": "FILL_REVIEWER_ID",
+  "source_url": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/q1/IND%20AS/Consolidated.pdf",
+  "cells": [
+    {
+      "metric": "revenue_operations",
+      "page": 2,
+      "table": "consolidated interim statement of profit and loss",
+      "parent": "income statement",
+      "row": "revenue from operations",
+      "column": "three months ended june 30 2025",
+      "value": "63437",
+      "unit": "INR_crore"
+    },
+    {
+      "metric": "profit_owners",
+      "page": 2,
+      "table": "consolidated interim statement of profit and loss",
+      "parent": "profit for the period attributable to",
+      "row": "shareholders of the company",
+      "column": "three months ended june 30 2025",
+      "value": "12760",
+      "unit": "INR_crore"
+    }
+  ]
+}
