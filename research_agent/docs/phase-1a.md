@@ -1,6 +1,6 @@
 # Phase 1A local pilot
 
-**Implementation complete for the narrow pilot; authentic binary validation pending.**
+**Phase 1A validated on the two supplied issuer PDFs.**
 
 Everything runs in the separate research_agent directory. There is no dependency on the predictor, no model download, no retraining and no connection to the predictor database. The CLI runs offline on authorized local copies of two specified PDFs. It does not accept arbitrary URLs, SQL or code.
 
@@ -56,4 +56,16 @@ Revocation excludes the document irrespective of historical cutoff. The append-o
 - Parsing has size/page/word limits and a timed subprocess with reduced environment. It is not an OS sandbox. Do not accept external untrusted files in an API before adding process-level resource isolation.
 - Only these two June 2025 layouts are supported. Scans and changed layouts can fail closed. No OCR, automatic correction precedence, broader document ingestion or other metrics yet.
 - A local hash identifies bytes without independently proving who published them or that an operator performed a review. Verify source and permissions before use.
-- To fully validate Phase 1A, run ingestion on both authentic PDFs, check all four values and anchors, confirm idempotency with the same bytes, review exact hashes and confirm four source-backed observed-history claims. A mismatch blocks the document.
+- The exact-file regression below passed with both supplied PDFs. It checks the tested bytes against the recorded input hashes and checks all four values and anchors against independently verified references. A different byte version requires its own source review. A production human/operator review of the local originals remains required.
+
+## Reproduce the exact-file regression
+
+Run from research_agent with the two authorized original files outside the checkout.
+
+```bash
+NSE_RESEARCH_TCS_PDF="$HOME/Downloads/Consolidated.pdf" \
+NSE_RESEARCH_INFY_PDF="$HOME/Downloads/q1-fy26-financial-results-auditorsreports.pdf" \
+python -m unittest discover -s tests -v
+```
+
+Change the paths if you renamed the files. On the 24 December 2026 validation run, all 17 tests passed (16 synthetic methods and one exact-file end-to-end integration test). The latter verifies the exact hashes, extracted anchors and values, identical import and review records on repeats, two documents/four cells/two reviews, no extra PDF blobs, no claims before registration or review, stable cutoff results after approval, four schema-validated claims with page links, and public-mode abstention. The catalogue and validation attestations are temporary; this does not install or approve documents in the user's production catalogue. No PDF binaries are included in the test or Git.
