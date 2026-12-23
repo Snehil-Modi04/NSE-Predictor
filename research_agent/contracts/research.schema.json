@@ -1,0 +1,870 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nse-predictor:research:0.1",
+  "title": "Research v0.1 · pilot exchange payloads",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/bundle"
+    },
+    {
+      "$ref": "#/$defs/export"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "time": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "date": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10,
+      "format": "date"
+    },
+    "decimal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "url": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "symbol": {
+      "enum": [
+        "TCS",
+        "INFY"
+      ]
+    },
+    "metric": {
+      "enum": [
+        "revenue_operations",
+        "profit_owners",
+        "operating_margin_reported"
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "question",
+        "as_of",
+        "mode",
+        "symbols",
+        "quarter_ends",
+        "metrics"
+      ],
+      "properties": {
+        "request_id": {
+          "$ref": "#/$defs/id"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "as_of": {
+          "$ref": "#/$defs/time"
+        },
+        "mode": {
+          "enum": [
+            "public",
+            "observed"
+          ]
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/symbol"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "quarter_ends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/date"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metric"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "issuer_id",
+        "symbol",
+        "source_url",
+        "sha256",
+        "kind",
+        "published_bound",
+        "precision",
+        "publication_proof",
+        "received_at",
+        "rights_id",
+        "parser_version",
+        "supersedes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "issuer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "symbol": {
+          "$ref": "#/$defs/symbol"
+        },
+        "source_url": {
+          "$ref": "#/$defs/url"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "kind": {
+          "enum": [
+            "results",
+            "release",
+            "correction"
+          ]
+        },
+        "published_bound": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "precision": {
+          "enum": [
+            "instant",
+            "day_upper_bound",
+            "unknown"
+          ]
+        },
+        "publication_proof": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/url"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "received_at": {
+          "$ref": "#/$defs/time"
+        },
+        "rights_id": {
+          "$ref": "#/$defs/id"
+        },
+        "parser_version": {
+          "$ref": "#/$defs/id"
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "document_id",
+        "page",
+        "table",
+        "parent",
+        "row",
+        "column",
+        "raw_value",
+        "raw_unit",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "document_id": {
+          "$ref": "#/$defs/id"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "table": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "parent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "row": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "raw_value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "raw_unit": {
+          "enum": [
+            "INR",
+            "INR_lakh",
+            "INR_million",
+            "INR_crore",
+            "percent"
+          ]
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "cell_id",
+        "period_start",
+        "period_end",
+        "scope",
+        "basis",
+        "duration",
+        "metric",
+        "definition_id",
+        "value",
+        "unit",
+        "review_id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "cell_id": {
+          "$ref": "#/$defs/id"
+        },
+        "period_start": {
+          "$ref": "#/$defs/date"
+        },
+        "period_end": {
+          "$ref": "#/$defs/date"
+        },
+        "scope": {
+          "enum": [
+            "consolidated"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "Ind_AS"
+          ]
+        },
+        "duration": {
+          "enum": [
+            "quarter"
+          ]
+        },
+        "metric": {
+          "$ref": "#/$defs/metric"
+        },
+        "definition_id": {
+          "$ref": "#/$defs/id"
+        },
+        "value": {
+          "$ref": "#/$defs/decimal"
+        },
+        "unit": {
+          "enum": [
+            "INR_crore",
+            "percent"
+          ]
+        },
+        "review_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "if": {
+        "properties": {
+          "metric": {
+            "const": "operating_margin_reported"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "percent"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unit": {
+            "const": "INR_crore"
+          }
+        }
+      }
+    },
+    "calculation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operation",
+        "inputs",
+        "value",
+        "unit",
+        "display_places"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation": {
+          "enum": [
+            "growth_pct",
+            "difference",
+            "change_pp"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "value": {
+          "$ref": "#/$defs/decimal"
+        },
+        "unit": {
+          "enum": [
+            "INR_crore",
+            "percent",
+            "percentage_points"
+          ]
+        },
+        "display_places": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "operation": {
+              "const": "growth_pct"
+            },
+            "unit": {
+              "const": "percent"
+            }
+          }
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "difference"
+            },
+            "unit": {
+              "const": "INR_crore"
+            }
+          }
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "change_pp"
+            },
+            "unit": {
+              "const": "percentage_points"
+            }
+          }
+        }
+      ]
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "value_id",
+        "cell_ids"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "calculation"
+          ]
+        },
+        "value_id": {
+          "$ref": "#/$defs/id"
+        },
+        "cell_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "period_end",
+        "metric",
+        "reason",
+        "cell_ids"
+      ],
+      "properties": {
+        "symbol": {
+          "$ref": "#/$defs/symbol"
+        },
+        "period_end": {
+          "$ref": "#/$defs/date"
+        },
+        "metric": {
+          "$ref": "#/$defs/metric"
+        },
+        "reason": {
+          "enum": [
+            "missing",
+            "ineligible_time",
+            "incompatible",
+            "conflict",
+            "unverified",
+            "timeout"
+          ]
+        },
+        "cell_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      },
+      "if": {
+        "properties": {
+          "reason": {
+            "const": "conflict"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "cell_ids": {
+            "minItems": 2
+          }
+        }
+      }
+    },
+    "answer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "claims",
+            "gaps"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "answered"
+              ]
+            },
+            "claims": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/claim"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/gap"
+              },
+              "minItems": 0,
+              "maxItems": 0
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "claims",
+            "gaps"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "partial"
+              ]
+            },
+            "claims": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/claim"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/gap"
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "claims",
+            "gaps"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "abstained"
+              ]
+            },
+            "claims": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/claim"
+              },
+              "minItems": 0,
+              "maxItems": 0
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/gap"
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          }
+        }
+      ]
+    },
+    "bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "request",
+        "manifest_sha256",
+        "documents",
+        "cells",
+        "facts",
+        "calculations",
+        "answer"
+      ],
+      "properties": {
+        "version": {
+          "enum": [
+            "0.1"
+          ]
+        },
+        "request": {
+          "$ref": "#/$defs/request"
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/document"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cell"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "calculations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/calculation"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "answer": {
+          "$ref": "#/$defs/answer"
+        }
+      }
+    },
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "origin",
+        "logged",
+        "model_version",
+        "base",
+        "steps"
+      ],
+      "properties": {
+        "symbol": {
+          "$ref": "#/$defs/symbol"
+        },
+        "origin": {
+          "$ref": "#/$defs/date"
+        },
+        "logged": {
+          "$ref": "#/$defs/time"
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "base": {
+          "$ref": "#/$defs/decimal"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "planned",
+              "estimate"
+            ],
+            "properties": {
+              "step": {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "planned": {
+                "$ref": "#/$defs/date"
+              },
+              "estimate": {
+                "$ref": "#/$defs/decimal"
+              }
+            }
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      }
+    },
+    "news": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "symbol",
+        "feed",
+        "headline",
+        "url",
+        "published",
+        "received",
+        "available"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "symbol": {
+          "enum": [
+            "TCS",
+            "INFY",
+            "*"
+          ]
+        },
+        "feed": {
+          "enum": [
+            "NSE",
+            "RBI",
+            "PIB"
+          ]
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "published": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "received": {
+          "$ref": "#/$defs/time"
+        },
+        "available": {
+          "$ref": "#/$defs/time"
+        }
+      }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "as_of",
+        "exporter_version",
+        "source_schema",
+        "created_at",
+        "forecasts",
+        "news"
+      ],
+      "properties": {
+        "version": {
+          "enum": [
+            "0.1"
+          ]
+        },
+        "as_of": {
+          "$ref": "#/$defs/time"
+        },
+        "exporter_version": {
+          "$ref": "#/$defs/id"
+        },
+        "source_schema": {
+          "$ref": "#/$defs/id"
+        },
+        "created_at": {
+          "$ref": "#/$defs/time"
+        },
+        "forecasts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/forecast"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "news": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/news"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      }
+    }
+  }
+}

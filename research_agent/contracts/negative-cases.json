@@ -1,0 +1,21 @@
+[
+  ["public", "/request/as_of", "2025-07-20T12:00:00", "Missing UTC offset"],
+  ["public", "/request/quarter_ends/0", "2025-02-30", "Invalid date"],
+  ["public", "/request/symbols/0", "OTHER", "Outside pilot scope"],
+  ["public", "/request/sql", "arbitrary text", "Unexpected tool field"],
+  ["public", "/documents/0/source_url", "file:///example", "Unsafe source scheme"],
+  ["public", "/cells/0/page", 0, "Invalid PDF page"],
+  ["public", "/facts/0/unit", "percent", "Revenue unit mismatch"],
+  ["public", "/facts/0/value", 100, "Binary numeric transport"],
+  ["public", "/facts/0/scope", "standalone", "Scope mismatch"],
+  ["public", "/calculations/0/inputs", ["fact2", "fact2"], "Repeated operand"],
+  ["public", "/calculations/0/unit", "percentage_points", "Growth unit mismatch"],
+  ["public", "/answer/claims/0/cell_ids", [], "Uncited claim"],
+  ["observed", "/answer/status", "answered", "Concealed gap"],
+  ["abstention", "/answer/gaps", [], "Unexplained abstention"],
+  ["abstention", "/answer/gaps/0/reason", "conflict", "Undocumented conflict"],
+  ["export", "/forecasts/0/steps/0/actual", "102", "Realized outcome"],
+  ["export", "/forecasts/0/replay", {}, "Replay leakage"],
+  ["export", "/news/0/feed", "GNews", "Disabled feed"],
+  ["export", "/news/0/received", null, "Missing receipt"]
+]

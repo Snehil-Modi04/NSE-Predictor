@@ -1,0 +1,36 @@
+{
+  "version": "0.1",
+  "request": {
+    "request_id": "synthetic-3",
+    "question": "Synthetic fixture only. What was TCS June-quarter revenue?",
+    "as_of": "2025-07-20T06:30:00Z",
+    "mode": "observed",
+    "symbols": [
+      "TCS"
+    ],
+    "quarter_ends": [
+      "2025-06-30"
+    ],
+    "metrics": [
+      "revenue_operations"
+    ]
+  },
+  "manifest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "documents": [],
+  "cells": [],
+  "facts": [],
+  "calculations": [],
+  "answer": {
+    "status": "abstained",
+    "claims": [],
+    "gaps": [
+      {
+        "symbol": "TCS",
+        "period_end": "2025-06-30",
+        "metric": "revenue_operations",
+        "reason": "ineligible_time",
+        "cell_ids": []
+      }
+    ]
+  }
+}
