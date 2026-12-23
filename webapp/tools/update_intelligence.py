@@ -14,7 +14,7 @@ import market
 RSS='https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml'
 
 def download(url):
-    with urlopen(Request(url,headers={'User-Agent':'Closebook market research/1.0'}),timeout=8) as stream:
+    with urlopen(Request(url,headers={'User-Agent':'Closebook market research/1.0'}),timeout=30) as stream:
         b=stream.read(3_000_001)
         if len(b)>3_000_000:raise ValueError('Feed exceeded size limit')
         return b
