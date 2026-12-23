@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../assets/app.js'),'utf8');
+const helpers=src.split('\n').filter(l=>/^(const (esc|inr|day|diff)=|function noteLine)/.test(l));
+const ctx={};
+vm.runInNewContext(helpers.join('\n')+'\n'+src.slice(src.indexOf('function forecastReason'),src.indexOf('function chooseClock')),ctx);
+const r={sym:'ABC',base:100,prev:102,planned:['2026-12-24'],steps:[{market:.5,sector:-1,stock:.25,estimate:99.75}],intelligence:{preopen:[101]},series:[90,92,94,96,98,100].map(v=>['',v])};
+assert.match(ctx.forecastReason(r),/₹0.25 below/);
+assert.match(ctx.forecastReason(r),/sector subtracted ₹1.00/);
+assert.match(ctx.forecastReason(r),/average price rose/);
+assert.match(ctx.forecastReason(r,true),/₹1.00 above/);
+assert.match(ctx.forecastReason(r,true),/overnight market changes added ₹1.25/);
+r.sym='<img>';
+assert.ok(!ctx.reasonPanel(r).includes('<img>'));
+r.steps[0]={stock:0,market:0,sector:0,estimate:100};
+assert.match(ctx.forecastReason(r),/unchanged/);
+assert.equal(ctx.reasonPanel({steps:[{}]}),'');

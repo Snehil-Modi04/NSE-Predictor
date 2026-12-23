@@ -258,6 +258,49 @@ function viewSteps(rec,pre){
  const prices=rec.intelligence?.preopen;
  return !pre||!prices?rec.steps:rec.steps.map((x,i)=>({...x,estimate:prices[i]}));
 }
+// Explain the displayed price using the same signed components as the forecast.
+function forecastReason(rec,pre=false,k=rec.steps.length-1){
+ const s=rec.steps[k], base=rec.base;
+ if(!s||![base,s.estimate,s.market,s.sector,s.stock].every(Number.isFinite))return '';
+ const price=pre?(rec.intelligence?.preopen?.[k]??s.estimate):s.estimate;
+ const net=diff(price,base);
+ const date=rec.planned?.[k]||s.day;
+ const when=date?day(date,'short'):'session '+(k+1);
+ const amount=n=>inr(Math.abs(n)/100);
+ const lines=[rec.sym+' is projected to '+(net?'close '+amount(net)+(net>0?' above':' below')+' the last close':'finish unchanged')+' at '+inr(price)+' on '+when+'.'];
+ const pctMove=v=>Math.abs(v)<.005?'was flat':(v>0?'rose ':'fell ')+Math.abs(v).toFixed(2)+'%';
+ const recent=[];
+ if(rec.prev>0)recent.push('the stock '+pctMove(100*(base/rec.prev-1)));
+ if(Number.isFinite(rec.indexDay))recent.push((rec.indexAvailable?'the NIFTY 50':'the NIFTYBEES fund')+' '+pctMove(rec.indexDay));
+ if(recent.length)lines.push('In the last session, '+recent.join(' and ')+'.');
+ const closes=rec.series?.slice(-6).map(row=>row[1]);
+ if(closes?.length===6&&closes.every(v=>v>0)){
+   const earlier=closes.slice(0,5).reduce((a,b)=>a+b,0)/5;
+   const latest=closes.slice(1).reduce((a,b)=>a+b,0)/5;
+   const delta=diff(latest,earlier);
+   if(delta)lines.push('The five-day average price '+(delta>0?'rose':'fell')+' from '+inr(earlier)+' to '+inr(latest)+'.');
+ }
+ const factors=[['the wider market',s.market],['the sector',s.sector],['the stock’s own outlook',s.stock]];
+ const parts=factors.map(([label,v])=>[label,Math.round(base*v)]);
+ if(pre)parts.push(['overnight market changes',diff(price,s.estimate)]);
+ const describe=([name,n])=>name+' '+(n>0?'added ':'subtracted ')+amount(n);
+ const visible=parts.filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ if(visible.length){
+   const reasons=visible.map(describe);
+   const last=reasons.pop();
+   lines.push('After rounding, '+(reasons.length?reasons.join(', ')+' and ':'')+last+'.');
+ }else lines.push('Each estimated effect was smaller than one paisa.');
+ const driver=rec.context?.explanations?.[k]?.terms?.find(t=>t.observed&&t.key==='stock1'&&Math.abs(t.value)>.0001);
+ if(driver&&rec.prev>0&&diff(base,rec.prev))lines.push('The last price '+(base>rec.prev?'rise':'fall')+' made the model see a rise as '+(driver.value>0?'more':'less')+' likely.');
+ return lines.join(' ');
+}
+function reasonPanel(rec,pre=false){
+ const summary=forecastReason(rec,pre);
+ if(!summary)return '';
+ return '<div class="forecastReason"><h3>Why this forecast?</h3>'+noteLine(summary)+
+   '<details><summary>How each day compares with the last close</summary>'+
+   rec.steps.map((s,i)=>noteLine(forecastReason(rec,pre,i))).join('')+'</details></div>';
+}
 function chooseClock(pre){
  preMode=!!(pre&&data.intelligence.preopen);
  const steps=viewSteps(data,preMode);
@@ -266,6 +309,8 @@ function chooseClock(pre){
    return '<div class="step"><div><b>'+day(data.planned[i],'week')+'</b><div class="small">'+(i?'vs '+day(data.planned[i-1],'short')+' estimate':'vs last close')+'</div></div>'+
      '<div style="text-align:right"><strong>'+inr(s.estimate)+'</strong><div class="stepMove" style="color:'+ink(change)+'">'+cash(change)+'</div></div></div>';
  }).join('');
+ $('steps').parentNode.querySelector('.forecastReason')?.remove();
+ $('steps').insertAdjacentHTML('afterend',reasonPanel(data,preMode));
  $('atClose').classList.toggle('active',!preMode);
  $('beforeOpen').classList.toggle('active',preMode);
  $('atClose').setAttribute('aria-pressed',!preMode);
@@ -364,7 +409,7 @@ function results(rec){
    const verdict=actual==null?(s.actual==null?esc(s.status):'Missing prior close'):matched?'Correct':'Missed';
    return [day(s.day,'week'),inr(s.estimate),cash(projected),inr(s.actual)+(s.adjusted?'<br><small>Adjusted</small>':''),actual==null?'—':cash(actual),verdict];
  });
- return eventSummary(rec)+(choices?'<h3>Closing forecast</h3>':'')+table(['Session','Predicted close','Predicted step','Actual close','Actual step','Arrow'],rows)+
+ return eventSummary(rec)+reasonPanel(rec)+(choices?'<h3>Closing forecast</h3>':'')+table(['Session','Predicted close','Predicted step','Actual close','Actual step','Arrow'],rows)+
    '<p class="note">Each row compares consecutive closes, starting from '+inr(rec.base)+'. An exact match requires the same direction, including flat.</p>'+extra;
 }
 function analysis(){
@@ -501,7 +546,7 @@ $('rankTable').onclick=async e=>{
  const block=document.createElement('div');block.className='compareResult';
  try{
   const r=await api('ranklink',{sym:btn.dataset.compare,origin});
-  block.innerHTML='<b>'+day(origin)+'</b><br>'+r.steps.map(s=>s.step+'D · '+pct(s.move)+' · '+esc(s.signal)).join('<br>');
+  block.innerHTML=reasonPanel(r)+'<b>'+day(origin)+'</b><br>'+r.steps.map(s=>s.step+'D · '+pct(s.move)+' · '+esc(s.signal)).join('<br>');
  }catch(e){block.textContent=e.message}
  cell.appendChild(block);btn.disabled=false;btn.textContent='Hide estimates';
 };
