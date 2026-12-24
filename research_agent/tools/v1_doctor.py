@@ -39,6 +39,8 @@ def _error(code, exc=None, **fields):
 def check_packages(method):
     groups = {"core": "requirements.txt", "web": "requirements-v1-web.txt",
               "ml": "requirements-v1-ml.txt", "test": "requirements-dev.txt"}
+    from nse_research.local_models import dense_backend
+    selected_backend = dense_backend()
     result = {}
     for group, filename in groups.items():
         required = group in ("core", "web") or (group == "ml" and method != "sparse")
@@ -53,7 +55,8 @@ def check_packages(method):
             except metadata.PackageNotFoundError:
                 installed = None
             packages[name] = {"installed": installed, "expected": pin,
-                              "matches": installed == pin}
+                              "matches": installed == pin,
+                              "required_for_backend": name != "faiss-cpu" or selected_backend=="faiss"}
         if group == "ml":
             # Torch is an indirect dependency, not a project-pinned version.
             try:
@@ -62,7 +65,7 @@ def check_packages(method):
                 torch_version = None
             packages["torch"] = {"installed": torch_version, "expected": None,
                                  "matches": torch_version is not None}
-        ok = all(p["matches"] for p in packages.values())
+        ok = all(p["matches"] for p in packages.values() if p.get("required_for_backend",True))
         result[group] = _record("ok" if ok else ("error" if required else "optional_missing"),
                                 required=required, packages=packages,
                                 **({} if ok else {"hint": f"python -m pip install -r {filename}"}))
@@ -173,6 +176,7 @@ def check_neural(embedding, reranker, method, snapshots, smoke):
         return _record("not_run", reason="Required snapshot checks failed.")
 
     start = perf_counter()
+    dense = ranker = None
     try:
         # No implicit model downloads. Set before importing HF/transformers.
         os.environ["HF_HUB_OFFLINE"] = "1"
@@ -191,11 +195,16 @@ def check_neural(embedding, reranker, method, snapshots, smoke):
         if len(ranked) != len(passages) or {h["chunk"]["id"] for h in ranked} != {p.id for p in passages}:
             raise ValueError("Incomplete synthetic ranking")
         return _record("ok", method=method, elapsed_s=round(perf_counter() - start, 4),
-                       ranked_count=len(ranked), result="Synthetic retrieval executed with all candidate IDs.")
+                       ranked_count=len(ranked), result="Synthetic retrieval executed with all candidate IDs.",
+                       dense_backend=dense.version.get("backend") if isinstance(dense.version,dict) else None)
     except Exception as exc:
         return _error("local_neural_smoke_failed", exc,
                       elapsed_s=round(perf_counter() - start, 4),
                       hint="Check local snapshot completeness and ML package compatibility.")
+    finally:
+        for model in (ranker,dense):
+            if model is not None:
+                model.close()
 
 
 def diagnose(args):

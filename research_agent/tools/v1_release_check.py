@@ -51,8 +51,21 @@ def run(directory, tag, *, answers=False, answer_limit=None, env=None, runner=su
         return outcome["exit_code"] == 0 and outcome["report_valid"], payload
 
     ok, doctor = stage("doctor", ["tools.v1_doctor","--smoke","--method","reranked","--ollama-model",tag])
-    if not ok or doctor.get("status") != "smoke_passed":
+    # A valid structured model refusal/mismatch is a quality observation, not
+    # a broken local runtime. Measure it rather than discarding the benchmark.
+    checks = doctor.get("checks",{})
+    decline_only = (
+        stages[-1]["exit_code"] == 1 and stages[-1]["report_valid"]
+        and doctor.get("status") == "failed"
+        and checks.get("planning_smoke",{}).get("code") in
+            ("model_declined_supported_question","model_plan_mismatch")
+        and all(checks.get(k,{}).get("status")=="ok" for k in ("ollama","neural_smoke"))
+        and all(checks.get(k) and all(v.get("status") in ("ok","optional_missing") for v in checks[k].values())
+                for k in ("packages","pdfs","snapshots")))
+    if not decline_only and (not ok or doctor.get("status") != "smoke_passed"):
         return {"status":"blocked_by_diagnostics","stages":stages}
+    if decline_only:
+        stages[-1]["planning_quality_smoke_failed"] = True
     ok, evaluation = stage("evaluation", ["tools.v1_demo","evaluate","--method","reranked","--ollama-model",tag])
     if not ok:
         return {"status":"evaluation_failed","stages":stages}

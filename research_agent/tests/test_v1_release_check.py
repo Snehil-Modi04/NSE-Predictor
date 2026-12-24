@@ -41,6 +41,17 @@ class ReleaseCheckTests(unittest.TestCase):
         self.assertEqual(r["status"],"incomplete_measurements")
         self.assertEqual(len(self.calls),2)
 
+    def test_model_decline_is_measured_not_discarded(self):
+        d={"status":"failed","checks":{"planning_smoke":{"status":"error","code":"model_declined_supported_question"},
+            "ollama":{"status":"ok"},"neural_smoke":{"status":"ok"},
+            "packages":{"core":{"status":"ok"}},"pdfs":{"TCS":{"status":"ok"}},
+            "snapshots":{"embedding":{"status":"ok"}}}}
+        e={"retrieval":{a:{"status":"measured"} for a in ("sparse","dense","hybrid","reranked")},
+            "planner":{"status":"measured"}}
+        r=run(self.path,"qwen2.5:7b",env=self.env,runner=self.runner([(d,1),(e,0)]))
+        self.assertEqual(r["status"],"measurements_collected")
+        self.assertTrue(r["stages"][0]["planning_quality_smoke_failed"])
+
     def test_full_workflow_and_prefix_label(self):
         from tools.evaluate_v1_answers import ARMS
         eval_result={"retrieval":{a:{"status":"measured"} for a in ("sparse","dense","hybrid","reranked")},
