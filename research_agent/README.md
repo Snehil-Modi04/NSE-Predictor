@@ -17,6 +17,10 @@ Start with the [Phase 1B runbook](docs/phase-1b.md), [Phase 1A runbook](docs/pha
 | [Evaluation protocol](docs/evaluation.md) | How to separate data, compare configurations and make a release decision |
 | [Handoff](HANDOFF.md) | What was checked, what remains open and the next small deliverable |
 
+## Accelerated portfolio track
+
+See [Financial Intelligence Agent v1](docs/v1.md) for the verified-table retrieval and deterministic tool checkpoint. The backend is under development; live neural inference and LLM planning are not yet tested.
+
 ## Scope
 
 Indian listed equities only. External macro series may contextualize them when vintage and rights are known. Research may describe a recorded three-session close projection. Five-session relative rankings are a different product and outside the first adapter. No trade actions, personal recommendations, forecast edits, training, prediction feedback, ledger access or automatic deployment.

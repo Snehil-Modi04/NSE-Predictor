@@ -29,3 +29,9 @@ Based on the unmerged Phase 1A branch fda0a43c1b4cefc8b547e1377ec49b772c3b6b75. 
 | Optional | Phases 9–10 | Astra High only if evidence warrants | Fine-tuning, multiple agents, MCP |
 
 Core ingestion and correction mechanics validated. Full requested corpus and real revision validation remain incomplete. Phase 0 protocol remains applicable.
+
+## Accelerated portfolio v1 checkpoint (24 December 2026)
+
+Separate branch research-agent-v1 based on main 652658a6398d423b098a0b41d068144c6215a932. Phase 1C draft PR #12 remains independent. See [v1 runbook](docs/v1.md). Implemented verified-cell chunking, scoped BM25, RRF, optional local transformer/FAISS and cross-encoder interfaces, closed Decimal tools, CLI. Independent retrieval reviewer confirmed snapshot filtering and no conflict/candidate indexing. 31/31 tests passed (14.858 seconds, including three real-PDF tests). Original corpus 10/32 slots. Actual transformers, FAISS, model weights and LLM unavailable in this runtime; adapter branches tested with mocks only. No measured comparative quality, LLM planner, UI, or complete application yet. No predictor or new source data changed.
+
+Resume with GPT-6.2 Sol High for bounded LLM planner, verification, real inference and small evaluation design. Ask whether the user prefers free local LLM or a separately budgeted API; never request a key in chat. Then Sol Medium/Instant for API/UI and documentation. Keep all future work on research-agent-v1, preserve original architecture and Phase 1C separately. Do not merge this checkpoint as a completed agent.
