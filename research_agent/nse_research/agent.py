@@ -10,6 +10,7 @@ from . import store
 from .profiles import METRICS, PROFILES, WINDOW
 from .retrieval import chunks, load_snapshot, search
 from .research_tools import OPERATIONS, execute, required_periods
+from .offline import intent, equivalent, PUBLIC
 
 MAX_TASKS = 4
 MAX_QUESTION = 1000
@@ -108,16 +109,34 @@ MONTH_PAT = re.compile(r"\b(march|mar|june|jun|september|sep|sept|december|dec)\
 ISO_PAT = re.compile(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)")
 
 
-def explicit_periods(question):
-    dates = set(ISO_PAT.findall(question))
+def reporting_dates(question):
+    """Return explicit period strings with their source spans."""
+    matches = [(m.start(),m.end(),m[0]) for m in ISO_PAT.finditer(question)]
     for m in MONTH_PAT.finditer(question):
         previous_day = re.search(r"(?<![0-9])([0-9]{1,2})[ ,]+$", question[:m.start()])
         month, year = MONTHS[m[1].lower()], int(m[3])
         day = int(m[2]) if m[2] else int(previous_day[1]) if previous_day else monthrange(year, month)[1]
-        dates.add(f"{year:04d}-{month:02d}-{day:02d}")
+        start = previous_day.start() if previous_day else m.start()
+        matches.append((start,m.end(),f"{year:04d}-{month:02d}-{day:02d}"))
+    return sorted(matches)
+
+
+def explicit_range(question):
+    matches = reporting_dates(question)
+    if len(matches) != 2:
+        return False
+    first, second = matches
+    middle = question[first[1]:second[0]].strip().lower()
+    prefix = question[:first[0]].rstrip().lower()
+    return (middle in ("through","to") or
+            middle == "and" and bool(re.search(r"\bbetween$",prefix)))
+
+
+def explicit_periods(question):
+    dates = {d for _,_,d in reporting_dates(question)}
     if re.search(r"\b(?:eight|8) quarter", question, re.I) and dates == {WINDOW[-1]}:
         return set(WINDOW)
-    if len(dates) == 2 and dates <= set(WINDOW) and re.search(r"\b(?:from|between|through)\b", question, re.I):
+    if len(dates) == 2 and dates <= set(WINDOW) and explicit_range(question):
         return {q for q in WINDOW if min(dates) <= q <= max(dates)}
     return dates
 
@@ -137,6 +156,8 @@ def check_question_policy(question):
         return _response("clarify", "Specify a supported quarter-end date or month and year.")
     if dates - set(WINDOW):
         return _response("unsupported", "The specified reporting date is outside the supported quarter-end window.")
+    if intent(question) is None:
+        return _response("clarify", "Use a supported metric, operation and common reporting window; unrecognized or mixed requests are not executed.")
     return None
 
 
@@ -160,13 +181,8 @@ class ResearchAgent:
         try:
             status, plan = validate_proposal(self.planner.plan(question))
             if plan:
-                declared = {s for task in plan["tasks"] for s in task["symbols"]}
-                if declared != set(explicit_issuers(question)):
-                    return _response("clarify", "Planner issuer scope disagrees with the question. Specify the supported issuers explicitly.")
-                explicit_dates = explicit_periods(question)
-                planned_dates = {p for task in plan["tasks"] for p in task["periods"]}
-                if explicit_dates != planned_dates:
-                    return _response("clarify", "Planner dates disagree with the explicit reporting window. Verify the requested quarters.")
+                if not equivalent(plan, intent(question)):
+                    return _response("clarify", "Planner operation, metric or scope disagrees with the locally recognized request.")
         except (ValueError, OSError, RuntimeError):
             return _response("unavailable", "Configured planner failed or returned an invalid plan; no tools ran.",
                              {"elapsed_s": round(perf_counter()-start, 4)})
@@ -181,10 +197,10 @@ class ResearchAgent:
         if check_question_policy(question):
             raise ValueError("Question is outside permitted scope")
         plan = validate_plan(plan)
-        if {p for t in plan["tasks"] for p in t["periods"]} != explicit_periods(question):
-            raise ValueError("Confirmed plan periods disagree with the question")
-        if {s for t in plan["tasks"] for s in t["symbols"]} != set(explicit_issuers(question)):
-            raise ValueError("Confirmed plan issuer scope disagrees with the question")
+        if not equivalent(plan, intent(question)):
+            raise ValueError("Confirmed plan disagrees with the recognized operation, metric or scope")
+        if re.search(PUBLIC, question, re.I) and mode != "public":
+            raise ValueError("Question explicitly requires public-availability evidence")
         start = perf_counter()
         cutoff = as_of if as_of is not None else store.now()
         # Capture all requested periods (including calculation comparison dates) once.

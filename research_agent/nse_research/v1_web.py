@@ -242,6 +242,10 @@ def create_app(agent, *, method: str = "sparse", port: int = DEFAULT_PORT,
             as_of = payload.as_of or datetime.now(timezone.utc).isoformat()
             if datetime.fromisoformat(as_of) > datetime.now(timezone.utc):
                 return JSONResponse({"error": "The cutoff cannot be in the future."}, status_code=422)
+            from .offline import PUBLIC
+            import re
+            if re.search(PUBLIC, payload.question, re.I) and payload.mode != "public":
+                return JSONResponse({"error": "Select public availability mode for this question."}, status_code=422)
             proposal = agent.propose(payload.question)
             result = {key: proposal.get(key) for key in ("status", "plan", "message")}
             result.update({"proposal_id": None, "as_of": as_of, "mode": payload.mode})
@@ -313,6 +317,7 @@ def main(argv=None):
     parser.add_argument("--model", default="qwen2.5:7b")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--openai-model", choices=("gpt-6.1-terra",))
+    parser.add_argument("--offline", action="store_true", help="Use bounded local rules; no LLM or API calls")
     parser.add_argument("--allow-cloud-evidence", action="store_true")
     args = parser.parse_args(argv)
     if not 1024 <= args.port <= 65535:
@@ -332,7 +337,7 @@ def main(argv=None):
         if args.method == "reranked":
             reranker = LocalReranker(args.reranker_model)
     from .openai_client import make_planner
-    planner, selector = make_planner(args.openai_model, args.model, args.allow_cloud_evidence)
+    planner, selector = make_planner(args.openai_model, args.model, args.allow_cloud_evidence, offline=args.offline)
     agent = ResearchAgent(args.data_dir, planner=planner, method=args.method, dense=dense,
                           reranker=reranker, selector=selector)
     app = create_app(agent, method=args.method, port=args.port)

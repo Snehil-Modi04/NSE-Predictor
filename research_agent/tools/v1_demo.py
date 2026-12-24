@@ -49,15 +49,20 @@ def main(argv=None):
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--limit", type=int, help="Optional prespecified prefix for isolated answer comparison")
     p.add_argument("--openai-model", choices=("gpt-6.1-terra",))
+    p.add_argument("--offline", action="store_true", help="Use bounded local rules; no LLM or API calls")
     p.add_argument("--allow-cloud-evidence", action="store_true")
     args = p.parse_args(argv)
-    if args.ollama_model and args.openai_model:
-        p.error("Select exactly one LLM provider")
+    if sum(bool(x) for x in (args.ollama_model, args.openai_model, args.offline)) > 1:
+        p.error("Select one planner provider")
+    if args.offline and args.action == "answers":
+        p.error("The four answer-comparison arms require a real LLM; use evaluate for the offline baseline")
     try:
         # Temporary directory is outside repository and erased when normal run exits.
         with tempfile.TemporaryDirectory(prefix="nse-v1-private-demo-") as d:
             prepare_demo(d, {"TCS": args.tcs_pdf,"INFY": args.infy_pdf}, args.authorization)
             common = ["--data-dir",d]
+            if args.offline or (args.action != "answers" and not args.ollama_model and not args.openai_model):
+                common += ["--offline"]
             if args.openai_model:
                 common += ["--openai-model",args.openai_model]
             if args.allow_cloud_evidence:
@@ -70,7 +75,7 @@ def main(argv=None):
                 from tools.evaluate_v1 import main as evaluate
                 if args.ollama_model:
                     common += ["--ollama-model",args.ollama_model,"--planner-retrieval-method",args.method]
-                if args.openai_model:
+                if args.openai_model or "--offline" in common:
                     common += ["--planner-retrieval-method",args.method]
                 return evaluate(common)
             if args.action == "answers":

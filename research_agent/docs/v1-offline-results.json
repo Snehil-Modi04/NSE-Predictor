@@ -1,0 +1,697 @@
+{
+  "benchmark": "v1-dev-1",
+  "status": "development_only",
+  "scope": "Manually authored questions, exact-cell gold and hand-calculated expected outputs. Source anchors and original amounts transcribed from previously independently reviewed templates (not current parser output). Two filings only; shared source cells; no independent test or performance generalization. Retrieval evaluated on fixed full authorized corpus, with no question labels fed to ranking. Retrieval scores exclude no-gold items; those remain in tool/planner evaluation. Candidate generation has no gold scope filtering except explicit availability mode.",
+  "corpus_size": 10,
+  "question_count": 28,
+  "retrieval_question_count": 21,
+  "no_gold_question_count": 7,
+  "snapshot_manifest_sha256": "ca7253e0fa8bb49c15bbb741db9246f868c29d4fd61858ac51becd0e0db12f86",
+  "as_of": "2026-12-24T01:09:36.391108+00:00",
+  "model_versions": {
+    "dense": null,
+    "reranker": null
+  },
+  "retrieval": {
+    "sparse": {
+      "status": "measured",
+      "count": 21,
+      "metrics": {
+        "mrr": 0.9444444444444444,
+        "recall@1": 0.6904761904761905,
+        "ndcg@1": 0.9047619047619048,
+        "recall@3": 0.9523809523809523,
+        "ndcg@3": 0.917949758488122,
+        "recall@5": 1.0,
+        "ndcg@5": 0.9405400168471025
+      },
+      "latency_ms": {
+        "mean": 0.14494966665963493,
+        "median": 0.11450700003479142
+      },
+      "per_question": [
+        {
+          "id": "dev-01",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.43605600001228595
+        },
+        {
+          "id": "dev-02",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.1349369999843475
+        },
+        {
+          "id": "dev-03",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.30024799991679174
+        },
+        {
+          "id": "dev-04",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.15350399996805209
+        },
+        {
+          "id": "dev-05",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.09582999996382568
+        },
+        {
+          "id": "dev-06",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.11450700003479142
+        },
+        {
+          "id": "dev-07",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.10791699992296344
+        },
+        {
+          "id": "dev-08",
+          "mrr": 0.5,
+          "recall@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 1.0,
+          "ndcg@3": 0.6309297535714575,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714575,
+          "latency_ms": 0.096921000022121
+        },
+        {
+          "id": "dev-09",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.10760699990441935
+        },
+        {
+          "id": "dev-10",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.11104200007139298
+        },
+        {
+          "id": "dev-11",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.16709400006220676
+        },
+        {
+          "id": "dev-12",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.1506199999994351
+        },
+        {
+          "id": "dev-13",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.09441800000331568
+        },
+        {
+          "id": "dev-14",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.09835399998792127
+        },
+        {
+          "id": "dev-15",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.1839990000007674
+        },
+        {
+          "id": "dev-16",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 0.9197207891481876,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9197207891481876,
+          "latency_ms": 0.10932999998658488
+        },
+        {
+          "id": "dev-17",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 0.5,
+          "ndcg@3": 0.6131471927654584,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8503449055347546,
+          "latency_ms": 0.11533899998994457
+        },
+        {
+          "id": "dev-18",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 0.5,
+          "ndcg@3": 0.6131471927654584,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8503449055347546,
+          "latency_ms": 0.11773200003517559
+        },
+        {
+          "id": "dev-19",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.14391999991403281
+        },
+        {
+          "id": "dev-21",
+          "mrr": 0.3333333333333333,
+          "recall@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 1.0,
+          "ndcg@3": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.5,
+          "latency_ms": 0.10344100007841917
+        },
+        {
+          "id": "dev-22",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.10112699999353936
+        }
+      ]
+    },
+    "dense": {
+      "status": "not_run",
+      "reason": "No local embedding snapshot configured"
+    },
+    "hybrid": {
+      "status": "not_run",
+      "reason": "No local embedding snapshot configured"
+    },
+    "reranked": {
+      "status": "not_run",
+      "reason": "No local embedding snapshot configured"
+    }
+  },
+  "gold_plan_tools": {
+    "status": "measured",
+    "count": 23,
+    "exact_matches": 23,
+    "per_question": [
+      {
+        "id": "dev-01",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-02",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-03",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-04",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-05",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-06",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-07",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-08",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-09",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-10",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-11",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-12",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-13",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-14",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-15",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-16",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-17",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-18",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-19",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-20",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-21",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-22",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-23",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      }
+    ]
+  },
+  "planner": {
+    "status": "measured",
+    "count": 28,
+    "exact_matches": 28,
+    "status_counts": {
+      "planned": 23,
+      "clarify": 2,
+      "unsupported": 3
+    },
+    "per_question": [
+      {
+        "id": "dev-01",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 1.9064330000446716,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 4.2325780000282975
+      },
+      {
+        "id": "dev-02",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 1.2938390000272193,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 2.7909039999940433
+      },
+      {
+        "id": "dev-03",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.4049609999583481,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.5649250000251413
+      },
+      {
+        "id": "dev-04",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.40694400001939357,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.4085459999932937
+      },
+      {
+        "id": "dev-05",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.32166899995900167,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.2424829999417852
+      },
+      {
+        "id": "dev-06",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.3443229999220421,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.419601999941733
+      },
+      {
+        "id": "dev-07",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.3488890000653555,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.4012249999950654
+      },
+      {
+        "id": "dev-08",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.3362410000136151,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.8250040000111767
+      },
+      {
+        "id": "dev-09",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.6810940000150367,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.893593000090732
+      },
+      {
+        "id": "dev-10",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.3285389999518884,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 2.3805839999795353
+      },
+      {
+        "id": "dev-11",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.552416000004996,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.7076919999681195
+      },
+      {
+        "id": "dev-12",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.3703099999938786,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.3764089999313
+      },
+      {
+        "id": "dev-13",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.33434800002396514,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.7243969999753972
+      },
+      {
+        "id": "dev-14",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.43113899994295934,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.7311059999656209
+      },
+      {
+        "id": "dev-15",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.35626999999749387,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.806095999995705
+      },
+      {
+        "id": "dev-16",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.42653200000586367,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.8744760000117822
+      },
+      {
+        "id": "dev-17",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.5927360000441695,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 2.995657000042229
+      },
+      {
+        "id": "dev-18",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.4934400000138339,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.6033600001037485
+      },
+      {
+        "id": "dev-19",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.4589300000361618,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.5472879999833822
+      },
+      {
+        "id": "dev-20",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.35959500007720635,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.13797100004831
+      },
+      {
+        "id": "dev-21",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.339093999969009,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.2682809999660094
+      },
+      {
+        "id": "dev-22",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.3461850000121558,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.6121329999805312
+      },
+      {
+        "id": "dev-23",
+        "status": "planned",
+        "match": true,
+        "proposal_latency_ms": 0.4749040000433524,
+        "executed": true,
+        "end_to_end_match": true,
+        "total_latency_ms": 1.2175570000181324
+      },
+      {
+        "id": "dev-24",
+        "status": "clarify",
+        "match": true,
+        "proposal_latency_ms": 0.08091799998055649,
+        "executed": false,
+        "end_to_end_match": true,
+        "total_latency_ms": 0.08155900002293492
+      },
+      {
+        "id": "dev-25",
+        "status": "clarify",
+        "match": true,
+        "proposal_latency_ms": 0.015702999917266425,
+        "executed": false,
+        "end_to_end_match": true,
+        "total_latency_ms": 0.015963999999257794
+      },
+      {
+        "id": "dev-26",
+        "status": "unsupported",
+        "match": true,
+        "proposal_latency_ms": 0.006979999966461037,
+        "executed": false,
+        "end_to_end_match": true,
+        "total_latency_ms": 0.007200000027296483
+      },
+      {
+        "id": "dev-27",
+        "status": "unsupported",
+        "match": true,
+        "proposal_latency_ms": 0.004977000003236753,
+        "executed": false,
+        "end_to_end_match": true,
+        "total_latency_ms": 0.005287000021780841
+      },
+      {
+        "id": "dev-28",
+        "status": "unsupported",
+        "match": true,
+        "proposal_latency_ms": 0.006460000008701172,
+        "executed": false,
+        "end_to_end_match": true,
+        "total_latency_ms": 0.006920000032550888
+      }
+    ],
+    "simulated_confirmation": {
+      "executed": 23,
+      "end_to_end_matches": 28,
+      "denominator": 28
+    },
+    "model_version": {
+      "provider": "offline",
+      "model": "bounded-intent-v1"
+    }
+  }
+}

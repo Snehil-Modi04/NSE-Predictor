@@ -115,7 +115,12 @@ class OpenAIPlanner(OllamaPlanner):
         return value
 
 
-def make_planner(openai_model=None, ollama_model="qwen2.5:7b", allow_cloud_evidence=False, *, verify_local=False):
+def make_planner(openai_model=None, ollama_model="qwen2.5:7b", allow_cloud_evidence=False, *, verify_local=False, offline=False):
+    if offline:
+        if openai_model or allow_cloud_evidence:
+            raise ValueError("Offline planning cannot use cloud inference or evidence")
+        from .offline import OfflinePlanner
+        return OfflinePlanner(), None
     if openai_model:
         model = OpenAIPlanner(openai_model, allow_cloud_evidence=allow_cloud_evidence)
         return model, model if allow_cloud_evidence else None

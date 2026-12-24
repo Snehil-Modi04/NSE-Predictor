@@ -20,11 +20,12 @@ def main(argv=None):
     p.add_argument("--as-of")
     p.add_argument("--plan-only", action="store_true")
     p.add_argument("--openai-model", choices=("gpt-6.1-terra",))
+    p.add_argument("--offline", action="store_true", help="Use bounded local rules; no LLM or API calls")
     p.add_argument("--allow-cloud-evidence", action="store_true")
     args = p.parse_args(argv)
     try:
         from nse_research.openai_client import make_planner
-        planner, selector = make_planner(args.openai_model, args.model, args.allow_cloud_evidence)
+        planner, selector = make_planner(args.openai_model, args.model, args.allow_cloud_evidence, offline=args.offline)
         dense = reranker = None
         if args.method != "sparse":
             from nse_research.local_models import LocalDense, LocalReranker
@@ -39,6 +40,10 @@ def main(argv=None):
         cutoff = store.clock(args.as_of) if args.as_of else store.now()
         if cutoff > store.now():
             p.error("Availability cutoff is in the future")
+        from nse_research.offline import PUBLIC
+        import re
+        if re.search(PUBLIC,args.question,re.I) and args.mode != "public":
+            p.error("Select --mode public for this question")
         proposal = agent.propose(args.question)
         print(json.dumps({"proposal": proposal, "mode": args.mode, "as_of": cutoff}, indent=2))
         if proposal["status"] != "planned":

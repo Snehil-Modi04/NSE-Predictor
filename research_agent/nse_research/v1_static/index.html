@@ -144,7 +144,7 @@ pre { overflow-x: auto; font-size: 12px; color: var(--muted); white-space: pre-w
       <section class="panel" aria-labelledby="example-title">
         <h2 id="example-title">Try a question</h2>
         <div class="examples">
-          <button type="button" data-question="Compare the revenue from operations of TCS and Infosys for the quarter ended June 2025.">Compare TCS and Infosys revenue · June 2025</button>
+          <button type="button" data-question="TCS minus Infosys revenue from operations for the quarter ended June 2025.">TCS minus Infosys revenue · June 2025</button>
           <button type="button" data-question="What was the year-over-year revenue growth of TCS for the quarter ended June 2025?">TCS year-over-year revenue growth</button>
           <button type="button" data-question="Compute the ratio of parent-attributable profit to revenue for Infosys for the quarter ended June 2025.">Infosys profit-to-revenue ratio</button>
           <button type="button" data-question="What was the operating margin of Reliance in June 2025?">Unsupported evidence example</button>
@@ -360,7 +360,7 @@ $('research-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (busy) return;
   discard(); clearReport(); setBusy(true);
-  message('Creating a constrained research plan with the configured LLM…');
+  message('Creating a constrained research plan with the configured planner…');
   try {
     const cutoff = $('cutoff').value;
     const data = await api('/api/plan', {
@@ -395,7 +395,7 @@ document.querySelectorAll('.examples button').forEach((button) => button.addEven
 }));
 fetch('/api/status', {cache: 'no-store', credentials: 'same-origin'})
   .then((r) => { if (!r.ok) throw new Error('Unavailable'); return r.json(); })
-  .then((data) => {$('environment').textContent = 'Local service · ' + data.method + ' retrieval · ' + (data.llm_provider === 'openai' ? (data.cloud_evidence ? 'OpenAI API (question + authorized evidence)' : 'OpenAI API (question only)') : 'Ollama local inference');})
+  .then((data) => {$('environment').textContent = 'Local service · ' + data.method + ' retrieval · ' + (data.llm_provider === 'openai' ? (data.cloud_evidence ? 'OpenAI API (question + authorized evidence)' : 'OpenAI API (question only)') : data.llm_provider === 'offline' ? 'Offline rule-based planning (no LLM)' : 'Ollama local inference');})
   .catch(() => {$('environment').textContent = 'Local service unavailable';});
 </script>
 </body>

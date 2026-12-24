@@ -14,7 +14,7 @@ from test_pilot import pdf, EARLY, REVIEWED, LATER
 from test_v1_retrieval import add
 from test_real_pdfs import EXPECTED
 
-QUERY = "Compare TCS and Infosys June 2025 revenue from operations"
+QUERY = "TCS minus Infosys June 2025 revenue from operations"
 TASK = {"symbols": ["TCS","INFY"], "periods": ["2025-06-30"],
         "operation": "peer_difference", "metric": "revenue_operations"}
 PLAN = {"tasks": [TASK]}
@@ -100,9 +100,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["status"],"abstained")
 
     def test_multi_task_reads_once(self):
-        task={**TASK,"operation":"facts","metric":"profit_owners"}
+        task={**TASK,"metric":"profit_owners"}
         with patch("nse_research.agent.load_snapshot", wraps=__import__("nse_research.agent",fromlist=["load_snapshot"]).load_snapshot) as load:
-            r=self.agent.execute_confirmed(QUERY,{"tasks":[TASK,task]},as_of=LATER)
+            r=self.agent.execute_confirmed(QUERY+" and parent-attributable profit",{"tasks":[TASK,task]},as_of=LATER)
             self.assertEqual(load.call_count,1)
             self.assertEqual(len(r["results"]),2)
             self.assertEqual(r["results"][0]["manifest_sha256"],r["results"][1]["manifest_sha256"])
@@ -181,3 +181,54 @@ class RealAgent(unittest.TestCase):
             r=agent.execute_confirmed(QUERY,proposal["plan"])
             self.assertEqual(r["results"][0]["rows"][0]["value"],"21158.00")
             self.assertEqual({s["page"] for s in r["results"][0]["rows"][0]["sources"]},{2,13})
+
+class OfflineIntentTests(unittest.TestCase):
+    def test_conservative_contract(self):
+        from nse_research.offline import OfflinePlanner
+        agent = ResearchAgent("unused", OfflinePlanner())
+        for question in (
+            "TCS and Wipro revenue June 2025",
+            "TCS revenue June 2025 in USD",
+            "TCS June 2024 and Infosys June 2025 revenue from operations",
+            "TCS net profit including non-controlling interests June 2025",
+            "TCS revenue divided by parent-attributable profit June 2025",
+            "TCS revenue and Infosys parent-attributable profit June 2025",
+            "TCS revenue eight quarters ending March 2025",
+            "TCS revenue growth June 2025",
+        ):
+            with self.subTest(question=question):
+                self.assertIn(agent.propose(question)["status"], ("clarify","unsupported"))
+        comparison=agent.propose("Compare TCS and Infosys June 2025 revenue from operations")
+        self.assertEqual(comparison["plan"]["tasks"][0]["operation"],"facts")
+        dates = explicit_periods("TCS revenue from operations June 2024 and June 2025")
+        self.assertEqual(dates,{"2024-06-30","2025-06-30"})
+        self.assertEqual(len(explicit_periods("TCS revenue from June 2024 through June 2025")),5)
+
+    def test_wrong_operation_metric_order_rejected(self):
+        for task in ({**TASK,"metric":"profit_owners"},
+                     {**TASK,"operation":"facts"},
+                     {**TASK,"symbols":["INFY","TCS"]}):
+            with self.subTest(task=task):
+                agent = ResearchAgent("unused", FakePlanner({"status":"planned","tasks":[task]}))
+                self.assertEqual(agent.propose(QUERY)["status"],"clarify")
+                with self.assertRaises(ValueError):
+                    agent.execute_confirmed(QUERY, {"tasks":[task]})
+        from nse_research.offline import OfflinePlanner
+        agent=ResearchAgent("unused", OfflinePlanner())
+        q="TCS June 2025 revenue from operations using public-availability evidence only."
+        with self.assertRaises(ValueError):
+            agent.execute_confirmed(q,agent.propose(q)["plan"],mode="observed")
+
+    def test_offline_no_provider_calls(self):
+        from nse_research.openai_client import make_planner
+        with patch("nse_research.openai_client.OpenAIPlanner") as cloud, patch("nse_research.openai_client.OllamaPlanner") as local:
+            planner, selector = make_planner(offline=True)
+            self.assertEqual(planner.provenance["provider"],"offline")
+            self.assertIsNone(selector)
+            self.assertEqual(planner.plan("TCS revenue June 2025")["status"],"planned")
+            cloud.assert_not_called()
+            local.assert_not_called()
+            with self.assertRaises(ValueError):
+                make_planner("gpt-6.1-terra",offline=True)
+            with self.assertRaises(ValueError):
+                make_planner(allow_cloud_evidence=True,offline=True)
