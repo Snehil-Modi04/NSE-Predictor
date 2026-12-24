@@ -164,7 +164,7 @@ pre { overflow-x: auto; font-size: 12px; color: var(--muted); white-space: pre-w
       </section>
     </aside>
   </div>
-  <p class="footer">Financial research prototype · local inference · not a trading or advisory service</p>
+  <p class="footer">Financial research prototype · not a trading or advisory service</p>
 </main>
 <script nonce="__CSP_NONCE__">
 'use strict';
@@ -282,7 +282,7 @@ function renderResult(data) {
     $('result-content').append(node('p', 'Retrieval was unavailable. The deterministic financial tools used approved exact-match records instead.', 'subtle'));
   }
   if (data.execution?.selection_status === 'unavailable') {
-    $('result-content').append(node('p', 'Local LLM evidence highlights were unavailable; calculation citations are still shown.', 'subtle'));
+    $('result-content').append(node('p', 'LLM evidence highlights were unavailable; calculation citations are still shown.', 'subtle'));
   }
   for (const result of arr(data.results)) {
     $('result-content').append(node('h3', pretty(result.operation)));
@@ -360,7 +360,7 @@ $('research-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (busy) return;
   discard(); clearReport(); setBusy(true);
-  message('Creating a constrained research plan with the local LLM…');
+  message('Creating a constrained research plan with the configured LLM…');
   try {
     const cutoff = $('cutoff').value;
     const data = await api('/api/plan', {
@@ -395,7 +395,7 @@ document.querySelectorAll('.examples button').forEach((button) => button.addEven
 }));
 fetch('/api/status', {cache: 'no-store', credentials: 'same-origin'})
   .then((r) => { if (!r.ok) throw new Error('Unavailable'); return r.json(); })
-  .then((data) => {$('environment').textContent = 'Local service · ' + data.method + ' retrieval';})
+  .then((data) => {$('environment').textContent = 'Local service · ' + data.method + ' retrieval · ' + (data.llm_provider === 'openai' ? (data.cloud_evidence ? 'OpenAI API (question + authorized evidence)' : 'OpenAI API (question only)') : 'Ollama local inference');})
   .catch(() => {$('environment').textContent = 'Local service unavailable';});
 </script>
 </body>

@@ -256,19 +256,24 @@ def main(argv=None):
     p.add_argument("--reranker-model")
     p.add_argument("--ollama-model", choices=("qwen2.5:3b", "qwen2.5:7b"))
     p.add_argument("--limit", type=int, help="Evaluate only the first N frozen questions; report prefix bias")
+    p.add_argument("--openai-model", choices=("gpt-6.1-terra",))
+    p.add_argument("--allow-cloud-evidence", action="store_true")
     args = p.parse_args(argv)
+    if args.ollama_model and args.openai_model:
+        p.error("Select exactly one LLM provider")
     try:
         dense, reranker, de, re = load_models(args)
         client = None
         llm_error = None
-        if args.ollama_model:
-            from nse_research.ollama_client import OllamaPlanner
+        if args.ollama_model or args.openai_model:
+            from nse_research.openai_client import make_planner
             try:
-                candidate = OllamaPlanner(args.ollama_model)
-                candidate._verify_local()
+                if args.openai_model and not args.allow_cloud_evidence:
+                    raise ValueError("Answer ablation transfers evidence; explicit permission required")
+                candidate, _ = make_planner(args.openai_model, args.ollama_model, args.allow_cloud_evidence, verify_local=True)
                 client = candidate
             except (ValueError, RuntimeError, OSError, ImportError) as e:
-                llm_error = "Local LLM unavailable: " + type(e).__name__
+                llm_error = "LLM unavailable: " + type(e).__name__
         report = evaluate_answers(args.data_dir, args.as_of, client=client,
                                   dense=dense, reranker=reranker, llm_error=llm_error,
                                   dense_error=de, reranker_error=re, limit=args.limit)

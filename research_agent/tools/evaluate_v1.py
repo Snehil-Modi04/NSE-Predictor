@@ -284,21 +284,24 @@ def main(argv=None):
                    help="Opt in to actual local LLM planning and simulated confirmation; substantial runtime")
     p.add_argument("--planner-retrieval-method", choices=("sparse", "dense", "hybrid", "reranked"),
                    default="sparse", help="Retrieval arm used for the confirmed LLM workflow")
+    p.add_argument("--openai-model", choices=("gpt-6.1-terra",))
+    p.add_argument("--allow-cloud-evidence", action="store_true")
     args = p.parse_args(argv)
+    if args.ollama_model and args.openai_model:
+        p.error("Select exactly one LLM provider")
     try:
         dense, reranker, de, re = load_models(args)
         agent = planner = None
         planner_error = None
-        if args.ollama_model:
+        if args.ollama_model or args.openai_model:
             from nse_research.agent import ResearchAgent
-            from nse_research.ollama_client import OllamaPlanner
+            from nse_research.openai_client import make_planner
             try:
-                planner = OllamaPlanner(args.ollama_model)
-                planner._verify_local()  # explicit readiness check, never pulls a model
-                agent = ResearchAgent(args.data_dir, planner=planner, selector=planner,
+                planner, selector = make_planner(args.openai_model, args.ollama_model, args.allow_cloud_evidence, verify_local=True)
+                agent = ResearchAgent(args.data_dir, planner=planner, selector=selector,
                                       method=args.planner_retrieval_method, dense=dense, reranker=reranker)
             except (RuntimeError, ValueError, OSError, ImportError) as e:
-                planner_error = "Local LLM workflow unavailable: " + type(e).__name__
+                planner_error = "LLM workflow unavailable: " + type(e).__name__
         report = evaluate(args.data_dir, args.as_of, dense=dense, reranker=reranker,
                           dense_error=de, reranker_error=re,
                           propose=agent.propose if agent else None,

@@ -155,7 +155,7 @@ class ResearchAgent:
         if blocked:
             return blocked
         if self.planner is None:
-            return _response("unavailable", "Local LLM not configured. Use the explicit financial tool CLI instead.")
+            return _response("unavailable", "LLM not configured. Use the explicit financial tool CLI instead.")
         start = perf_counter()
         try:
             status, plan = validate_proposal(self.planner.plan(question))
@@ -168,7 +168,7 @@ class ResearchAgent:
                 if explicit_dates != planned_dates:
                     return _response("clarify", "Planner dates disagree with the explicit reporting window. Verify the requested quarters.")
         except (ValueError, OSError, RuntimeError):
-            return _response("unavailable", "Local planner failed or returned an invalid plan; no tools ran.",
+            return _response("unavailable", "Configured planner failed or returned an invalid plan; no tools ran.",
                              {"elapsed_s": round(perf_counter()-start, 4)})
         messages = {"planned": "Review every company, quarter, metric, and operation before confirming.",
                     "clarify": "Please specify the supported companies, reporting quarters and financial metrics.",

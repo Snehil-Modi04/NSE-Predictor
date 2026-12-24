@@ -48,12 +48,20 @@ def main(argv=None):
     p.add_argument("--method", choices=("sparse","dense","hybrid","reranked"), default="sparse")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--limit", type=int, help="Optional prespecified prefix for isolated answer comparison")
+    p.add_argument("--openai-model", choices=("gpt-6.1-terra",))
+    p.add_argument("--allow-cloud-evidence", action="store_true")
     args = p.parse_args(argv)
+    if args.ollama_model and args.openai_model:
+        p.error("Select exactly one LLM provider")
     try:
         # Temporary directory is outside repository and erased when normal run exits.
         with tempfile.TemporaryDirectory(prefix="nse-v1-private-demo-") as d:
             prepare_demo(d, {"TCS": args.tcs_pdf,"INFY": args.infy_pdf}, args.authorization)
             common = ["--data-dir",d]
+            if args.openai_model:
+                common += ["--openai-model",args.openai_model]
+            if args.allow_cloud_evidence:
+                common += ["--allow-cloud-evidence"]
             if args.embedding_model:
                 common += ["--embedding-model", args.embedding_model]
             if args.reranker_model:
@@ -62,6 +70,8 @@ def main(argv=None):
                 from tools.evaluate_v1 import main as evaluate
                 if args.ollama_model:
                     common += ["--ollama-model",args.ollama_model,"--planner-retrieval-method",args.method]
+                if args.openai_model:
+                    common += ["--planner-retrieval-method",args.method]
                 return evaluate(common)
             if args.action == "answers":
                 from tools.evaluate_v1_answers import main as compare_answers

@@ -224,7 +224,10 @@ def create_app(agent, *, method: str = "sparse", port: int = DEFAULT_PORT,
 
     @app.get("/api/status")
     def status():
-        return {"method": method, "local_only": True, "plan_ttl_seconds": PLAN_TTL}
+        provenance = getattr(getattr(agent, "planner", None), "provenance", {}) or {}
+        return {"method": method, "local_only": True, "plan_ttl_seconds": PLAN_TTL,
+                "llm_provider": provenance.get("provider", "ollama"),
+                "cloud_evidence": provenance.get("cloud_evidence", False)}
 
     def purge(now):
         for key in list(pending):
@@ -257,7 +260,7 @@ def create_app(agent, *, method: str = "sparse", port: int = DEFAULT_PORT,
             return result
         except Exception:
             LOG.warning("Planner unavailable or invalid")
-            return JSONResponse({"error": "Unable to plan with the local model. Check that Ollama is running."}, status_code=503)
+            return JSONResponse({"error": "Unable to plan with the configured model. Check provider setup."}, status_code=503)
         finally:
             lock.release()
 
@@ -309,6 +312,8 @@ def main(argv=None):
     parser.add_argument("--reranker-model")
     parser.add_argument("--model", default="qwen2.5:7b")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--openai-model", choices=("gpt-6.1-terra",))
+    parser.add_argument("--allow-cloud-evidence", action="store_true")
     args = parser.parse_args(argv)
     if not 1024 <= args.port <= 65535:
         parser.error("Use a port in the range 1024–65535")
@@ -326,9 +331,10 @@ def main(argv=None):
         dense = LocalDense(args.embedding_model)
         if args.method == "reranked":
             reranker = LocalReranker(args.reranker_model)
-    planner = OllamaPlanner(model=args.model)
+    from .openai_client import make_planner
+    planner, selector = make_planner(args.openai_model, args.model, args.allow_cloud_evidence)
     agent = ResearchAgent(args.data_dir, planner=planner, method=args.method, dense=dense,
-                          reranker=reranker, selector=planner)
+                          reranker=reranker, selector=selector)
     app = create_app(agent, method=args.method, port=args.port)
     # One process/worker so the inference lock and confirmed plan store are global.
     # Never expose this local portfolio interface as a public network service.
