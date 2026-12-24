@@ -123,5 +123,8 @@ def search(query, passages, *, method="sparse", dense=None, reranker=None, top_k
     semantic = validate(dense.rank(query, passages))[:candidate_k] if method != "sparse" else []
     ranking = sparse if method == "sparse" else semantic if method == "dense" else rrf(sparse, semantic)
     if method == "reranked":
-        ranking = validate(reranker.rank(query, [by_id[i] for i, _ in ranking[:candidate_k]]))
+        subset = [by_id[i] for i, _ in ranking[:candidate_k]]
+        ranking = validate(reranker.rank(query, subset))
+        if {i for i, _ in ranking} != {p.id for p in subset}:
+            raise ValueError("Reranker must return exactly the fused candidate set")
     return [{"chunk": by_id[i].to_dict(), "score": score} for i, score in ranking[:top_k]]

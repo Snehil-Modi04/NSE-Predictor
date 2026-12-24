@@ -6,13 +6,13 @@ from pathlib import Path
 
 def fingerprint(directory):
     path = Path(directory).expanduser().resolve(strict=True)
-    if not path.is_dir() or not (path / "config.json").is_file():
+    if not path.is_dir() or not (path / "config.json").is_file() or not (path / "model.safetensors").is_file():
         raise ValueError("Supply a trusted local model snapshot directory")
     # Bind the exact local contents, including weight and tokenizer files.
     h = hashlib.sha256()
     count = 0
     for file in sorted(path.rglob("*")):
-        if file.is_dir():
+        if file.is_dir() or ".cache" in file.relative_to(path).parts:
             continue
         if not file.is_file():
             raise ValueError("Invalid model snapshot entry")
@@ -37,7 +37,7 @@ class LocalDense:
         from sentence_transformers import SentenceTransformer
         path, digest = fingerprint(directory)
         self.model = SentenceTransformer(str(path), device="cpu", local_files_only=True,
-                                        trust_remote_code=False)
+                                        trust_remote_code=False, model_kwargs={"use_safetensors": True})
         self.model.max_seq_length = min(self.model.max_seq_length, 512)
         self.faiss, self.np = faiss, np
         self.version = {"backend": "sentence-transformers+faiss", "model_sha256": digest,
@@ -67,7 +67,8 @@ class LocalReranker:
         from sentence_transformers import CrossEncoder
         path, digest = fingerprint(directory)
         self.model = CrossEncoder(str(path), device="cpu", max_length=512,
-                                  local_files_only=True, trust_remote_code=False)
+                                  local_files_only=True, trust_remote_code=False,
+                                  model_kwargs={"use_safetensors": True})
         self.version = {"backend": "cross-encoder", "model_sha256": digest,
                         "sentence_transformers": importlib.metadata.version("sentence-transformers")}
 
