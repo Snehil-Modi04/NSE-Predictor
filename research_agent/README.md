@@ -19,7 +19,7 @@ Start with the [Phase 1B runbook](docs/phase-1b.md), [Phase 1A runbook](docs/pha
 
 ## Accelerated portfolio track
 
-See [Financial Intelligence Agent v1](docs/v1.md) for the offline rule-based planner, local Ollama or optional OpenAI planner, verified table retrieval, deterministic financial tools, confirmation-gated web interface and evaluation. All 69 offline/integration tests pass; actual Mac LLM and neural inference remain pending. The [offline planner results](docs/v1-offline-results.json) and original [development results](docs/v1-development-results.json) report measured BM25 and deterministic checks separately from unrun model arms. No predictor code or forecast is changed.
+See [Financial Intelligence Agent v1](docs/v1.md) for the offline rule-based planner, local Ollama or optional OpenAI planner, verified table retrieval, deterministic financial tools, confirmation-gated web interface and evaluation. All 93 offline/integration tests pass in the stabilization checkpoint; the prior 69-test suite also passed on the Mac. Actual live Mac LLM and neural inference quality remain pending. Use the [local stabilization runbook](docs/v1.md#local-release-stabilization) for a single diagnostic and benchmark command. [Stabilization offline results](docs/v1-stabilization-offline-results.json), the [offline planner results](docs/v1-offline-results.json) and original [development results](docs/v1-development-results.json) report measured BM25 and deterministic checks separately from unrun model arms. No predictor code or forecast is changed.
 
 ## Scope
 

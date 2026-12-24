@@ -46,8 +46,8 @@ UNSUPPORTED = re.compile(
     r"management commentary|news|forecast|balance sheet|total revenue)\b", re.I)
 AS_OF_IN_TEXT = re.compile(r"\b(?:as of|as-of|known on|known by|available on|available by|published on|published by)\b", re.I)
 ISSUERS = {
-    "TCS": re.compile(r"\b(?:tcs|tata consultancy services)\b", re.I),
-    "INFY": re.compile(r"\b(?:infy|infosys)\b", re.I),
+    "TCS": re.compile(r"\b(?:tata consultancy services(?: limited| ltd\.?)?|tcs)(?:[’']s)?\b", re.I),
+    "INFY": re.compile(r"\b(?:infosys(?: limited| ltd\.?)?|infy)(?:[’']s)?\b", re.I),
 }
 
 
@@ -107,6 +107,7 @@ MONTHS = {"march": 3, "mar": 3, "june": 6, "jun": 6, "september": 9,
           "sep": 9, "sept": 9, "december": 12, "dec": 12}
 MONTH_PAT = re.compile(r"\b(march|mar|june|jun|september|sep|sept|december|dec)\.?[ ,]+(?:(\d{1,2})[ ,]+)?(20\d{2})\b", re.I)
 ISO_PAT = re.compile(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)")
+FISCAL_PAT = re.compile(r"\bQ([1-4])\s+FY\s*(20\d{2}|\d{2})\b(?![-/])", re.I)
 
 
 def reporting_dates(question):
@@ -118,6 +119,12 @@ def reporting_dates(question):
         day = int(m[2]) if m[2] else int(previous_day[1]) if previous_day else monthrange(year, month)[1]
         start = previous_day.start() if previous_day else m.start()
         matches.append((start,m.end(),f"{year:04d}-{month:02d}-{day:02d}"))
+    for m in FISCAL_PAT.finditer(question):
+        fiscal_end = int(m[2]) + (2000 if len(m[2]) == 2 else 0)
+        quarter = int(m[1])
+        month = (6,9,12,3)[quarter-1]
+        year = fiscal_end if quarter == 4 else fiscal_end - 1
+        matches.append((m.start(),m.end(),f"{year:04d}-{month:02d}-{monthrange(year,month)[1]:02d}"))
     return sorted(matches)
 
 
@@ -153,22 +160,26 @@ def check_question_policy(question):
     # Do not silently translate unsupported exact dates to a nearby period.
     dates = explicit_periods(question)
     if not dates:
-        return _response("clarify", "Specify a supported quarter-end date or month and year.")
+        return _response("clarify", "Specify a quarter-end date, month and year, or Indian fiscal quarter such as Q1 FY26. Relative dates are not inferred from an incomplete corpus.")
     if dates - set(WINDOW):
         return _response("unsupported", "The specified reporting date is outside the supported quarter-end window.")
     if intent(question) is None:
-        return _response("clarify", "Use a supported metric, operation and common reporting window; unrecognized or mixed requests are not executed.")
+        return _response("clarify", "The request is ambiguous or contains an unsupported term. Try revenue, parent-attributable profit, explicit QoQ/YoY growth or a signed comparison using a reporting quarter such as June 2025. For separate requests, include the company and date in each clause, separated by a semicolon.")
     return None
 
 
 class ResearchAgent:
-    def __init__(self, directory, planner=None, method="sparse", dense=None, reranker=None, selector=None):
+    def __init__(self, directory, planner=None, method="sparse", dense=None, reranker=None, selector=None, *, allow_local_fallback=False):
         if method not in ("sparse", "dense", "hybrid", "reranked"):
             raise ValueError("Unknown retrieval method")
         if method != "sparse" and dense is None or method == "reranked" and reranker is None:
             raise ValueError("Explicit local neural models are required for this retrieval method")
         self.directory, self.planner, self.method = directory, planner, method
         self.dense, self.reranker, self.selector = dense, reranker, selector
+        self.allow_local_fallback = bool(allow_local_fallback)
+        # Never silently switch a cloud provider or create another paid request.
+        if self.allow_local_fallback and getattr(planner, "provenance", {}).get("provider") != "ollama":
+            raise ValueError("Recovery mode requires an explicitly local Ollama planner")
 
     def propose(self, question):
         question = validate_question(question)
@@ -178,21 +189,50 @@ class ResearchAgent:
         if self.planner is None:
             return _response("unavailable", "LLM not configured. Use the explicit financial tool CLI instead.")
         start = perf_counter()
-        try:
-            status, plan = validate_proposal(self.planner.plan(question))
-            if plan:
-                if not equivalent(plan, intent(question)):
-                    return _response("clarify", "Planner operation, metric or scope disagrees with the locally recognized request.")
-        except (ValueError, OSError, RuntimeError):
-            return _response("unavailable", "Configured planner failed or returned an invalid plan; no tools ran.",
-                             {"elapsed_s": round(perf_counter()-start, 4)})
-        messages = {"planned": "Review every company, quarter, metric, and operation before confirming.",
-                    "clarify": "Please specify the supported companies, reporting quarters and financial metrics.",
-                    "unsupported": "The requested research is outside the current verified financial tool scope."}
-        return _response(status, messages[status], {"elapsed_s": round(perf_counter()-start, 4),
-                          "model": getattr(self.planner, "provenance", None)}, plan)
+        expected = validate_plan(intent(question))
+        provenance = getattr(self.planner, "provenance", {}) or {}
+        source = "offline" if provenance.get("provider") == "offline" else "model"
 
-    def execute_confirmed(self, question, plan, *, mode="observed", as_of=None):
+        def trace(reason=None, *, fallback=False):
+            result = {"elapsed_s": round(perf_counter()-start, 4),
+                      "model": dict(provenance),
+                      "planning_source": "offline_fallback" if fallback else source}
+            if reason:
+                result["fallback_reason"] = reason
+            return result
+
+        def recover(reason, status, message):
+            # The independently validated contract is the *only* fallback plan.
+            # Strict benchmarks leave this path disabled.
+            if self.allow_local_fallback:
+                return _response("planned",
+                    "Local model could not validate this request. A deterministic plan is available instead; review and confirm it.",
+                    trace(reason, fallback=True), expected)
+            return _response(status, message, trace(reason))
+
+        try:
+            raw = self.planner.plan(question)
+        except (OSError, RuntimeError):
+            return recover("provider_unavailable", "unavailable",
+                           "Local planner unavailable or timed out. Check Ollama and its model; no tools ran.")
+        except (ValueError, TypeError):
+            return recover("invalid_plan", "unavailable",
+                           "Planner returned invalid structured content; no tools ran.")
+        try:
+            status, plan = validate_proposal(raw)
+        except (ValueError, TypeError):
+            return recover("invalid_plan", "unavailable",
+                           "Planner output did not match the required schema; no tools ran.")
+        if status != "planned":
+            return recover("provider_declined", status,
+                           "Model declined a locally recognized request; no tools ran.")
+        if not equivalent(plan, expected):
+            return recover("scope_mismatch", "clarify",
+                           "Planner operation, metric or scope disagrees with the locally recognized request.")
+        return _response("planned", "Review every company, quarter, metric, and operation before confirming.",
+                         trace(), plan)
+
+    def execute_confirmed(self, question, plan, *, mode="observed", as_of=None, select_evidence=True):
         question = validate_question(question)
         if check_question_policy(question):
             raise ValueError("Question is outside permitted scope")
@@ -225,7 +265,7 @@ class ResearchAgent:
             retrieval.append({"task": task, "hits": hits})
             candidates.update((h["chunk"]["id"], h["chunk"]) for h in hits)
         highlights, selection_status = [], "not_requested"
-        if self.selector and candidates:
+        if select_evidence and self.selector and candidates:
             try:
                 # Maximum context length is fixed; LLM output is IDs only.
                 available = list(candidates.values())[:16]

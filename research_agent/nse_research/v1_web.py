@@ -24,6 +24,22 @@ MAX_PENDING = 16
 PLAN_TTL = 300
 INDEX_HTML = Path(__file__).parent / "v1_static" / "index.html"
 LOG = logging.getLogger(__name__)
+PLANNING_SOURCES = ("model", "offline", "offline_fallback")
+FALLBACK_REASONS = ("invalid_plan", "scope_mismatch", "provider_unavailable", "provider_declined")
+
+
+def _public_planning(trace) -> dict:
+    """Only convey structured, non-private operational planning metadata."""
+    if not isinstance(trace, dict):
+        return {}
+    source = trace.get("planning_source")
+    if type(source) is not str or source not in PLANNING_SOURCES:
+        return {}
+    result = {"planning_source": source}
+    reason = trace.get("fallback_reason")
+    if source == "offline_fallback" and type(reason) is str and reason in FALLBACK_REASONS:
+        result["fallback_reason"] = reason
+    return result
 
 
 class ProposalRequest(BaseModel):
@@ -225,9 +241,15 @@ def create_app(agent, *, method: str = "sparse", port: int = DEFAULT_PORT,
     @app.get("/api/status")
     def status():
         provenance = getattr(getattr(agent, "planner", None), "provenance", {}) or {}
+        if not isinstance(provenance, dict):
+            provenance = {}
+        provider = provenance.get("provider", "ollama")
+        if type(provider) is not str or provider not in ("ollama", "openai", "offline"):
+            provider = "unknown"
         return {"method": method, "local_only": True, "plan_ttl_seconds": PLAN_TTL,
-                "llm_provider": provenance.get("provider", "ollama"),
-                "cloud_evidence": provenance.get("cloud_evidence", False)}
+                "llm_provider": provider,
+                "cloud_evidence": provider == "openai" and provenance.get("cloud_evidence") is True,
+                "local_recovery": provider == "ollama" and getattr(agent, "allow_local_fallback", False) is True}
 
     def purge(now):
         for key in list(pending):
@@ -249,6 +271,9 @@ def create_app(agent, *, method: str = "sparse", port: int = DEFAULT_PORT,
             proposal = agent.propose(payload.question)
             result = {key: proposal.get(key) for key in ("status", "plan", "message")}
             result.update({"proposal_id": None, "as_of": as_of, "mode": payload.mode})
+            planning = _public_planning(proposal.get("trace"))
+            if planning:
+                result["planning"] = planning
             if proposal["status"] == "planned":
                 if len(pending) >= MAX_PENDING:
                     # Do not retrospectively change or silently execute an existing plan.
@@ -258,7 +283,7 @@ def create_app(agent, *, method: str = "sparse", port: int = DEFAULT_PORT,
                 pending[ident] = {
                     "question": payload.question,
                     "plan": proposal["plan"], "mode": payload.mode,
-                    "as_of": as_of, "expires": clock() + PLAN_TTL,
+                    "as_of": as_of, "expires": clock() + PLAN_TTL, "planning": planning,
                 }
                 result["proposal_id"] = ident
             return result
@@ -280,11 +305,17 @@ def create_app(agent, *, method: str = "sparse", port: int = DEFAULT_PORT,
             item = pending.pop(payload.proposal_id, None)
             if item is None:
                 return JSONResponse({"error": "This proposal expired or was already used. Create a new plan."}, status_code=409)
-            result = agent.execute_confirmed(item["question"], item["plan"],
-                                             mode=item["mode"], as_of=item["as_of"])
+            options = {"mode": item["mode"], "as_of": item["as_of"]}
+            if item["planning"].get("planning_source") == "offline_fallback":
+                # A recovered plan already passed independent checks. Do not
+                # risk a second failing or timed-out inference for highlights.
+                options["select_evidence"] = False
+            result = agent.execute_confirmed(item["question"], item["plan"], **options)
             # Only the public contract; no planner traces or private prompts.
             public = {key: result.get(key) for key in
                       ("status", "mode", "as_of", "results", "retrieval", "highlights")}
+            if item["planning"]:
+                public["planning"] = item["planning"]
             # Surface degradation only, using a type-checked operational allowlist.
             trace = result.get("trace")
             if isinstance(trace, dict):
@@ -318,6 +349,8 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--openai-model", choices=("gpt-6.1-terra",))
     parser.add_argument("--offline", action="store_true", help="Use bounded local rules; no LLM or API calls")
+    parser.add_argument("--strict-planner", action="store_true",
+                        help="Disable local Ollama planning recovery (useful for model evaluation)")
     parser.add_argument("--allow-cloud-evidence", action="store_true")
     args = parser.parse_args(argv)
     if not 1024 <= args.port <= 65535:
@@ -339,7 +372,8 @@ def main(argv=None):
     from .openai_client import make_planner
     planner, selector = make_planner(args.openai_model, args.model, args.allow_cloud_evidence, offline=args.offline)
     agent = ResearchAgent(args.data_dir, planner=planner, method=args.method, dense=dense,
-                          reranker=reranker, selector=selector)
+                          reranker=reranker, selector=selector,
+                          allow_local_fallback=not args.strict_planner and not args.offline and not args.openai_model)
     app = create_app(agent, method=args.method, port=args.port)
     # One process/worker so the inference lock and confirmed plan store are global.
     # Never expose this local portfolio interface as a public network service.

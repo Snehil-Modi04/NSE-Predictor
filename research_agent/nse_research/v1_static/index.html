@@ -56,6 +56,8 @@ button.secondary:hover { background: #e9f2ed; }
 .status { border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 600; background: #e3f4ec; color: #17674e; text-transform: none; display: inline-block; vertical-align: middle; margin-left: 8px; }
 .status.partial, .status.missing, .status.clarify, .status.unsupported, .status.abstained, .status.undefined { background: #fff1d5; color: var(--warn); }
 .status.unavailable { background: #f9e3e3; color: var(--error); }
+.notice { border-left: 3px solid #b48b48; background: #fff9ec; color: #704914; padding: 9px 12px; border-radius: 3px; font-size: 13px; margin: 10px 0; }
+.provenance { margin: 10px 0; padding: 9px 12px; background: #edf5f2; color: var(--accent-dark); font-size: 13px; border-radius: 6px; }
 #message { min-height: 21px; margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 #message.error { color: var(--error); }
 .task { border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; padding: 12px; }
@@ -97,7 +99,7 @@ pre { overflow-x: auto; font-size: 12px; color: var(--muted); white-space: pre-w
   <div class="layout">
     <div>
       <section class="panel" aria-labelledby="question-title">
-        <h2 id="question-title">Research a financial question</h2>
+        <h2 id="question-title">1. Ask a financial question</h2>
         <form id="research-form">
           <label class="label" for="question">Question</label>
           <textarea id="question" required maxlength="1000" placeholder="Compare TCS and Infosys revenue for the quarter ended June 2025."></textarea>
@@ -114,7 +116,8 @@ pre { overflow-x: auto; font-size: 12px; color: var(--muted); white-space: pre-w
               <input id="cutoff" type="datetime-local" step="1">
             </div>
           </fieldset>
-          <p class="subtle">The cutoff is evidence receipt/review time, not the financial reporting quarter. A blank cutoff uses the current time when planning.</p>
+          <p id="cutoff-help" class="subtle">Observed mode uses records received and reviewed by the cutoff, not their original publication date. Leave the cutoff blank to use evidence reviewed so far.</p>
+          <p id="public-warning" class="notice" hidden>Public mode requires independently verified publication timestamps. The current two-filing pilot has none, so it will abstain rather than claim historical public availability.</p>
           <div class="actions">
             <button id="plan-button" type="submit">Create research plan</button>
           </div>
@@ -123,19 +126,21 @@ pre { overflow-x: auto; font-size: 12px; color: var(--muted); white-space: pre-w
       </section>
 
       <section id="proposal" class="panel" hidden aria-labelledby="plan-title">
-        <h2 id="plan-title">Review proposed research</h2>
+        <h2 id="plan-title">2. Review and confirm <span id="plan-status" class="status">planned</span></h2>
         <div id="plan-metadata" class="subtle"></div>
+        <div id="plan-planning" class="provenance" hidden></div>
         <div id="tasks"></div>
         <div class="actions">
           <button id="confirm" type="button">Confirm and execute</button>
           <button class="secondary" id="cancel" type="button">Cancel</button>
         </div>
-        <p class="subtle">Check companies, periods, calculations and cutoff before confirming. A plan expires after five minutes.</p>
+        <p class="subtle">Planning alone does not answer the question. Check companies, reporting quarters, calculations and the evidence cutoff, then confirm to run the research. A plan expires after five minutes.</p>
       </section>
 
       <section id="report" class="panel" hidden aria-labelledby="report-title">
-        <h2 id="report-title">Verified research results <span class="status" id="result-status"></span></h2>
+        <h2 id="report-title">3. Research results <span class="status" id="result-status"></span></h2>
         <p id="report-meta" class="subtle"></p>
+        <div id="report-planning" class="provenance" hidden></div>
         <div id="result-content"></div>
       </section>
     </div>
@@ -144,11 +149,13 @@ pre { overflow-x: auto; font-size: 12px; color: var(--muted); white-space: pre-w
       <section class="panel" aria-labelledby="example-title">
         <h2 id="example-title">Try a question</h2>
         <div class="examples">
+          <button type="button" data-question="What was the revenue of TCS for June 2025?">TCS revenue · June 2025</button>
           <button type="button" data-question="TCS minus Infosys revenue from operations for the quarter ended June 2025.">TCS minus Infosys revenue · June 2025</button>
           <button type="button" data-question="What was the year-over-year revenue growth of TCS for the quarter ended June 2025?">TCS year-over-year revenue growth</button>
           <button type="button" data-question="Compute the ratio of parent-attributable profit to revenue for Infosys for the quarter ended June 2025.">Infosys profit-to-revenue ratio</button>
           <button type="button" data-question="What was the operating margin of Reliance in June 2025?">Unsupported evidence example</button>
         </div>
+        <p class="subtle">Examples fill the question field only. Press Create research plan, then Confirm and execute.</p>
         <h3>Current evidence scope</h3>
         <ul class="info-list">
           <li>TCS and Infosys, discrete quarters ending September 2023 through June 2025; many periods are missing.</li>
@@ -173,7 +180,10 @@ const labels = Object.freeze({
   facts: 'Reported financial facts', profit_revenue_ratio: 'Parent-attributable profit / revenue',
   qoq: 'Quarter-over-quarter growth', yoy: 'Year-over-year growth',
   peer_difference: 'Signed peer difference', revenue_operations: 'Revenue from operations',
-  profit_owners: 'Profit attributable to owners', INR_crore: 'INR crore', percent: '%'
+  profit_owners: 'Profit attributable to owners', INR_crore: 'INR crore', percent: '%',
+  observed: 'Observed and reviewed', public: 'Public-time availability',
+  outside_window: 'Prior comparison quarter outside supported window',
+  unverified: 'Evidence not fully reviewed by cutoff', conflict: 'Conflicting verified evidence'
 });
 const pretty = (value) => Object.prototype.hasOwnProperty.call(labels, value) ? labels[value] : String(value ?? '—');
 const node = (tag, text, css) => {
@@ -204,6 +214,35 @@ function discard() {
   $('proposal').hidden = true;
   $('confirm').disabled = true;
 }
+function renderModeHelp() {
+  const isPublic = $('mode').value === 'public';
+  $('public-warning').hidden = !isPublic;
+  $('cutoff-help').textContent = isPublic ?
+    'The cutoff is the time by which publication must be verified, not the financial reporting quarter. A blank cutoff uses the current time.' :
+    'Observed mode uses records received and reviewed by the cutoff, not their original publication date. Leave the cutoff blank to use evidence reviewed so far.';
+}
+function planningDescription(planning) {
+  const source = planning?.planning_source;
+  if (source === 'model') return 'Plan source: configured model, independently validated.';
+  if (source === 'offline') return 'Plan source: deterministic offline parser (no LLM).';
+  if (source === 'offline_fallback') {
+    const reasons = {
+      invalid_plan: 'the model returned an invalid plan',
+      scope_mismatch: 'the model proposed a different scope or operation',
+      provider_unavailable: 'the model was unavailable',
+      provider_declined: 'the model did not produce a confirmable plan',
+    };
+    const reason = Object.prototype.hasOwnProperty.call(reasons, planning?.fallback_reason) ?
+      reasons[planning.fallback_reason] : 'the model did not supply a usable plan';
+    return 'Plan source: validated offline fallback because ' + reason + '. No model-generated plan was applied.';
+  }
+  return '';
+}
+function renderPlanning(id, planning) {
+  const text = planningDescription(planning);
+  $(id).textContent = text;
+  $(id).hidden = !text;
+}
 function clearReport() {
   $('report').hidden = true;
   $('evidence-panel').hidden = true;
@@ -228,7 +267,8 @@ async function api(path, data) {
 }
 function renderPlan(data) {
   $('tasks').replaceChildren();
-  $('plan-metadata').textContent = 'Mode: ' + data.mode + ' · Cutoff: ' + data.as_of;
+  $('plan-metadata').textContent = 'Evidence mode: ' + pretty(data.mode) + ' · Cutoff: ' + data.as_of;
+  renderPlanning('plan-planning', data.planning);
   for (const task of arr(data.plan?.tasks)) {
     const card = node('div', null, 'task');
     card.append(node('strong', pretty(task.operation)));
@@ -276,8 +316,16 @@ function renderResult(data) {
   clearReport();
   $('report').hidden = false;
   badge($('result-status'), data.status);
-  $('report-meta').textContent = 'Evidence mode: ' + data.mode + ' · Cutoff: ' + data.as_of + ' · Consolidated Ind AS';
+  $('report-meta').textContent = 'Evidence mode: ' + pretty(data.mode) + ' · Cutoff: ' + data.as_of + ' · Consolidated Ind AS';
+  renderPlanning('report-planning', data.planning);
   const sources = new Map();
+  if (data.status === 'abstained') {
+    $('result-content').append(node('p', data.mode === 'public' ?
+      'No eligible publication-time evidence was verified by this cutoff. To inspect reviewed local evidence without making a public-time claim, switch to Observed and reviewed and create a new plan.' :
+      'No answer could be verified from eligible reviewed evidence. Check missing quarters, required calculation inputs and the evidence cutoff.', 'notice'));
+  } else if (data.status === 'partial') {
+    $('result-content').append(node('p','Only some requested values could be verified. Unavailable values remain explicitly marked.', 'notice'));
+  }
   if (data.execution?.retrieval_failed === true) {
     $('result-content').append(node('p', 'Retrieval was unavailable. The deterministic financial tools used approved exact-match records instead.', 'subtle'));
   }
@@ -316,7 +364,7 @@ function renderResult(data) {
       });
       if (arr(row.gaps).length) {
         const gaps = node('ul', null, 'gaps');
-        for (const g of row.gaps) gaps.append(node('li', g.symbol + ' · ' + g.period + ' · ' + pretty(g.metric) + ' (' + g.reason + ')'));
+        for (const g of row.gaps) gaps.append(node('li', g.symbol + ' · ' + g.period + ' · ' + pretty(g.metric) + ' (' + pretty(g.reason) + ')'));
         src.append(gaps);
       } else if (row.status !== 'answered') {
         src.append(node('p', 'Calculation not defined for the available inputs.', 'subtle'));
@@ -360,7 +408,7 @@ $('research-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (busy) return;
   discard(); clearReport(); setBusy(true);
-  message('Creating a constrained research plan with the configured planner…');
+  message('Checking the question and preparing a research plan. Local model inference may take a moment…');
   try {
     const cutoff = $('cutoff').value;
     const data = await api('/api/plan', {
@@ -368,8 +416,15 @@ $('research-form').addEventListener('submit', async (event) => {
       mode: $('mode').value,
       as_of: cutoff ? new Date(cutoff).toISOString() : null,
     });
-    message(data.message || data.status, data.status === 'unavailable');
-    if (data.status === 'planned') renderPlan(data);
+    if (data.status === 'planned') {
+      renderPlan(data);
+      message('Plan ready. Confirm below to calculate the answer and view its citations.');
+    } else {
+      const hint = data.status === 'clarify' ?
+        ' Try specifying TCS or Infosys, revenue or parent-attributable profit, and an exact reporting quarter; or start from an example.' :
+        data.status === 'unavailable' ? ' Check that the configured provider is running. No plan was executed.' : '';
+      message((data.message || pretty(data.status)) + hint, data.status === 'unavailable');
+    }
   } catch (err) { message(err.message, true); }
   finally { setBusy(false); }
 });
@@ -381,21 +436,26 @@ $('confirm').addEventListener('click', async () => {
   try {
     const data = await api('/api/execute', {proposal_id: id, confirmed: true});
     renderResult(data);
-    message('Execution complete. Inspect results and source pages below.');
+    message(data.status === 'abstained' ? 'Execution completed without a verified answer. See evidence gaps below.' :
+      data.status === 'partial' ? 'Partial results are ready. Inspect available values and evidence gaps below.' :
+      'Execution complete. Inspect results and source pages below.');
   } catch (err) { message(err.message, true); }
   finally { discard(); setBusy(false); }
 });
 $('cancel').addEventListener('click', () => { discard(); message('Plan cancelled.'); });
 ['question', 'mode', 'cutoff'].forEach((id) => $(id).addEventListener('input', () => {
   if (proposalId) { discard(); message('Input changed. Create a new plan.'); }
+  if (!$('report').hidden) { clearReport(); message('Input changed. Create a new plan.'); }
+  if (id === 'mode') renderModeHelp();
 }));
 document.querySelectorAll('.examples button').forEach((button) => button.addEventListener('click', () => {
   if (busy) return;
-  discard(); clearReport(); $('question').value = button.dataset.question; $('question').focus(); message('');
+  discard(); clearReport(); $('question').value = button.dataset.question; $('question').focus(); message('Example ready. Create a research plan to begin.');
 }));
+renderModeHelp();
 fetch('/api/status', {cache: 'no-store', credentials: 'same-origin'})
   .then((r) => { if (!r.ok) throw new Error('Unavailable'); return r.json(); })
-  .then((data) => {$('environment').textContent = 'Local service · ' + data.method + ' retrieval · ' + (data.llm_provider === 'openai' ? (data.cloud_evidence ? 'OpenAI API (question + authorized evidence)' : 'OpenAI API (question only)') : data.llm_provider === 'offline' ? 'Offline rule-based planning (no LLM)' : 'Ollama local inference');})
+  .then((data) => {$('environment').textContent = 'Local service · ' + data.method + ' retrieval · ' + (data.llm_provider === 'openai' ? (data.cloud_evidence ? 'OpenAI API (question + authorized evidence)' : 'OpenAI API (question only)') : data.llm_provider === 'offline' ? 'Offline rule-based planning (no LLM)' : data.llm_provider === 'ollama' ? (data.local_recovery ? 'Ollama local inference (offline recovery enabled)' : 'Ollama local inference') : 'Unknown planner');})
   .catch(() => {$('environment').textContent = 'Local service unavailable';});
 </script>
 </body>

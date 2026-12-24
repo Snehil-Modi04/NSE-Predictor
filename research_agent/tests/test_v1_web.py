@@ -20,14 +20,16 @@ class FakeAgent:
     def __init__(self):
         self.executions = []
         self.proposals = []
+        self.selection_options = []
 
     def propose(self, question):
         self.proposals.append(question)
         return {"status": "planned", "plan": PLAN, "message": "Review the plan",
                 "trace": {"private_test_marker": "must not leave service"}}
 
-    def execute_confirmed(self, question, plan, *, mode, as_of):
+    def execute_confirmed(self, question, plan, *, mode, as_of, select_evidence=True):
         self.executions.append((question, plan, mode, as_of))
+        self.selection_options.append(select_evidence)
         return {"status": "answered", "mode": mode, "as_of": as_of, "results": [],
                 "retrieval": [], "highlights": [], "trace": {"private_test_marker": "hidden",
                 "retrieval_failed": True, "selection_status": "unavailable"}}
@@ -168,6 +170,56 @@ class WebTest(unittest.TestCase):
         self.assertIsNone(data["proposal_id"])
         self.assertIsNone(data["plan"])
         self.assertNotIn("trace", data)
+
+    def test_public_planning_metadata_is_allowlisted_and_bound_to_execution(self):
+        trace = {"planning_source": "offline_fallback", "fallback_reason": "scope_mismatch",
+                 "private_prompt": "private-model-reasoning"}
+        self.agent.propose = lambda _: {"status": "planned", "plan": PLAN, "message": "Review", "trace": trace}
+        proposal = self.propose().json()
+        expected = {"planning_source": "offline_fallback", "fallback_reason": "scope_mismatch"}
+        self.assertEqual(proposal["planning"], expected)
+        self.assertNotIn("private-model-reasoning", str(proposal))
+        # Execution shows only the server-retained proposal metadata, not later mutations.
+        trace["planning_source"] = "model"
+        result = self.client.post("/api/execute", json={"proposal_id": proposal["proposal_id"], "confirmed": True})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["planning"], expected)
+        self.assertEqual(self.agent.selection_options, [False])
+        self.assertNotIn("private_test_marker", result.text)
+
+    def test_unknown_or_inconsistent_planning_metadata_is_not_exposed(self):
+        for trace, expected in (
+            ({"planning_source": "model", "fallback_reason": "scope_mismatch"}, {"planning_source": "model"}),
+            ({"planning_source": "offline_fallback", "fallback_reason": "private path"}, {"planning_source": "offline_fallback"}),
+            ({"planning_source": ["model"], "fallback_reason": None}, None),
+            ({"planning_source": "private model prompt"}, None),
+        ):
+            self.agent.propose = lambda _: {"status": "clarify", "plan": None, "message": "Clarify", "trace": trace}
+            data = self.propose().json()
+            self.assertEqual(data.get("planning"), expected)
+            self.assertIsNone(data["proposal_id"])
+            self.assertNotIn("trace", data)
+
+    def test_public_only_question_requires_public_mode(self):
+        question = "TCS June 2025 revenue from operations using public-availability evidence only."
+        response = self.propose(question=question, mode="observed")
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("public availability mode", response.json()["error"])
+        self.assertFalse(self.agent.proposals)
+        self.assertEqual(self.propose(question=question, mode="public").status_code, 200)
+
+    def test_status_provenance_is_allowlisted(self):
+        from types import SimpleNamespace
+        self.agent.planner = SimpleNamespace(provenance={"provider": "private-model-id", "cloud_evidence": "private-token"})
+        data = self.client.get("/api/status").json()
+        self.assertEqual(data["llm_provider"], "unknown")
+        self.assertIs(data["cloud_evidence"], False)
+        self.agent.planner.provenance = {"provider": "openai", "cloud_evidence": True, "api_key": "secret"}
+        data = self.client.get("/api/status").json()
+        self.assertEqual(data["llm_provider"], "openai")
+        self.assertIs(data["cloud_evidence"], True)
+        self.assertIs(data["local_recovery"], False)
+        self.assertNotIn("api_key", data)
 
 
 if __name__ == "__main__":

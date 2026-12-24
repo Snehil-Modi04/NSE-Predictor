@@ -6,10 +6,10 @@ This is a rule baseline, not an LLM or unrestricted NLP parser.
 """
 import re
 
-VERSION = "bounded-intent-v1"
+VERSION = "bounded-intent-v2"
 
 PROFIT = r"\b(?:parent[- ]attributable (?:quarterly |net )?profit|owner[- ]attributable profit|profit attributable to (?:owners|shareholders)|owners['’] (?:share of )?profit|owners['’] share of profit)\b"
-REVENUE = r"\b(?:revenue from operations|operating revenue|operating sales|revenue)\b"
+REVENUE = r"\b(?:revenue from operations|operating revenues?|operating sales|revenues?)\b"
 QOQ = r"\b(?:qoq|quarter[- ](?:on|over)[- ]quarter)\b"
 YOY = r"\b(?:yoy|year[- ](?:on|over)[- ]year)\b"
 RATIO = r"\b(?:ratio of|as (?:a )?percentage of|divided by|profit[- ]to[- ]revenue ratio)\b"
@@ -17,14 +17,39 @@ PEER = r"\b(?:minus|how much higher|difference)\b"
 PUBLIC = r"\b(?:using )?public[- ]availability evidence only\b"
 # Words remaining after stripping recognized issuers, dates, metrics and operators.
 # Do not include arbitrary company names, units, quantities, or causal verbs.
-FILLER = set("a an the what was were is how much did report reported retrieve show give list compare compute calculate for in on of from through between and to than as at quarter quarterly quarters ended ending end both with consolidated table percent percentage growth eight 8".split())
+FILLER = set("a an the what was were is how much did report reported retrieve show give list compare compute calculate for in on of from through between and to than as at quarter quarterly quarters ended ending end both with consolidated table percent percentage growth eight 8 financial figures figure amount value generate generated".split())
 
 
 def intent(question):
-    from .agent import ISSUERS, explicit_issuers, explicit_periods, ISO_PAT, MONTH_PAT, WINDOW, explicit_range, reporting_dates
+    """Decompose explicit independent requests; do not infer omitted scopes."""
+    clauses = [q.strip() for q in question.split(";")]
+    if len(clauses) > 4 or any(not q for q in clauses):
+        return None
+    tasks = []
+    for clause in clauses:
+        result = _single_intent(clause)
+        if result is None:
+            return None
+        tasks.extend(result["tasks"])
+    if not 1 <= len(tasks) <= 4:
+        return None
+    plan = {"tasks":tasks}
+    if len({(t["operation"],t["metric"],tuple(t["symbols"] if t["operation"]=="peer_difference" else sorted(t["symbols"])),tuple(t["periods"])) for t in tasks}) != len(tasks):
+        return None
+    return plan
+
+
+def _single_intent(question):
+    from .agent import ISSUERS, explicit_issuers, explicit_periods, ISO_PAT, MONTH_PAT, FISCAL_PAT, WINDOW, explicit_range, reporting_dates
     q = question.lower()
+    # Conventional phrasing of this explicitly defined pilot ratio. Do not
+    # equate generic "profit margin" or unqualified net profit with owners' profit.
+    q = re.sub(r"\bprofit[- ]to[- ]revenue ratio\b",
+               "parent-attributable profit divided by revenue", q)
+    q = re.sub(r"\bwhat(?:'s|’s)\b", "what is", q)
+    q = re.sub(r"\b(?:please|kindly)\b", "", q)
     symbols, periods = explicit_issuers(q), sorted(explicit_periods(q))
-    if not symbols or not periods:
+    if not symbols or not periods or set(periods)-set(WINDOW):
         return None
     if re.search(r"\b(?:eight|8) quarters?\b",q) and set(periods) != set(WINDOW):
         return None
@@ -76,7 +101,7 @@ def intent(question):
     residual = q
     # Remove day-first dates as one span; date extraction already validated exact days.
     residual = re.sub(r"\b\d{1,2}[ ,]+(?=(?:"+ "|".join(("march","mar","june","jun","september","sep","sept","december","dec"))+r")\b)", "", residual)
-    for pat in (ISO_PAT, MONTH_PAT, *ISSUERS.values(), PROFIT, REVENUE, QOQ, YOY, RATIO, PEER, PUBLIC):
+    for pat in (ISO_PAT, MONTH_PAT, FISCAL_PAT, *ISSUERS.values(), PROFIT, REVENUE, QOQ, YOY, RATIO, PEER, PUBLIC):
         residual = re.sub(pat, " ", residual)
     if re.search(r"[^a-z0-9\s.,?!'’\-]",residual):
         return None
