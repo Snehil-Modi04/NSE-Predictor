@@ -1,0 +1,4 @@
+# Optional, install in a dedicated environment. Weights must be downloaded
+# separately from their official model repositories before runtime.
+sentence-transformers==5.1.2
+faiss-cpu==1.12.0

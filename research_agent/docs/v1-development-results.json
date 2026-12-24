@@ -1,0 +1,428 @@
+{
+  "benchmark": "v1-dev-1",
+  "status": "development_only",
+  "scope": "Manually authored questions, exact-cell gold and hand-calculated expected outputs. Source anchors and original amounts transcribed from previously independently reviewed templates (not current parser output). Two filings only; shared source cells; no independent test or performance generalization. Retrieval evaluated on fixed full authorized corpus, with no question labels fed to ranking. Retrieval scores exclude no-gold items; those remain in tool/planner evaluation. Candidate generation has no gold scope filtering except explicit availability mode.",
+  "corpus_size": 10,
+  "question_count": 28,
+  "retrieval_question_count": 21,
+  "no_gold_question_count": 7,
+  "snapshot_manifest_sha256": "fc48f2b3a9788d8b0e8f0189164e764839317f362424b4ae6fbb3c7eacc8aa60",
+  "as_of": "2026-12-24T00:37:58.582625+00:00",
+  "model_versions": {
+    "dense": null,
+    "reranker": null
+  },
+  "retrieval": {
+    "sparse": {
+      "status": "measured",
+      "count": 21,
+      "metrics": {
+        "mrr": 0.9444444444444444,
+        "recall@1": 0.6904761904761905,
+        "ndcg@1": 0.9047619047619048,
+        "recall@3": 0.9523809523809523,
+        "ndcg@3": 0.917949758488122,
+        "recall@5": 1.0,
+        "ndcg@5": 0.9405400168471025
+      },
+      "latency_ms": {
+        "mean": 0.18066933335787672,
+        "median": 0.11682099989229755
+      },
+      "per_question": [
+        {
+          "id": "dev-01",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.4290780000246741
+        },
+        {
+          "id": "dev-02",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.4807550001260097
+        },
+        {
+          "id": "dev-03",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.1721620001262636
+        },
+        {
+          "id": "dev-04",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.12317000005168666
+        },
+        {
+          "id": "dev-05",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.1537949999601551
+        },
+        {
+          "id": "dev-06",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.11682099989229755
+        },
+        {
+          "id": "dev-07",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.21150900010979967
+        },
+        {
+          "id": "dev-08",
+          "mrr": 0.5,
+          "recall@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 1.0,
+          "ndcg@3": 0.6309297535714575,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714575,
+          "latency_ms": 0.09851400000115973
+        },
+        {
+          "id": "dev-09",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.10831899999175221
+        },
+        {
+          "id": "dev-10",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.10987000018758408
+        },
+        {
+          "id": "dev-11",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.10245999988001131
+        },
+        {
+          "id": "dev-12",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.5495450000125857
+        },
+        {
+          "id": "dev-13",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.11111300000266056
+        },
+        {
+          "id": "dev-14",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.1008480001019052
+        },
+        {
+          "id": "dev-15",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.18115500006388174
+        },
+        {
+          "id": "dev-16",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 0.9197207891481876,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9197207891481876,
+          "latency_ms": 0.10505399995963671
+        },
+        {
+          "id": "dev-17",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 0.5,
+          "ndcg@3": 0.6131471927654584,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8503449055347546,
+          "latency_ms": 0.20107400018787303
+        },
+        {
+          "id": "dev-18",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 0.5,
+          "ndcg@3": 0.6131471927654584,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8503449055347546,
+          "latency_ms": 0.14610399989578582
+        },
+        {
+          "id": "dev-19",
+          "mrr": 1.0,
+          "recall@1": 0.5,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.10016700002779544
+        },
+        {
+          "id": "dev-21",
+          "mrr": 0.3333333333333333,
+          "recall@1": 0.0,
+          "ndcg@1": 0.0,
+          "recall@3": 1.0,
+          "ndcg@3": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.5,
+          "latency_ms": 0.09675199999037432
+        },
+        {
+          "id": "dev-22",
+          "mrr": 1.0,
+          "recall@1": 1.0,
+          "ndcg@1": 1.0,
+          "recall@3": 1.0,
+          "ndcg@3": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0,
+          "latency_ms": 0.09579099992151896
+        }
+      ]
+    },
+    "dense": {
+      "status": "not_run",
+      "reason": "No local embedding snapshot configured"
+    },
+    "hybrid": {
+      "status": "not_run",
+      "reason": "No local embedding snapshot configured"
+    },
+    "reranked": {
+      "status": "not_run",
+      "reason": "No local embedding snapshot configured"
+    }
+  },
+  "gold_plan_tools": {
+    "status": "measured",
+    "count": 23,
+    "exact_matches": 23,
+    "per_question": [
+      {
+        "id": "dev-01",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-02",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-03",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-04",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-05",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-06",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-07",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-08",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-09",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-10",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-11",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-12",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-13",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-14",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-15",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-16",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-17",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-18",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-19",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-20",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-21",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-22",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      },
+      {
+        "id": "dev-23",
+        "values_match": true,
+        "status_match": true,
+        "source_cells_match": true
+      }
+    ]
+  },
+  "planner": {
+    "status": "not_run",
+    "reason": "No local LLM planner configured"
+  }
+}

@@ -17,6 +17,10 @@ Start with the [Phase 1B runbook](docs/phase-1b.md), [Phase 1A runbook](docs/pha
 | [Evaluation protocol](docs/evaluation.md) | How to separate data, compare configurations and make a release decision |
 | [Handoff](HANDOFF.md) | What was checked, what remains open and the next small deliverable |
 
+## Accelerated portfolio track
+
+See [Financial Intelligence Agent v1](docs/v1.md) for the offline rule-based planner, local Ollama or optional OpenAI planner, verified table retrieval, deterministic financial tools, confirmation-gated web interface and evaluation. All 69 offline/integration tests pass; actual Mac LLM and neural inference remain pending. The [offline planner results](docs/v1-offline-results.json) and original [development results](docs/v1-development-results.json) report measured BM25 and deterministic checks separately from unrun model arms. No predictor code or forecast is changed.
+
 ## Scope
 
 Indian listed equities only. External macro series may contextualize them when vintage and rights are known. Research may describe a recorded three-session close projection. Five-session relative rankings are a different product and outside the first adapter. No trade actions, personal recommendations, forecast edits, training, prediction feedback, ledger access or automatic deployment.
