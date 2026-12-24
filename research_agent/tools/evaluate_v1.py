@@ -183,9 +183,15 @@ def evaluate_planner(benchmark, propose, *, execute_confirmed=None, as_of=None):
         start = time.perf_counter()
         end_to_end = False
         executed = False
+        planning = {}
         try:
             reply = propose(item["question"])
             status = reply.get("status")
+            trace = reply.get("trace") or {}
+            if trace.get("planning_source") in ("model","offline","offline_fallback"):
+                planning["planning_source"] = trace["planning_source"]
+            if trace.get("fallback_reason") in ("invalid_plan","scope_mismatch","provider_unavailable","provider_declined"):
+                planning["fallback_reason"] = trace["fallback_reason"]
             if item["expected_plan"] is None:
                 correct = status in ("clarify", "unsupported")
             else:
@@ -212,7 +218,7 @@ def evaluate_planner(benchmark, propose, *, execute_confirmed=None, as_of=None):
                     end_to_end = all(scores.values()) and output["status"] == item["expected_status"]
                 except (RuntimeError, ValueError, OSError, KeyError, TypeError):
                     end_to_end = False
-        row = {"id": item["id"], "status": status, "match": correct,
+        row = {"id": item["id"], "status": status, "match": correct, **planning,
                "proposal_latency_ms": proposal_latency_ms}
         if execute_confirmed:
             row.update(executed=executed, end_to_end_match=end_to_end,

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 
@@ -39,19 +40,24 @@ def prepare_demo(directory, pdfs, authorization):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=("evaluate","answers","serve"))
-    p.add_argument("--tcs-pdf", required=True, type=Path)
-    p.add_argument("--infy-pdf", required=True, type=Path)
-    p.add_argument("--authorization", required=True, help="Actual authorization basis for private demo use; no credentials")
-    p.add_argument("--embedding-model", default=None)
-    p.add_argument("--reranker-model", default=None)
+    p.add_argument("--tcs-pdf", default=os.getenv("NSE_RESEARCH_TCS_PDF"), type=Path, help="Exact local PDF path (or NSE_RESEARCH_TCS_PDF)")
+    p.add_argument("--infy-pdf", default=os.getenv("NSE_RESEARCH_INFY_PDF"), type=Path, help="Exact local PDF path (or NSE_RESEARCH_INFY_PDF)")
+    p.add_argument("--authorization", default=os.getenv("NSE_DEMO_AUTHORIZATION"), help="Actual authorization basis for private demo use; no credentials (or NSE_DEMO_AUTHORIZATION)")
+    p.add_argument("--embedding-model", default=os.getenv("EMBEDDING_MODEL"), help="Local snapshot directory (or EMBEDDING_MODEL)")
+    p.add_argument("--reranker-model", default=os.getenv("RERANKER_MODEL"), help="Local snapshot directory (or RERANKER_MODEL)")
     p.add_argument("--ollama-model", choices=("qwen2.5:7b","qwen2.5:3b"))
     p.add_argument("--method", choices=("sparse","dense","hybrid","reranked"), default="sparse")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--limit", type=int, help="Optional prespecified prefix for isolated answer comparison")
     p.add_argument("--openai-model", choices=("gpt-6.1-terra",))
+    p.add_argument("--strict-planner", action="store_true", help="Serve: disable local deterministic recovery")
     p.add_argument("--offline", action="store_true", help="Use bounded local rules; no LLM or API calls")
     p.add_argument("--allow-cloud-evidence", action="store_true")
     args = p.parse_args(argv)
+    if not args.tcs_pdf or not args.infy_pdf or not (args.authorization or "").strip():
+        p.error("Set both exact PDF paths and actual authorization using flags or the documented environment variables")
+    if args.strict_planner and args.action != "serve":
+        p.error("--strict-planner applies only to serve; evaluate already uses strict planning")
     if sum(bool(x) for x in (args.ollama_model, args.openai_model, args.offline)) > 1:
         p.error("Select one planner provider")
     if args.offline and args.action == "answers":
@@ -86,6 +92,8 @@ def main(argv=None):
                     common += ["--limit",str(args.limit)]
                 return compare_answers(common)
             from nse_research.v1_web import main as serve
+            if args.strict_planner:
+                common += ["--strict-planner"]
             return serve(common + ["--model",args.ollama_model or "qwen2.5:7b",
                                    "--method",args.method,"--port",str(args.port)])
     except (ValueError, OSError, RuntimeError, ImportError) as exc:
